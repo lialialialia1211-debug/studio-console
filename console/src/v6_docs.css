@@ -1,0 +1,34 @@
+
+/* ---- 規格書：八層目錄 ---- */
+.docs.sp{grid-template-columns:340px minmax(0,1fr)}
+.docs nav.spnav{padding:8px;gap:8px;flex-direction:column;flex-wrap:nowrap}
+.splayer{border:1px solid var(--line);border-radius:var(--r2);background:var(--bg);flex:none}
+.docs nav button.sphead{display:flex;align-items:center;gap:8px;width:100%;background:none;border:0;border-radius:var(--r2);padding:8px 12px;text-align:left;min-height:40px;color:var(--text)}
+.docs nav button.sphead:hover{background:var(--panel2)}
+.sphead b{font-weight:700;flex:1;min-width:0}
+.sphead .chev{color:var(--faint);transition:transform .15s;flex:none}
+.splayer.shut .sphead .chev{transform:rotate(-90deg)}
+.spn{color:var(--faint);font-size:calc(13px*var(--k,1));flex:none}
+.empty0 .sphead b{color:var(--muted);font-weight:600}
+.splist{display:flex;flex-direction:column;gap:2px;padding:0 8px 8px}
+.splayer.shut .splist{display:none}
+.spnone{color:var(--faint);padding:4px 12px 4px 28px;font-size:calc(13px*var(--k,1))}
+.docs nav button.spdoc{display:flex;flex-wrap:wrap;gap:2px 8px;align-items:baseline;border-radius:var(--r1);padding:8px 12px;min-height:44px}
+.spdoc .spt{font-weight:600;flex:1 1 100%;min-width:0}
+.spdoc .spm{display:flex;gap:12px;align-items:center;flex:1 1 100%}
+.spdoc small{flex:1 1 100%;display:block}
+.spst{display:inline-flex;align-items:center;gap:6px;font-size:calc(13px*var(--k,1));color:var(--muted)}
+.spst i{width:8px;height:8px;border-radius:50%;background:var(--faint);display:inline-block}
+.spst.s-ok i{background:var(--ok)}.spst.s-ask i{background:var(--warn)}.spst.s-diff i{background:var(--no)}.spst.s-draft i{background:#b9a6e0}
+.spd{color:var(--faint);font-size:calc(13px*var(--k,1))}
+.docs.sp .spbar{display:none}
+@media (max-width:899px){
+  .docs.sp{grid-template-columns:minmax(0,1fr);grid-template-rows:auto minmax(0,1fr)}
+  .docs.sp nav.spnav{flex-direction:column;overflow-x:hidden;overflow-y:auto;max-height:60vh;border-right:0;border-bottom:1px solid var(--line);padding:8px}
+  .docs.sp.navshut nav.spnav{display:none}
+  .docs.sp.navshut{grid-template-rows:minmax(0,1fr)}
+  .docs.sp .spbar{display:flex;align-items:center;justify-content:space-between;gap:8px;width:100%;background:var(--panel);border:0;border-bottom:1px solid var(--line);border-radius:0;padding:8px 16px;min-height:44px;text-align:left;color:var(--text)}
+  .docs.sp .spbar span:first-child{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+  .docs.sp nav button.spdoc{white-space:normal}
+}
+.empty0 .splist{padding-bottom:4px}.empty0 .spnone{padding-top:0}

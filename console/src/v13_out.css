@@ -1,0 +1,36 @@
+
+/* ================= v13（12-03）：總監頁「對外」分頁＋總覽右欄小卡 ================= */
+#pane-out{overflow:hidden}
+.v13out{height:100%;overflow-y:auto;padding:18px clamp(20px,2.6vw,36px) 40px;display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:8px 34px;align-content:start;max-width:1180px}
+.v13col{min-width:0}
+.v13gap{margin-top:26px}
+.v13r{display:grid;grid-template-columns:48px minmax(0,1fr) auto;gap:2px 10px;align-items:baseline;padding:8px 0;border-bottom:1px solid var(--line);font-size:14.5px}
+.v13r .t{color:var(--muted);font-variant-numeric:tabular-nums}
+.v13r b{font-weight:600;font-size:13px;color:var(--muted)}
+.v13r.done b{color:#5fbf8a}.v13r.due b{color:#e3ad55}.v13r.late b,.v13r.late .ti{color:#e5695f}
+.v13r .nt{grid-column:2/4;color:var(--muted);font-size:13px;line-height:1.55;overflow-wrap:anywhere}
+.v13pf{border:1px solid var(--line2);border-radius:9px;margin:7px 0;background:rgba(255,255,255,.02)}
+.v13pf summary{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:0 10px;padding:10px 12px;cursor:pointer;list-style:none;font-size:15px;align-items:baseline}
+.v13pf summary::-webkit-details-marker{display:none}
+.v13pf summary b{font-weight:600;color:#e3ad55;font-variant-numeric:tabular-nums;font-size:14.5px}
+.v13pf summary small{grid-column:1/3;color:var(--muted);font-size:13px;line-height:1.5}
+.v13pf[open] summary{border-bottom:1px solid var(--line)}
+.v13pf .bd{padding:4px 12px 10px}
+.v13card{display:grid;grid-template-columns:minmax(0,1fr);gap:2px;width:100%;text-align:left;font:inherit;color:inherit;cursor:pointer;padding:11px 13px;margin-bottom:26px;border:1px solid var(--line2);border-radius:10px;background:rgba(255,255,255,.025)}
+.v13card:hover{border-color:#e3ad55}
+.v13card.late{border-color:#e5695f}
+.v13card b{font-size:15px}
+.v13card em{font-style:normal;color:#e3ad55;font-size:13.5px}.v13card em.bad{color:#e5695f}
+.v13card small{color:var(--muted);font-size:12.5px;line-height:1.5}
+.v13card .dots{display:flex;gap:5px;margin-top:7px}
+.v13card .dots u{flex:1 1 0;max-width:30px;height:6px;border-radius:3px;background:var(--line2);text-decoration:none}
+.v13card .dots u.done{background:#5fbf8a}.v13card .dots u.skip{background:#4a5261}.v13card .dots u.due{background:#e3ad55}.v13card .dots u.late{background:#e5695f}
+@media (max-width:900px){.v13out{grid-template-columns:minmax(0,1fr);padding:14px 12px 30px}}
+/* v16：有新版的提示條 */
+.fresh16{position:fixed;left:50%;top:8px;transform:translateX(-50%);z-index:70;padding:10px 18px;border-radius:20px;border:1px solid var(--boss);background:#1b1710;color:var(--text);font-size:15px;min-height:44px;box-shadow:0 6px 18px #0009}
+/* 盤點第 10 件（12-05）：對外分頁與首頁小卡的資料時間；停了變橘 */
+.v36age{font-size:12.5px;color:var(--muted);margin:2px 0 8px}
+.v13card .v36age{display:block;margin:4px 0 0}
+.v36age.old{color:var(--warn,#e3ad55)}
+/* 12-05：短影片實驗的結果常很長，第三欄 auto 把標題擠成一字一行（手機最明顯，電腦 1440 也擠到 47px）；結果一律換到標題下一行 */
+.v13r.v13x b{grid-column:2/4;justify-self:start;overflow-wrap:anywhere}

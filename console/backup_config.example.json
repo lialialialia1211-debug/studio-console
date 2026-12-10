@@ -1,0 +1,17 @@
+{
+ "note": "每日快照設定範本（C4，12-04）。安裝時複製成 backup_config.json。dest 是快照存放的位置，建議放在另一顆磁碟。sources 是要備份的來源，可以用萬用字元：是資料夾就整個走進去，是檔案就只備那個檔。exclude_dir_names 裡的資料夾名不管在哪一層都跳過；exclude_paths 是整段跳過的位置，金鑰資料夾一定要列在這裡。連結點（junction、捷徑連結）一律不跟進去。alert_used_gb 與 alert_free_gb 是首頁警示的門檻（快照總量超過、磁碟剩餘低於）。retention 是保留天數：每日快照留幾天，每週快照留幾週。",
+ "dest": "~/中控台工作室/backup/snapshots",
+ "state_file": "backup_state.json",
+ "workers": 4,
+ "sources": [
+  "~/中控台工作室/projects/*"
+ ],
+ "exclude_dir_names": ["node_modules", "dist", "build", "__pycache__", ".vite"],
+ "exclude_paths": [
+  "~/中控台工作室/backup",
+  "<Tools 資料夾>/remote/secrets"
+ ],
+ "alert_used_gb": 250,
+ "alert_free_gb": 100,
+ "retention": {"daily_days": 14, "weekly_weeks": 8}
+}

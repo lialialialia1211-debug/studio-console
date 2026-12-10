@@ -1,0 +1,10 @@
+/* v36（12-05）：手機打開一張決定題（純文字選項）時，選項一定在第一屏看得到。
+   原因：.ask>.foot（「選一個選項就算回覆完成」＋「只送留言，先不選」）在 v6.css 是 sticky 底部，手機上直排約 125px 高，
+   選項排在它後面，說明一長就整個被蓋住。
+   做法：手機寬度時，選項改成貼在捲動區底部（sticky），說明區照常在上面捲；「只送留言」那塊改回一般排列，接在選項後面，不再蓋住任何東西。
+   選項區最多佔畫面 40%，超過時選項區自己捲，第一個（建議的）一定完整露出。電腦寬度一條都不生效。 */
+@media (max-width:899px){
+  .ask.txt>.opts{position:sticky;bottom:0;z-index:3;margin-bottom:0;padding:16px 0 8px;
+    background:linear-gradient(transparent,var(--bg) 14px);max-height:40vh;overflow-y:auto;overscroll-behavior:contain}
+  .ask.txt>.foot{position:static;background:none;padding:8px 0 16px;margin-top:0}
+}

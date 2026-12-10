@@ -1,0 +1,3 @@
+/* v42（12-06 C8）：橋樑卡內文。格子寫的字原樣顯示、保留換行、長字串會折行 */
+.bct{white-space:pre-wrap;overflow-wrap:anywhere;background:rgba(127,127,127,.08);border:1px solid rgba(127,127,127,.25);border-radius:8px;padding:10px 12px;margin:8px 0;font-size:14px;line-height:1.6}
+.bc .bcm{margin-top:6px}

@@ -1,0 +1,16 @@
+/* v31（12-04 23:3x 總監派）：宣告 console-fill 的模組頁撐滿分頁（特效試驗場）。沒宣告的模組頁不受影響 */
+.pane.on.v31fill{display:flex;flex-direction:column}
+.pane.v31fill>.v27mod{flex:1 1 0;height:auto;min-height:0}
+.v31bar{display:none}
+.v31bar [hidden]{display:none!important}
+@media (max-width:899px){
+  /* 頂端細列 36 高：平常＝標題＋放到最大；放到最大時＝還原＋標題 */
+  .pane.v31fill>.v31bar{display:flex;align-items:center;gap:8px;flex:none;height:36px;box-sizing:border-box;padding:0 8px;background:var(--panel);border-bottom:1px solid var(--line)}
+  .v31bar .t{flex:1;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;font-size:14px;color:var(--text)}
+  .v31bar .v29rest{display:inline-flex;align-items:center;flex:none;min-height:28px;padding:0 12px;font-size:13.5px;border-radius:14px}
+  .v31bar .v29max{min-height:28px}
+  /* 放到最大：蓋滿可視區（100dvh，鍵盤開著時取可視高度較小者；扣安全區與手機共用輸入列），底部分頁列藏起來 */
+  .pane.v31fill.v31max{position:fixed;left:0;right:0;top:0;height:calc(min(100dvh, var(--vvh,100dvh)) - var(--dk15,0px));z-index:54;background:var(--bg);
+    padding:env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left);box-sizing:border-box}
+  body:has(.pane.v31max) .bottom{display:none}
+}

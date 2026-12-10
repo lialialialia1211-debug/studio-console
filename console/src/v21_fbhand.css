@@ -1,0 +1,22 @@
+/* ================= v21（12-04 工作單 14）：試玩回饋「交給主企劃」 ================= */
+.v8play .fb .fbh{display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin-top:6px}
+.v8play .fb .fbh small{color:var(--faint);font-size:12px}
+.v8play .fb button.fbgo{margin:0;min-height:32px;padding:0 14px;border-radius:16px;border:1px solid var(--boss);background:var(--boss);color:#1a1408;font:inherit;font-size:13.5px;font-weight:700;cursor:pointer;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
+.v8play .fb button.fbgo:disabled{opacity:.6;cursor:default}
+.v8play .fb button.fbadd{margin:6px 0 0;min-height:30px;padding:0 10px;border-radius:15px;border:1px solid var(--line2);background:none;color:var(--muted);font:inherit;font-size:13px;cursor:pointer}
+.v8play .fb .fbh button.fbadd{margin:0}
+.v8play .fb button.fbadd:hover{color:var(--text);border-color:var(--boss)}
+.v8play .fb textarea.fbhn{display:block;width:100%;height:64px;margin-top:6px;background:var(--panel);border:1px solid var(--line);border-radius:8px;color:var(--text);font:inherit;font-size:13.5px;padding:7px 10px;resize:vertical;box-sizing:border-box}
+.v8play .fb textarea.fbhn:focus{border-color:var(--boss);outline:0}
+.v8play .fb span.fbhs{color:var(--muted)}
+@media (max-width:760px){
+  .v8play .fb button.fbgo{min-height:40px;padding:0 16px}
+  .v8play .fb button.fbadd{min-height:36px}
+}
+/* 12-05 任務監控：回饋交辦出來的工作可點開看原文、畫面、版本（只有這種工作才有 .monfb；其他卡片不變） */
+.moncard details.monfb{margin-top:2px}
+.moncard details.monfb>summary{cursor:pointer;color:var(--lead);font-size:14px}
+.moncard details.monfb .monfbt{white-space:pre-wrap;margin-top:4px}
+.moncard details.monfb .monfbi{display:flex;flex-wrap:wrap;gap:6px;margin-top:6px}
+.moncard details.monfb .monfbi img{display:block;max-width:160px;max-height:120px;border-radius:6px;border:1px solid var(--line)}
+.moncard details.monfb a.monfbv{color:var(--lead)}

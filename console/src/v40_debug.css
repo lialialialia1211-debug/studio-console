@@ -1,0 +1,90 @@
+/* v40（12-05）：試玩除錯面板。只在有數值表的專案（.v37row 那些）出現；沒開時畫面跟原本一樣 */
+#v8ver .v40b.on{border-color:var(--boss);color:var(--boss)}
+@media (min-width:900px){.v8play .v37row.v40on>.v37p{display:none}.v8play.v40wide{grid-template-columns:minmax(0,1fr)}.v8play.v40wide>.qa{display:none}}   /* 電腦：開著時取代數值欄；手機數值欄照舊在遊戲下方 */
+.v40p{width:380px;flex:none;display:flex;flex-direction:column;border:1px solid var(--line);border-left:0;border-radius:0 var(--radius) var(--radius) 0;background:var(--panel);min-height:0;overflow:hidden;color:var(--text)}
+.v40p[hidden]{display:none}
+.v40h{flex:none;padding:12px 14px 10px;border-bottom:1px solid var(--line)}
+.v40h .t{display:flex;align-items:center;gap:8px}
+.v40h .t b{font-size:15px}
+.v40h .t .n{font-size:12px;color:var(--boss);background:var(--boss-bg);border-radius:10px;padding:1px 8px}
+.v40h .t button{margin-left:auto;padding:3px 10px;font-size:13px}
+.v40h .note{color:var(--muted);font-size:12px;margin-top:4px}
+.v40tabs{display:flex;gap:6px;margin-top:8px}
+.v40tab{flex:1;border:1px solid var(--line);border-radius:8px;padding:4px 0;font:inherit;font-size:13px;color:var(--muted);background:none;cursor:pointer}
+.v40tab.on{color:var(--text);border-color:var(--boss);background:var(--boss-bg)}
+.v40qr{display:flex;gap:6px;margin-top:8px;align-items:center}
+.v40qr .v40q{margin-top:0;flex:1;min-width:0}
+.v40kb{flex:none;border:1px solid var(--line);border-radius:8px;padding:5px 9px;font:inherit;font-size:12px;color:var(--muted);background:none;cursor:pointer;white-space:nowrap}
+.v40kb.on{color:var(--text);border-color:var(--boss)}
+.v40sum{font-size:13px;color:var(--muted);margin-top:4px;display:flex;flex-wrap:wrap;align-items:center;gap:4px 8px;overflow-wrap:anywhere}
+.v40sum b{color:var(--text);font-weight:600}
+.v40sum .v40rq{padding:1px 8px;font-size:12px}
+.v40r .k small .v40nw{display:block;color:var(--muted);white-space:normal;overflow-wrap:anywhere;border-left:2px solid var(--line2);padding-left:6px;margin-top:2px}
+.v40r .k small .kn{font-family:ui-monospace,Consolas,monospace}
+.v40q{margin-top:8px;width:100%;box-sizing:border-box;background:var(--bg);border:1px solid var(--line);border-radius:8px;color:var(--text);padding:6px 10px;font:inherit;font-size:13px}
+.v40l{flex:1;min-height:0;overflow:auto;padding:4px 0;overscroll-behavior:contain}
+.v40gh{display:flex;align-items:center;gap:6px;width:100%;padding:9px 14px;font:inherit;font-size:13px;color:var(--muted);background:none;border:0;border-top:1px solid var(--line);cursor:pointer;text-align:left}
+.v40l>.v40g:first-child>.v40gh,.v40l>.v40gh:first-child,.v40hint+.v40gh{border-top:0}
+.v40gh b{color:var(--text);font-weight:600}
+.v40gh .c{margin-left:auto;font-size:12px}
+.v40gh .c.ch{color:var(--boss)}
+.v40r{display:grid;grid-template-columns:1fr 92px 26px;align-items:center;gap:8px;padding:5px 14px 5px 26px}
+.v40r .k{font-size:13px;min-width:0;overflow-wrap:anywhere}
+.v40r .k small{display:block;color:var(--muted);font-size:11px;line-height:1.35}
+.v40r .k small s{color:var(--muted)}
+.v40r input{width:92px;box-sizing:border-box;background:var(--bg);border:1px solid var(--line);border-radius:6px;color:var(--text);padding:4px 6px;font:13px/1.2 ui-monospace,Consolas,monospace;text-align:right}
+.v40r .v40rs{background:none;border:0;color:var(--boss);font-size:15px;cursor:pointer;padding:0}
+.v40r .v40rs:disabled{cursor:default}
+.v40r.ch{background:linear-gradient(90deg,var(--boss-bg),transparent 70%)}
+.v40r.ch .k::before{content:"●";color:var(--boss);font-size:9px;margin:0 6px 0 -14px;vertical-align:2px}
+.v40r.ch input{border-color:var(--boss);color:var(--boss)}
+.v40r.warn .why{color:var(--no);display:block}
+.v40r .why .v40raw{display:block;margin:2px 0 0}
+.v40r.warn input{border-color:var(--no)}
+.v40r.off{opacity:.5}
+.v40r.off input{border-style:dashed}
+.v40more{margin:4px 14px 8px 26px;font-size:12px}
+.v40hint{color:var(--muted);font-size:12px;padding:6px 14px}
+.v40c{border-top:1px solid var(--line);padding:9px 14px}
+.v40c b{font-size:13px}
+.v40c small{display:block;color:var(--muted);font-size:11px}
+.v40c .f{display:flex;gap:6px;margin-top:6px;align-items:center;flex-wrap:wrap}
+.v40c .f label{font-size:12px;color:var(--muted)}
+.v40c .f input,.v40c .f select{background:var(--bg);border:1px solid var(--line);border-radius:6px;color:var(--text);padding:3px 6px;font:inherit;font-size:12px;max-width:120px}
+.v40c .f input[type=checkbox]{max-width:none}
+.v40c .f .main{margin-left:auto}
+.v40c .out{font-size:12px;margin-top:4px;color:var(--muted)}
+.v40c .out.ok{color:var(--ok)}
+.v40c .out.no{color:var(--no)}
+.v40e{padding:36px 20px;text-align:center;color:var(--muted);font-size:13px}
+.v40e b{display:block;color:var(--text);font-size:15px;margin-bottom:6px}
+.v40msg{flex:none;border-top:1px solid var(--line);padding:8px 14px;font-size:12px;color:var(--text);background:var(--panel2)}
+.v40f{flex:none;border-top:1px solid var(--line);padding:10px 14px;display:flex;gap:8px;align-items:center}
+.v40f .sp{flex:1;color:var(--muted);font-size:12px}
+.v40p button.main,.v40dlg button.main{background:var(--boss);border:1px solid var(--boss);color:#1a1408;font-weight:600;border-radius:8px;padding:5px 12px;font:inherit;font-size:13px;cursor:pointer}
+.v40p button.main:disabled{opacity:.45;cursor:default}
+.v40grab{display:block;width:100%;height:16px;padding:0;border:0;background:none;cursor:pointer;flex:none}
+.v40grab::before{content:"";display:block;width:40px;height:4px;border-radius:2px;background:var(--line2);margin:6px auto 0}
+.v40dlg{position:fixed;inset:0;background:#000a;z-index:900;display:flex;align-items:center;justify-content:center;padding:16px}
+.v40dlg .box{background:var(--panel);border:1px solid var(--line2);border-radius:var(--r2);max-width:560px;width:100%;max-height:85vh;overflow:auto;padding:16px 18px;color:var(--text)}
+.v40dlg h3{margin:0 0 6px;font-size:16px}
+.v40dlg h4{margin:12px 0 4px;font-size:13px;color:var(--no)}
+.v40dlg .sub{color:var(--muted);font-size:12px;margin:4px 0}
+.v40dlg ul{margin:6px 0;padding-left:18px;font-size:13px}
+.v40dlg ul.no{color:var(--muted)}
+.v40dlg li small{display:block;color:var(--muted);font-size:12px}
+.v40dlg button.ghost{background:none;border:1px solid var(--line2);color:var(--text);border-radius:8px;padding:5px 12px;font:inherit;font-size:13px;cursor:pointer}
+.v40dlg .bt{display:flex;justify-content:flex-end;gap:8px;margin-top:12px}
+@media (max-width:899px){
+  /* 手機：底部抽屜。收合只剩一條（遊戲完全不被蓋）；拉開時上緣停在遊戲畫面下緣（v40Place 算 top） */
+  .v40p.v40dr{position:fixed;left:0;right:0;bottom:0;width:auto;z-index:300;border:1px solid var(--line);border-bottom:0;border-radius:14px 14px 0 0;box-shadow:0 -6px 20px #0007;padding-bottom:env(safe-area-inset-bottom)}
+  .v40p.v40dr:not(.v40op){height:auto}
+  .v40p.v40dr:not(.v40op) .v40h{border-bottom:0;padding-top:2px}
+  .v40p.v40dr.v40op{top:50%}
+  .v40r{grid-template-columns:1fr 84px 26px;padding-right:12px}
+  .v40r input{width:84px}
+  body.pfson .v40p.v40dr{display:none}
+}
+.v40raw{display:inline-block;margin-left:6px;font-size:11px;color:var(--muted)}
+.v40raw summary{cursor:pointer;display:inline}
+.v40raw pre{white-space:pre-wrap;overflow-wrap:anywhere;max-height:160px;overflow:auto;margin:4px 0 0;padding:6px;background:var(--bg);border:1px solid var(--line);border-radius:6px;font-size:11px;color:var(--muted)}

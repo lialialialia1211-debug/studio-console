@@ -1,0 +1,9 @@
+
+/* v19（12-04 工作單 09）：子對話的切換鈕，在對話欄頂端「現在跟誰講話」那一列的右邊 */
+.v19sub{margin-left:auto;display:flex;gap:6px;align-items:center}
+.v19sub .mini{white-space:nowrap}
+.v19sub .v19go{border-color:#5b9bf0;color:#cfe0fb}
+.v19sub .n{display:inline-block;margin-left:6px;min-width:18px;padding:0 5px;border-radius:999px;background:var(--no,#e0625a);color:#fff;font-size:12px;line-height:18px;text-align:center}
+/* 盤點第 11 件（12-05）：子對話鈕的待處理數（跟專案鈕的待處理同一種黃）；讀不到時鈕變淡 */
+.v19sub .n.v36todo{background:var(--boss,#e3ad55);color:#1a1405}
+.v19sub .v19go.v36err{opacity:.6;border-style:dashed}

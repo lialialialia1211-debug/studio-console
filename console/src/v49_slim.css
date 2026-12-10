@@ -1,0 +1,125 @@
+/* ======================= v49（12-08）：總覽只留兩樣、分頁收成常駐幾個加一個選單。配色照原本的變數，不換外觀 ======================= */
+/* 分頁列：選單鈕靠右 */
+.v49sp{flex:1}
+.tabs .v49sys{display:none}
+body.v49on .tabs{align-items:center}
+body.v49on .tabs .v49sys{display:inline-flex;align-items:center;gap:4px;flex:none;margin:0 4px 4px auto;background:none;border:1px solid var(--line2);border-radius:20px;padding:4px 14px;color:var(--muted);white-space:nowrap;font-size:14px}
+body.v49on .tabs .v49sys[hidden]{display:none}
+body.v49on .tabs .v49sys:hover,body.v49on .tabs .v49sys.open{color:var(--text);background:var(--panel2)}
+body.v49on .tabs .v49sys.on{color:var(--text);border-color:var(--boss);font-weight:700}
+body.v49on .tabs .v49sys .n{margin-left:4px}
+body.v49on .tabs .tab.v49off{display:none}
+.v49menu{position:fixed;z-index:60;width:300px;max-height:70vh;overflow:auto;background:var(--panel);border:1px solid var(--line2);border-radius:12px;box-shadow:0 12px 32px rgba(0,0,0,.45);padding:6px 0}
+.v49menu .q{color:var(--faint);font-size:12.5px;padding:4px 16px 6px;line-height:1.5}
+.v49menu .it{display:flex;align-items:center;gap:10px;width:100%;background:none;border:0;text-align:left;padding:9px 16px;color:var(--text);font-size:15px;cursor:pointer}
+.v49menu .it:hover,.v49menu .it:focus-visible{background:var(--panel2);outline:none}
+.v49menu .it.on{font-weight:700}
+.v49menu .it .d{flex:1}
+.v49menu .it small{display:block;color:var(--muted);font-size:12.5px;line-height:1.4;font-weight:400}
+.v49menu hr{border:0;border-top:1px solid var(--line);margin:4px 0}
+/* 總覽分頁：頂端里程碑條與開著幾格不顯示（併進專案現況第一行），其他分頁照舊 */
+body.v49home #v9ms,body.v49home #v10pn{display:none!important}
+
+/* 交辦：來源切換 */
+.v49src{display:flex;align-items:center;gap:6px;padding:10px 16px 6px;flex-wrap:wrap}
+.v49src button{background:none;border:1px solid var(--line2);border-radius:20px;padding:3px 12px;color:var(--muted);font-size:13.5px}
+.v49src button.on{color:var(--text);border-color:var(--boss);background:var(--boss-bg);font-weight:700}
+.v49src button i{font-style:normal;margin-left:6px;color:var(--boss)}
+.v49src small{color:var(--faint);font-size:12.5px;margin-left:6px}
+
+/* 備份分頁最上面的檔案整理 */
+.v49tidy{padding:14px 20px 0;max-width:760px}
+.v49tidy .v13tidy{margin:0}
+
+/* 總覽 */
+.v8home.v49{display:block}
+.v49box{padding:18px 36px 28px;max-width:1100px}
+.v49sec{background:var(--panel);border:1px solid var(--line);border-radius:var(--radius);margin-bottom:14px;overflow:hidden}
+.v49sec .hd{display:flex;align-items:baseline;gap:10px;padding:12px 16px 8px}
+.v49sec .hd h2{margin:0;font-size:16px;font-weight:700}
+.v49sec .hd .big{color:var(--boss);font-size:22px;font-weight:800;line-height:1}
+.v49sec .hd .sub{color:var(--muted);font-size:13px}
+.v49sec .hd .go{margin-left:auto;background:none;border:0;color:var(--boss);font-size:13.5px;white-space:nowrap;padding:0}
+.v49sec .chips{display:flex;gap:6px;flex-wrap:wrap;padding:0 16px 10px}
+.v49sec .chip{background:none;border:1px solid var(--line2);border-radius:20px;padding:1px 10px;font-size:12.5px;color:var(--muted);white-space:nowrap}
+.v49sec .chip b{color:var(--boss);font-weight:700;margin-left:4px}
+.v49warn{color:var(--no);font-size:13px;padding:0 16px 8px}
+.v49none{color:var(--muted);font-size:13.5px;padding:9px 16px;border-top:1px solid var(--line)}
+.v49it{display:flex;align-items:center;gap:12px;width:100%;background:none;border:0;border-top:1px solid var(--line);padding:9px 16px;text-align:left;color:var(--text);min-width:0;font-size:15px}
+.v49it:hover,.v49p:hover,.v49row>summary:hover,.v49go:hover{background:var(--panel2)}
+.v49it .t{flex:1;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.v49it .m{color:var(--muted);font-size:13px;white-space:nowrap}
+.v49it .tag{font-size:12px;border-radius:6px;padding:0 7px;white-space:nowrap;background:var(--boss-bg);color:var(--boss)}
+.v49it .tag.doc{background:#1b2a38;color:var(--lead)}
+.v49sec .chev{color:var(--faint)}
+.v49p{display:grid;grid-template-columns:minmax(150px,1.1fr) minmax(200px,1.6fr) 70px minmax(150px,1fr);gap:4px 14px;align-items:center;width:100%;background:none;border:0;border-top:1px solid var(--line);padding:10px 16px;text-align:left;color:var(--text);font-size:15px}
+.v49p .nm{display:flex;align-items:baseline;gap:8px;min-width:0}
+.v49p .nm b{font-weight:700;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.v49p .nm small{color:var(--faint);font-size:12px;white-space:nowrap}
+.v49p .md{display:inline-block;flex:none;width:7px;height:7px;border-radius:50%;background:var(--ok);align-self:center}
+.v49p .md.off{background:var(--faint)}
+.v49p .ms{min-width:0}
+.v49p .ms .l{display:block;font-size:13px;color:var(--muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.v49p .bar{display:block;height:6px;background:var(--panel2);border-radius:4px;overflow:hidden;margin-top:4px}
+.v49p .bar i{display:block;height:100%;background:var(--ok);border-radius:4px}
+.v49p .wait{font-weight:700;color:var(--boss);white-space:nowrap}
+.v49p .wait.z{color:var(--faint);font-weight:400}
+.v49p .who{font-size:13px;color:var(--muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.v49p .ex{grid-column:1/-1;font-size:12.5px;color:var(--lead);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.v49p.dim{opacity:.55}
+.v49row{border-top:1px solid var(--line)}
+.v49rest>.v49row:first-child{border-top:0}
+.v49row>summary,.v49go{display:flex;align-items:center;gap:12px;padding:8px 16px;cursor:pointer;list-style:none;min-width:0}
+.v49go{width:100%;background:none;border:0;border-top:1px solid var(--line);text-align:left;color:var(--text);font-size:15px}
+.v49rest>.v49go:first-child{border-top:0}
+.v49row>summary::-webkit-details-marker{display:none}
+.v49row .k{width:6.5em;flex:none;color:var(--muted);font-size:13.5px;white-space:nowrap}
+.v49row .t{flex:1;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.v49row .w{color:var(--no);font-size:13px;white-space:nowrap}
+.v49row .mv{font-size:11.5px;color:var(--lead);border:1px dashed #35506a;border-radius:6px;padding:0 6px;white-space:nowrap}
+.v49row[open]>summary .chev{transform:rotate(90deg)}
+.v49row .chev{display:inline-block;transition:transform .15s}
+.v49in{padding:4px 16px 14px}
+.v49in>section,.v49in>.v8pcard,.v49in>.v13card{margin:8px 0}
+.v49foot{padding:4px 2px;color:var(--faint);font-size:12.5px}
+
+/* ---------- 手機（第二步）：頂上分頁收掉，最下面一排照 iPhone 分頁列；外觀沿用 12-05 定的骨架，只換按鈕 ---------- */
+.v49b .v49ic{display:none}
+@media (max-width:899px){
+  body.v49mob .tabs{display:none}
+  body.v49mob .bottom{grid-template-columns:repeat(5,1fr)}
+  body.v49mob .bottom>button.v8b{flex-direction:column;gap:2px;min-height:52px;padding:6px 0 4px;font-size:11px;border-top:0;position:relative;color:var(--muted)}
+  body.v49mob .bottom>button.v8b[hidden]{display:none}
+  body.v49mob .bottom>button.v8b[data-v8="chat"]{order:-1}
+  body.v49mob .bottom>button.v8b.v8on{color:var(--link,var(--boss));font-weight:700;border-top:0}
+  body.v49mob .v49b .v49ic{display:block;width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+  body.v49mob .v49b .lb{line-height:1.2;white-space:nowrap}
+  body.v49mob .bottom>button.v8b .n{position:absolute;top:3px;left:calc(50% + 6px);margin:0;min-width:18px;height:18px;line-height:18px;padding:0 5px;font-size:11px;border-radius:9px}
+  body.v49mob .bottom>button.v8b .n:empty{display:none}
+  /* 「更多」拉起來的清單：從下面升起，蓋在分頁列上方 */
+  .v49menu.sheet{left:0;right:0;bottom:calc(56px + env(safe-area-inset-bottom,0px));top:auto;width:auto;max-height:65vh;border-radius:16px 16px 0 0;border-bottom:0;padding:6px 0 8px}
+  .v49menu.sheet::before{content:'';display:block;width:36px;height:4px;border-radius:2px;background:var(--line2);margin:2px auto 6px}
+  .v49menu.sheet .it{padding:13px 18px;font-size:16px;border-top:1px solid var(--line)}
+  .v49menu.sheet .it::after{content:'›';color:var(--faint)}
+  /* 總覽：同一套兩塊，手機上專案一行只留名字、進度條、等你幾件 */
+  .v49box{padding:10px 10px 20px}
+  .v49sec{margin-bottom:10px}
+  .v49sec .chips{display:none}
+  .v49sec .hd{padding:12px 12px 8px}
+  .v49sec .hd h2{white-space:nowrap}
+  .v49sec .hd .sub{display:none}
+  .v49it .m.pj{display:none}
+  body.v49mob .v49b[data-v8="more"] .v49ic{stroke-width:3.2}
+  .v49it{padding:10px 12px;gap:8px}
+  .v49p{grid-template-columns:minmax(0,1fr) 64px 56px;gap:2px 10px;padding:11px 12px}
+  .v49p .ms .l,.v49p .who,.v49p .ex{display:none}
+  .v49p .nm small{display:none}
+  .v49row>summary,.v49go{padding:10px 12px;gap:8px}
+  .v49row .k{width:5em}
+  .v49row .mv{display:none}
+}
+/* 12-09：備份分頁整頁一起捲，「備份」在上、「整理」在下（原本備份區自己捲、被上面的整理壓到畫面外） */
+#pane-backup{overflow-y:auto}
+#pane-backup>.v20bk{height:auto;overflow:visible}
+#pane-backup>.v49tidy{padding:8px 20px 60px;border-top:1px solid var(--line);margin-top:8px}
+@media (max-width:600px){#pane-backup>.v49tidy{padding:8px 12px 60px}}

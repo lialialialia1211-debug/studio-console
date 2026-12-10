@@ -1,0 +1,20 @@
+{
+ "note": "檔案整理規則範本（C4，12-04）。安裝時複製成 tidy_rules.json。首頁的「整理」區塊每次都重讀這份，只列出建議，不搬也不刪。retired 是已經不用的舊位置與現在的新位置；watch 是要盯著看有沒有散落檔的資料夾，label 是顯示名；ignore_names 與 ignore_ext 是不列出的檔名與副檔名；projects 是用檔名關鍵字（match）判斷散落檔屬於哪個專案、建議搬到哪裡（to）；private 與 private_loose 是不顯示在首頁的名稱；studio_root 是工作室根資料夾；studio_allowed 是工作室根資料夾底下允許放的子資料夾，其他的會被標成要整理；studio_extra_hints 是給這些多出來的東西的白話說明與建議去處（match 用萬用字元比對名稱），studio_extra_unknown 是對不到任何一條時的說法（what 裡的 %s 會換成「資料夾」或「檔案」）。路徑一律寫完整，這份不認 ~。",
+ "retired": [],
+ "watch": [
+  {"path": "C:\\Users\\<你的使用者名稱>\\Downloads", "label": "下載"},
+  {"path": "C:\\Users\\<你的使用者名稱>\\Desktop", "label": "桌面"}
+ ],
+ "ignore_names": [],
+ "ignore_ext": [".lnk", ".ini"],
+ "projects": [
+  {"match": ["demo"], "name": "示範專案", "to": "~\\中控台工作室\\projects\\demo\\work"}
+ ],
+ "private": [],
+ "studio_root": "~\\中控台工作室",
+ "studio_allowed": ["projects", "backup", "archive", "rejected", "lab"],
+ "studio_extra_hints": [{"match": ["public_pack*"], "what": "公開包檢查留下的報告與壓縮檔", "to": "~\\中控台工作室\\console\\public_pack"}],
+ "studio_extra_unknown": {"what": "工作室規則沒登記的%s，看不出是什麼", "to": "~\\中控台工作室\\archive"},
+ "ignore_note": "",
+ "private_loose": []
+}

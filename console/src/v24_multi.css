@@ -1,0 +1,19 @@
+/* ================= v24（12-04 工作單 15）：一張卡好幾題 ================= */
+.mq .mqc{border:1px solid var(--line2);border-left:4px solid var(--boss);border-radius:var(--radius);padding:12px 14px;margin:12px 0;background:var(--panel)}
+.mq .mqc.done,.mqc.ro.done{border-left-color:#5fbf8a}
+.mqc{border:1px solid var(--line2);border-left:4px solid var(--line2);border-radius:var(--radius);padding:12px 14px;margin:10px 0}
+.mqc .mqh{font-size:13px;font-weight:700;color:var(--boss)}
+.mqc.done .mqh{color:#5fbf8a}
+.mqc .mqt{font-size:16.5px;font-weight:600;margin:2px 0 10px;white-space:pre-wrap}
+/* 每題說明（選填，12-04 23:45）：題目下、選項上，保留換行；沒給就沒有這一塊 */
+.mqc .mqd{font-size:14px;line-height:1.55;color:var(--muted);margin:-4px 0 10px;white-space:pre-wrap;overflow-wrap:anywhere}
+.mqc .opts{margin-bottom:8px}
+.mqc .opt.on{border-color:#5fbf8a;background:#1c3a2b;font-weight:700}
+.mqc .mqs{margin-left:auto;font-size:12px;font-weight:700;color:#1a1408;background:var(--boss);border-radius:8px;padding:0 7px;white-space:nowrap}
+.mqc textarea{width:100%}
+.mq .mqf{position:sticky;bottom:0;z-index:2;background:var(--panel2,#181c24);border-top:1px solid var(--line2);padding:10px 0;display:flex;gap:10px;align-items:center;flex-wrap:wrap}
+.mq .mqp{flex:1;min-width:150px}
+.mq .mqpb{height:5px;border-radius:3px;background:var(--line2);margin-top:4px;overflow:hidden}
+.mq .mqpb i{display:block;height:100%;width:0;background:#5fbf8a;transition:width .2s}
+@media (max-width:760px){.ask.mq>.foot.mqf{flex-direction:row;align-items:center;flex-wrap:nowrap;gap:8px;padding:10px 0}.mq .mqp{min-width:0;flex:1 1 auto}
+  .ask.mq>.foot.mqf .btn{flex:0 0 auto;width:auto;min-height:44px;font-size:15px;padding:0 12px;white-space:nowrap}}

@@ -1,0 +1,21 @@
+/* ================= v25（12-04 工作單 10）：資產庫、規格書連到遊戲程式 ================= */
+.lk25{border:1px solid var(--line2);border-left:4px solid var(--boss);border-radius:var(--radius);padding:10px 12px;margin:10px 0;background:var(--panel)}
+.lk25 .lkh{font-weight:700;color:var(--boss);font-size:13.5px;margin-bottom:4px}
+.lk25 .lkp{font-size:15px;font-weight:600}
+.lk25 .lkp.p-linked{color:#9fdcb8}.lk25 .lkp.p-unmatched,.lk25 .lkp.p-missing{color:var(--muted,#8a93a3)}.lk25 .lkp.p-shop{color:#aab6ff}
+.lkdt{margin-top:6px}.lkdt>summary{cursor:pointer;color:var(--boss);font-size:13px;width:max-content}
+.lkdt[open]{max-height:46vh;overflow:auto}
+.lkr{font-size:13.5px;margin:6px 0;word-break:break-all}.lkr.sub{margin-left:12px}.lkr.dim{color:var(--muted,#8a93a3)}
+.lkk{color:var(--muted,#8a93a3);font-size:12.5px;margin-right:6px}
+.lk25 code{font-family:Consolas,monospace;font-size:12.5px;background:rgba(255,255,255,.05);border-radius:4px;padding:0 4px}
+.lkc{display:inline-block;margin-left:6px;font-size:12px;border-radius:6px;padding:0 6px;border:1px solid var(--line2);color:var(--muted,#8a93a3)}
+.lkc.c3,.lkc.c2{border-color:#2b5a40;color:#9fdcb8}.lkc.c1{border-color:#5a4a2a;color:#f3d9a6}
+.lkid{margin-top:8px;font-size:13.5px}
+.lkf{display:block;margin-top:6px;font-size:12px;color:var(--muted,#8a93a3)}
+.lksum{display:flex;flex-wrap:wrap;gap:6px;align-items:center;padding:6px 12px;border-bottom:1px solid var(--line2);font-size:13.5px}
+.lksum .lkf{display:inline;margin:0 0 0 auto}
+.lkdsum{border:1px solid var(--line2);border-radius:var(--radius);margin:0 0 8px;flex-direction:column;align-items:flex-start}.lkdsum .lkf{margin:0}
+.spdoc .lkln{display:block;color:#9fdcb8;font-size:12.5px}.spdoc .lkln.dim{color:var(--muted,#8a93a3)}
+.view>.lkspec{margin:8px 12px;flex:none}
+/* 12-05 B5：專案資料檔標的「尚未使用」「不進遊戲」 */
+.lk25 .lkp.p-unused,.lk25 .lkp.p-notgame{color:var(--muted,#8a93a3)}

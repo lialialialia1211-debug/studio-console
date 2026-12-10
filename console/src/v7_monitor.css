@@ -1,0 +1,62 @@
+/* ---- v7：使用說明連結、任務指示與監控面板 ---- */
+a.mini.helplink{display:inline-flex;align-items:center;text-decoration:none}
+.mini.mon{display:inline-flex;align-items:center;gap:8px;max-width:100%}
+.mon .mdot,.monsr .mdot{width:8px;height:8px;border-radius:50%;background:var(--faint);display:inline-block;flex:none}
+.mon .mshort,.helplink .mshort{display:none}
+.mon.idle{color:var(--faint)}
+.mon.busy{color:var(--text)}.mon.busy .mdot{background:var(--boss)}
+.mon.warn{background:var(--boss-bg);border-color:#6b5426;color:var(--text)}.mon.warn .mdot{background:var(--warn)}
+.mon.alert{background:var(--no-bg);border-color:var(--no);color:#ffd6cf;font-weight:700}.mon.alert .mdot{background:var(--no)}
+.monp{position:fixed;z-index:45;display:flex;flex-direction:column;background:var(--panel);border:1px solid var(--line2);border-radius:var(--r2);box-shadow:var(--sh);max-height:calc(100dvh - 72px);min-width:0}
+.monp[hidden]{display:none}
+.monh{display:flex;align-items:center;gap:12px;padding:12px 16px;border-bottom:1px solid var(--line);flex:none}
+.monh b{font-size:16px}
+.monsub{color:var(--faint);font-size:13px;flex:1;min-width:0}
+.monb{overflow-y:auto;padding:12px 16px 16px;display:flex;flex-direction:column;gap:12px;min-height:0}
+.monst{display:flex;flex-direction:column;gap:4px;padding-bottom:12px;border-bottom:1px solid var(--line)}
+.monsr{display:flex;align-items:flex-start;gap:8px;color:var(--muted)}
+.monsr .mdot{margin-top:10px}
+.monsx{display:flex;flex-wrap:wrap;gap:0 8px;min-width:0}
+.monsr b{color:var(--text);font-weight:600}
+.monsr.on .mdot{background:var(--ok)}
+.monsr.off{color:#ffd6cf}.monsr.off .mdot{background:var(--no)}
+.monproj{display:flex;flex-direction:column;gap:8px}
+h3.monpn{margin:0;font-size:16px;padding-top:4px;border-top:1px solid var(--line)}
+.monb > .monproj:first-of-type h3.monpn{border-top:0;padding-top:0}
+h3.monpn small{color:var(--faint);font-weight:400;font-size:13px}
+h4.monsec{margin:4px 0 0;font-size:14px;color:var(--muted);font-weight:700}
+h4.monsec small{font-weight:400;color:var(--faint)}
+h4.monsec.no{color:var(--no)}h4.monsec.wait{color:var(--boss)}
+.moncard{background:var(--panel2);border:1px solid var(--line);border-radius:var(--r2);padding:10px 12px;display:flex;flex-direction:column;gap:4px;min-width:0}
+.moncard.late{border-color:var(--no);background:var(--no-bg)}
+.moncard.wait{border-color:#6b5426;background:var(--boss-bg)}
+.moncard.done{opacity:.85}
+.monti{font-weight:600;overflow-wrap:anywhere}
+.monmeta,.monnote{color:var(--muted);font-size:14px;overflow-wrap:anywhere}
+.monmeta{display:flex;flex-wrap:wrap;gap:0 12px}.monmeta span{white-space:nowrap}
+.monnote{color:var(--text)}
+.monfoot2{display:flex;gap:8px;align-items:center;flex-wrap:wrap;color:var(--faint);font-size:13px}
+.mbadge{display:inline-block;margin-left:8px;padding:0 8px;border-radius:var(--r1);font-size:13px;font-weight:600;border:1px solid var(--line2);color:var(--text);vertical-align:1px}
+.monfoot2 .mbadge{margin-left:0}
+.mbadge.no{background:var(--no-bg);border-color:var(--no);color:#ffd6cf}
+.mbadge.wait{background:var(--boss-bg);border-color:#6b5426;color:var(--boss)}
+.btn.monask{align-self:flex-start;margin-top:4px;min-height:40px}
+.monnone{color:var(--faint);font-size:14px}
+.mondone{border-top:1px solid var(--line);padding-top:8px}
+.mondone summary{cursor:pointer;color:var(--muted);min-height:32px;display:flex;align-items:center}
+.mondone .moncard{margin-top:8px}
+.monfoot{color:var(--faint);font-size:13px}
+@media (max-width:899px){
+  .mon .mfull,.helplink .mfull{display:none}.mon .mshort,.helplink .mshort{display:inline}
+  .conn span{display:none!important}
+  .top{gap:6px}
+  .top .mini.mon,.top a.mini.helplink,.top #cfg{padding:4px 8px}
+  .conn{flex:none}
+  .monp{inset:0!important;width:auto!important;max-height:none;border-radius:0;border:0}
+  .monh{padding:12px}
+  .monb{padding:12px 12px calc(20px + env(safe-area-inset-bottom))}
+  .monh .mini{min-height:44px;padding:4px 14px}
+  .btn.monask{min-height:44px}
+}
+.monwho{margin-top:6px;padding:7px 10px;border-radius:8px;background:#1f1513;color:#ffd2c9;font-size:13.5px;display:flex;flex-direction:column;gap:2px;overflow-wrap:anywhere}
+.monlink{display:block;margin-top:8px;font-size:13.5px}

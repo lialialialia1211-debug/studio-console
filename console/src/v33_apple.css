@@ -1,0 +1,110 @@
+/* ======================= v33（12-05）：蘋果風版面（第一小步：頂端導覽＋總覽） =======================
+   只掛在 html[data-layout=apple] 底下；選「原本的」版面時一條都不生效，這版加的元素也都藏著。
+   顏色沿用 v28 的變數（蘋果風一定配深或淺）；分頁還沒支援新外觀時沒有 data-theme，這裡的變數用 var(…,深色值) 保底。 */
+#alMenu,.alq,.alpanes{display:none}
+html[data-layout=apple]{--al-nav:rgba(22,22,24,.78);--al-band:radial-gradient(ellipse 50% 70% at 85% 100%,rgba(41,151,255,.20) 0%,transparent 70%),linear-gradient(180deg,#1D1D1F 0%,#000 100%);
+  --al-hero:linear-gradient(90deg,#2997FF,#5AC8FA);--al-band-top:#1D1D1F;--al-pad:32px;--al-radius:18px;--al-blue-bg:rgba(41,151,255,.12)}
+html[data-layout=apple][data-theme=light]{--al-nav:rgba(251,251,253,.82);--al-band:radial-gradient(ellipse 50% 70% at 85% 100%,rgba(0,113,227,.07) 0%,transparent 70%),linear-gradient(180deg,#FBFBFD 0%,#F5F5F7 100%);
+  --al-hero:linear-gradient(90deg,#0055B3,#0066CC);--al-band-top:#FBFBFD;--al-blue-bg:#E8F1FC}
+
+/* ---- 頂端導覽（每一頁共用） ---- */
+html[data-layout=apple] .top{background:var(--al-nav);-webkit-backdrop-filter:saturate(180%) blur(20px);backdrop-filter:saturate(180%) blur(20px);border-bottom:1px solid var(--line,rgba(255,255,255,.1));position:relative;z-index:30}
+html[data-layout=apple] .brand{font-weight:700;letter-spacing:.02em}
+html[data-layout=apple] .projs .proj{border-radius:980px;border-color:transparent}
+html[data-layout=apple] .projs .proj.on{background:var(--text,#F5F5F7);color:var(--bg,#000);font-weight:600}
+html[data-layout=apple] .top .mini:not(.mon):not(#alMenu){background:none;border-color:transparent;color:var(--link,#2997FF)}
+html[data-layout=apple] .top .mini:not(.mon):not(#alMenu):hover{text-decoration:underline}
+html[data-layout=apple] .tabs{background:var(--al-nav);-webkit-backdrop-filter:saturate(180%) blur(20px);backdrop-filter:saturate(180%) blur(20px)}
+
+/* ---- 總覽 ---- */
+html[data-layout=apple] .v8home{padding:0 var(--al-pad) 56px;gap:4px 32px;grid-template-columns:minmax(0,1fr) 320px}
+/* 最上面一段：資料時間＋大標＋主按鈕＋等你決定的各案小卡，整段是一條深淺帶 */
+html[data-layout=apple] .v8hhead{margin:0 calc(-1*var(--al-pad));padding:22px var(--al-pad) 4px;border:0;background:var(--al-band-top);margin-bottom:0}
+html[data-layout=apple] .v28hero{display:block;margin:-4px calc(-1*var(--al-pad)) 28px;padding:8px var(--al-pad) 32px;background:var(--al-band);border-bottom:1px solid var(--line,rgba(255,255,255,.1))}
+html[data-layout=apple] .v28hero h1{font-size:44px;line-height:1.1;font-weight:900;letter-spacing:.04em;background:var(--al-hero);-webkit-background-clip:text;background-clip:text;color:transparent;text-wrap:balance}
+html[data-layout=apple] .v28hero p{font-size:17px}
+html[data-layout=apple] .v28btn{min-height:44px;padding:0 28px;border-radius:980px}
+html[data-layout=apple] .v28lnk{min-height:44px}
+html[data-layout=apple] .alq{display:grid;grid-template-columns:repeat(auto-fill,minmax(240px,1fr));gap:12px;margin-top:22px}
+.alqc{display:flex;flex-direction:column;gap:6px;text-align:left;font:inherit;color:var(--text);background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:14px 16px;min-height:44px;box-shadow:var(--shadow);cursor:pointer;transition:transform .3s,box-shadow .3s}
+.alqc:hover{transform:translateY(-3px)}
+.alqc .k{display:flex;align-items:center;gap:8px}
+.alqc .k i{width:8px;height:8px;border-radius:50%;background:var(--c);flex:none}
+.alqc .k b{flex:1;min-width:0;font-weight:700;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.alqc .k em{font-style:normal;font-size:13px;font-weight:600;padding:2px 10px;border-radius:8px;background:var(--boss-bg);color:var(--al-wait,var(--boss));white-space:nowrap}
+html[data-layout=apple][data-theme=light] .alqc .k em{--al-wait:#9A3F00}
+.alqc .s{font-size:13px;color:var(--muted);display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+/* 各段標題與卡片 */
+html[data-layout=apple] .v8hmain .v8h3{font-size:22px;font-weight:800;letter-spacing:.04em;color:var(--title);margin:28px 0 12px}
+html[data-layout=apple] .v8pcard{border-radius:var(--al-radius);box-shadow:var(--shadow);padding:18px 20px;margin-bottom:12px;transition:transform .3s}
+html[data-layout=apple] .v8pcard.go:hover{transform:translateY(-3px)}
+html[data-layout=apple] .v12since .row{border-radius:12px}
+html[data-layout=apple] .v8hside section{background:var(--panel);border:1px solid var(--line);border-radius:var(--al-radius);box-shadow:var(--shadow);padding:16px 18px;margin-bottom:16px}
+html[data-layout=apple] .v8hside .v8h3{margin-top:0}
+html[data-layout=apple] .v8hside{padding-top:2px}
+/* 各格狀態表 */
+html[data-layout=apple] .alpanes{display:block}
+.alpanes .lead{margin:-6px 0 12px;color:var(--muted);font-size:14px}
+.alcard{background:var(--panel);border:1px solid var(--line);border-radius:var(--al-radius);box-shadow:var(--shadow);overflow:hidden}
+.altb{width:100%;border-collapse:collapse;font-size:14px}
+.altb th{text-align:left;font-weight:500;color:var(--muted);padding:10px 16px;border-bottom:1px solid var(--line)}
+.altb td{padding:10px 16px;border-bottom:1px solid var(--line);vertical-align:middle}
+.altb tr:last-child td{border-bottom:0}
+.altb td.l{font-weight:600}
+.altb td.p,.altb td.a{color:var(--muted)}
+.alchip{display:inline-block;padding:2px 10px;border-radius:8px;font-size:12.5px;font-weight:600;white-space:nowrap;background:var(--raise);color:var(--muted)}
+.alchip.ok{background:var(--ok-bg);color:var(--al-ok,var(--ok))}
+.alchip.no{background:var(--no-bg);color:var(--al-no,var(--no))}
+.alchip.blue{background:var(--al-blue-bg);color:var(--link)}
+html[data-layout=apple][data-theme=light] .alchip{--al-ok:#1E6B2B;--al-no:#B00000}
+html[data-layout=apple][data-theme=dark] .alchip{--al-no:#FF6961}
+/* 總覽在蘋果風下，各格的狀態改看「各格狀態」表，上面那一列（只列這個專案的格子）就不重複了 */
+html[data-layout=apple] .stage:has(#pane-home.on) .v10pn{display:none}
+
+/* ---- 手機（頁面的手機判斷是 899px） ---- */
+@media (max-width:899px){
+  html[data-layout=apple]{--al-pad:16px}
+  /* 頂端一行：專案（可左右滑）＋離線數＋「⋯」選單；合計 44 高 */
+  html[data-layout=apple] .top{flex-wrap:nowrap;padding:0 2px 0 8px;min-height:0;height:48px;gap:2px}
+  html[data-layout=apple] .projs{order:0;flex:1 1 auto;min-width:0}
+  html[data-layout=apple] .projs .proj{height:44px}
+  html[data-layout=apple] #monBtn{flex:none;min-height:44px}
+  html[data-layout=apple] #monBtn:not(.warn){display:none}
+  html[data-layout=apple] #helpLink,html[data-layout=apple] #cfg,html[data-layout=apple] #conn{display:none}
+  html[data-layout=apple] #alMenu{display:inline-flex;align-items:center;justify-content:center;flex:none;width:44px;height:44px;padding:0;border:0;border-radius:50%;background:none;color:var(--text,#F5F5F7);font-size:20px}
+  html[data-layout=apple] .top.alopen::after{content:"";position:absolute;right:8px;top:50px;width:200px;height:152px;background:var(--panel,#1C1C1E);border:1px solid var(--line2,rgba(255,255,255,.14));border-radius:12px;box-shadow:var(--sh,0 12px 32px rgba(0,0,0,.6));z-index:40}
+  html[data-layout=apple] .top.alopen #helpLink,html[data-layout=apple] .top.alopen #cfg,html[data-layout=apple] .top.alopen #conn{display:flex;align-items:center;position:absolute;right:14px;width:188px;height:44px;padding:0 12px;z-index:41;border-radius:8px;justify-content:flex-start}
+  html[data-layout=apple] .top.alopen #helpLink{top:54px}
+  html[data-layout=apple] .top.alopen #cfg{top:98px}
+  html[data-layout=apple] .top.alopen #conn{top:142px;gap:8px;color:var(--muted,#A1A1A6)}
+  html[data-layout=apple] .top.alopen #conn #connText,html[data-layout=apple] .top.alopen #helpLink .mfull{display:inline!important}
+  html[data-layout=apple] .top.alopen #helpLink .mshort{display:none}
+  /* 分頁一行、可左右滑、不換行 */
+  html[data-layout=apple] .tabs{flex-wrap:nowrap;overflow-x:auto;padding:0 6px;min-height:0;height:44px;align-items:stretch}
+  html[data-layout=apple] .tab{min-height:44px;display:inline-flex;align-items:center;border-radius:0}
+  html[data-layout=apple] .v8home{grid-template-columns:minmax(0,1fr);padding-bottom:32px}
+  html[data-layout=apple] .v8hhead{padding-top:14px}
+  html[data-layout=apple] .v28hero{padding:4px var(--al-pad) 20px;margin-bottom:18px}
+  html[data-layout=apple] .v28hero h1{font-size:30px}
+  html[data-layout=apple] .v28hero p{font-size:15px}
+  html[data-layout=apple] .v28hero .act{gap:12px}
+  html[data-layout=apple] .alq{grid-template-columns:minmax(0,1fr);gap:10px;margin-top:16px}
+  html[data-layout=apple] .v8hmain .v8h3{font-size:19px;margin:22px 0 10px}
+  .altb thead{display:none}
+  .altb tr{display:grid;grid-template-columns:1fr auto;gap:2px 10px;padding:10px 14px;border-bottom:1px solid var(--line)}
+  .altb tr:last-child{border-bottom:0}
+  .altb td{padding:0;border:0}
+  .altb td.a{grid-column:1/-1;font-size:13px}
+}
+@media (prefers-reduced-motion:reduce){.alqc,html[data-layout=apple] .v8pcard{transition:none}}
+/* 淺色下兩處原本（v28）對比只有 4.4、4.26 的字，蘋果風裡加深 */
+html[data-layout=apple][data-theme=light] .v8pcard .v8n.zero{color:var(--muted)}
+html[data-layout=apple][data-theme=light] .v8gpu .on{color:#1E6B2B}
+/* 12-05 合併：各格狀態表接 v32 額度（預設一排摘要，展開才有表） */
+.alpanes .alqsum{display:flex;align-items:center;gap:10px;margin:0 0 12px;cursor:pointer;min-width:0;font-size:14px}
+.alpanes .alqsum .v32sum{flex:1 1 auto;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.alpanes .alqsum .v32q{font-size:14px}
+.alpanes .altb td.q .v32q{display:block;white-space:normal}
+.alpanes .altb tr.v32out td.l{color:var(--no)}
+/* 盤點第 7 件（12-05）：各格狀態表的等指示 */
+.alchip.wait{background:rgba(169,139,240,.18);color:#8f6fe0}

@@ -1,0 +1,84 @@
+
+/* ================= v9（12-01 測試）：里程碑列、專案卡里程碑條、網站與社群 ================= */
+.v13q{margin:2px 0 4px;padding-left:22px}.v13q li{margin:1px 0}
+.v13tidy .v13n{margin-left:8px;font-size:calc(13px*var(--k,1));background:var(--line2,#2c313b);color:var(--text);border-radius:99px;padding:0 8px}
+.v13t{border:1px solid var(--line);border-radius:var(--radius,8px);padding:8px 12px;margin:6px 0;font-size:calc(14px*var(--k,1));overflow-wrap:anywhere}
+.v13t.hot{border-color:var(--red,#e0625a)}.v13t.hot b{color:var(--red,#e0625a)}
+.v13t b{display:block}.v13t ul{margin:2px 0;padding-left:18px}.v13t li{margin:0}.v13t small{display:block}
+.v13t .v13s{color:var(--muted);font-size:calc(13px*var(--k,1))}
+.v13b{display:flex;gap:6px;flex-wrap:wrap;margin-top:6px}
+/* 12-04 工作單 03 甲：手機上整理的按鈕至少 40px 高，手指點得到 */
+@media (max-width:899px){.v13b .mini{min-height:40px;padding:0 14px}}
+.v13sub{margin:12px 0 2px;font-size:calc(13px*var(--k,1));color:var(--muted);font-weight:600}
+.v13mem div+div{margin-top:3px}
+.v13more{display:none}
+.v13rj{display:block;font-size:calc(13px*var(--k,1));color:var(--faint,#6f7785);margin-top:2px}
+.v13rj summary{cursor:pointer;min-height:24px}
+.v13rj ul{margin:4px 0;padding-left:18px;color:var(--muted)}.v13rj .v13s{color:var(--muted)}
+@media (max-width:899px){.v13rj summary{min-height:40px;display:flex;align-items:center}}
+.v8b.v13dot{position:relative}
+.v8b.v13dot::after{content:'';position:absolute;top:8px;right:calc(50% - 34px);width:9px;height:9px;border-radius:50%;background:var(--red,#e0625a);box-shadow:0 0 0 2px var(--bg,#0c0e12)}
+@media (max-width:899px){
+  .v13mem{cursor:pointer;padding:9px 16px}
+  .v13mem:not(.open){display:flex;align-items:center;gap:10px}
+  .v13mem:not(.open)>div{flex:1;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .v13mem:not(.open)>div+div{display:none}
+  .v13mem:not(.open)>.v13more:not([hidden]){display:inline;flex:none;font-weight:400;font-size:calc(13px*var(--k,1));opacity:.85;text-decoration:underline}
+}
+.v13mem[hidden]{display:none!important}
+.v13mem{flex:none;padding:7px 20px;border-bottom:1px solid var(--line);background:color-mix(in srgb,var(--red,#e0625a) 16%,var(--bg));color:var(--text);font-size:calc(14px*var(--k,1));font-weight:600}
+.v9ms[hidden]{display:none!important}
+.v9ms{position:relative;flex:none;border-bottom:1px solid var(--line);background:var(--bg);z-index:5}
+.v9msh{display:flex;align-items:center;gap:10px;width:100%;min-width:0;padding:6px 20px;background:transparent;border:0;font:inherit;font-size:13px;color:var(--muted);text-align:left;cursor:pointer}
+.v9msh:hover,.v9msh:focus-visible{background:var(--panel);outline:0}
+.v9msh .lb{flex:none;color:var(--faint);font-size:12.5px}
+.v9msh .nm{flex:0 1 auto;min-width:0;color:var(--text);font-weight:700;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.v9msh .fr,.v9msh .pc,.v9msh .tg{flex:none;white-space:nowrap}
+.v9msh .pc{color:var(--text);font-variant-numeric:tabular-nums}
+.v9msh .tg{color:var(--faint)}
+.v9msh .cv{flex:none;color:var(--faint);margin-left:auto}
+.v9msh .v9bar{flex:1 1 120px;max-width:260px;min-width:48px}
+.v9bar{display:block;height:6px;border-radius:3px;background:var(--raise);overflow:hidden}
+.v9bar i{display:block;height:100%;width:0;border-radius:3px;background:var(--ok)}
+.v9msp{position:absolute;left:12px;right:12px;top:100%;max-height:min(60vh,520px);overflow:auto;background:var(--panel);border:1px solid var(--line2);border-radius:var(--radius);padding:12px 16px 10px;box-shadow:0 10px 30px rgba(0,0,0,.45)}
+.v9mss{padding:10px 0;border-top:1px solid var(--line)}
+.v9mss:first-child{border-top:0;padding-top:2px}
+.v9mss .mt{display:flex;flex-wrap:wrap;align-items:baseline;gap:2px 10px;margin-bottom:6px;font-size:13.5px}
+.v9mss .mn{font-weight:700;color:var(--text);min-width:0;overflow-wrap:anywhere}
+.v9mss .mp{color:var(--muted);font-size:12.5px;margin-left:auto}
+.v9mss .st{font-size:11.5px;font-weight:500;border:1px solid var(--line2);border-radius:9px;padding:0 7px;color:var(--muted)}
+.v9mss .st.doing{color:var(--boss);border-color:var(--boss)}
+.v9mss .st.done{color:var(--ok);border-color:var(--ok)}
+.v9mss.cur .mn{color:var(--boss)}
+.v9mss ul{list-style:none;margin:8px 0 0;padding:0}
+.v9mss li{display:flex;gap:8px;font-size:13px;color:var(--muted);padding:2px 0;overflow-wrap:anywhere;min-width:0}
+.v9mss li i{flex:none;width:15px;height:15px;margin-top:3px;border:1px solid var(--line2);border-radius:3px;font-style:normal;font-size:11px;line-height:13px;text-align:center}
+.v9mss li.ok{color:var(--text)}
+.v9mss li.ok i{background:var(--ok);border-color:var(--ok);color:#0f1a14}
+.v9faint{color:var(--faint);font-size:12.5px;margin-top:6px}
+/* 首頁專案卡 */
+.v8pcard .v9pms{grid-column:1/3;margin-top:8px;min-width:0}
+.v9pms .t{display:flex;flex-wrap:wrap;align-items:baseline;gap:2px 8px;font-size:12.5px;color:var(--muted);margin-bottom:4px;min-width:0}
+.v9pms .lb{color:var(--faint)}
+.v9pms .nm{color:var(--text);font-weight:700;min-width:0;overflow-wrap:anywhere}
+.v9pms .pc{margin-left:auto}
+/* 網站與社群 */
+.v9grow .v9gh{margin:12px 0 4px;font-size:12.5px;font-weight:700;color:var(--text)}
+.v9grow .v8h3+.v9gh{margin-top:0}
+.v9gr{padding:6px 0;border-top:1px solid var(--line);font-size:13px;min-width:0}
+.v9gr .a{display:flex;align-items:baseline;gap:8px;min-width:0}
+.v9gr .l{flex:1;min-width:0;color:var(--muted);overflow-wrap:anywhere}
+.v9gr b{flex:none;color:var(--text);font-variant-numeric:tabular-nums}
+.v9gr b.none{color:var(--faint);font-weight:500}
+.v9gr .tr{flex:none;font-size:11px}
+.v9gr .tr.up{color:var(--ok)}.v9gr .tr.down{color:var(--no)}.v9gr .tr.flat{color:var(--faint)}
+.v9gr .nt{font-size:12px;color:var(--faint);overflow-wrap:anywhere}
+.v9gn{margin:10px 0 0;padding:8px 10px 8px 26px;background:var(--panel);border-radius:var(--radius);font-size:12.5px;color:var(--muted)}
+.v9gn li{overflow-wrap:anywhere}
+.v9doing{margin-top:16px}
+@media (max-width:899px){
+  .v9msh{padding:6px 12px;gap:8px}
+  .v9msh .lb{display:none}
+  .v9msh .v9bar{flex:1 1 40px;min-width:36px}
+  .v9msp{left:6px;right:6px;max-height:65vh}
+}

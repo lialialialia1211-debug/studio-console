@@ -1,0 +1,6 @@
+/* ================= v26（12-04 工作單 20）：jobs 模式的 AI 視窗（工作頁內嵌） ================= */
+.v26bar{display:flex;gap:14px;align-items:center;padding:6px 2px 10px}.v26bar a{font-size:13px}
+.v26work{display:block;width:100%;height:calc(100vh - 150px);min-height:480px;border:0;background:transparent}
+.v26on #v10pn{display:none!important}
+/* v44（12-06 C8 第一段）：AI 視窗上方的「格子畫面」入口 */
+.v22aw .v44go{display:inline-block;margin:0 0 14px;text-decoration:none}

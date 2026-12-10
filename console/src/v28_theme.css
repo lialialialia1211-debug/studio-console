@@ -1,0 +1,242 @@
+/* ================= v28（12-04）：深色、淺色兩套外觀（照示意 v2：只有藍色強調＋「等你」橘，沒有紫色） =================
+   每一條都掛在 html[data-theme=…] 底下；選「原本的」時根節點沒有這個屬性，這裡一條都不生效。
+   只有 .v28hero 與設定裡的 .v28note 是新元素，原本的外觀把它藏起來。 */
+.v28hero{display:none}
+.v28note{font-size:12.5px;color:var(--faint);margin:-4px 0 8px}
+
+/* ---- 兩套共用的變數名，各自一套明暗（文字對底色都量過 ≥4.5:1，contrast.py） ---- */
+html[data-theme=dark]{
+  --bg:#000;--top:#161618;--panel:#1C1C1E;--panel2:#1C1C1E;--raise:#2C2C2E;
+  --line:rgba(255,255,255,.08);--line2:rgba(255,255,255,.14);
+  --text:#F5F5F7;--muted:#A1A1A6;--faint:#9A9AA0;--lead:#D1D1D6;
+  --boss:#FF9F0A;--boss-bg:rgba(255,159,10,.16);--wait-ink:#1D1D1F;
+  --ok:#30D158;--ok-bg:rgba(48,209,88,.16);--no:#FF453A;--no-bg:rgba(255,69,58,.16);--warn:#FFB340;--danger:#FF453A;
+  --blue:#0071E3;--link:#2997FF;--title:#F5F5F7;
+  --shadow:0 0 0 1px rgba(255,255,255,.06),0 8px 24px rgba(0,0,0,.45);
+  --radius:18px;--r1:12px;--r2:18px;--sh:0 12px 32px rgba(0,0,0,.6);
+}
+html[data-theme=light]{
+  --bg:#F5F5F7;--top:#FBFBFD;--panel:#FFFFFF;--panel2:#FFFFFF;--raise:#E8E8ED;
+  --line:rgba(0,0,0,.08);--line2:rgba(0,0,0,.14);
+  --text:#1D1D1F;--muted:#5E5E63;--faint:#6A6A6F;--lead:#3A3A3C;
+  --boss:#B54A00;--boss-bg:#FFF1E6;--wait-ink:#FFFFFF;
+  --ok:#2D8C3C;--ok-bg:#E3F3E6;--no:#E30000;--no-bg:#FDE8E8;--warn:#B25000;--danger:#E30000;
+  --blue:#0071E3;--link:#0066CC;--title:#1D1D1F;
+  --shadow:0 2px 8px rgba(0,0,0,.04),0 8px 24px rgba(0,0,0,.08);
+  --radius:18px;--r1:12px;--r2:18px;--sh:0 12px 32px rgba(0,0,0,.18);
+}
+html[data-theme] body{font-family:'PingFang TC','Hiragino Sans CNS',"Microsoft JhengHei UI","Microsoft JhengHei",-apple-system,'Segoe UI',sans-serif;letter-spacing:.01em}
+
+/* ---- 上方列、分頁、底部兩顆 ---- */
+html[data-theme] .top{background:var(--top);border-bottom:1px solid var(--line)}
+html[data-theme] .brand{color:var(--text);font-weight:800}
+html[data-theme] .mini{color:var(--link);border-color:transparent;background:none}
+html[data-theme] .mini:hover{background:var(--raise)}
+html[data-theme] .projs .proj{color:var(--muted);background:var(--raise)}
+html[data-theme=dark] .projs .proj{background:rgba(255,255,255,.08)}
+html[data-theme] .projs .proj:hover{color:var(--text)}
+html[data-theme] .projs .proj.on{background:var(--text);color:var(--bg);border-color:transparent}
+html[data-theme] .n,html[data-theme] .pb b{background:var(--boss);color:var(--wait-ink)}
+html[data-theme] .tabs{background:var(--top);border-bottom:1px solid var(--line)}
+html[data-theme] .tab{color:var(--muted)}
+html[data-theme] .tab.on{background:var(--raise);color:var(--text)}
+html[data-theme=dark] .tab.on{background:rgba(255,255,255,.14)}
+html[data-theme] .bottom{background:var(--top);border-top:1px solid var(--line)}
+html[data-theme] .bottom>button.v8b.v8on{color:var(--link);border-top-color:transparent}
+
+/* ---- 按鈕：主要動作一律藍色膠囊 ---- */
+html[data-theme] .btn{background:var(--raise);border-color:transparent;color:var(--text);border-radius:980px}
+html[data-theme] .btn.primary{background:var(--blue);border-color:var(--blue);color:#fff}
+
+/* ---- 對話欄（電腦版在左邊；跟總覽同一套明暗） ---- */
+html[data-theme] .chat{background:var(--top);border-right:1px solid var(--line)}
+html[data-theme] .v8who{border-bottom:1px solid var(--line)}
+html[data-theme] .v8who .t span.off{color:var(--no)}
+html[data-theme] .v8who .av{background:var(--boss-bg);color:var(--boss)}
+html[data-theme] .msg:not(.sys) .bubble{background:var(--raise);color:var(--text)}
+html[data-theme] .msg.boss:not(.sys) .bubble{background:var(--blue);color:#fff}
+html[data-theme] .msg.sys.pin .bubble{background:var(--panel);border-color:var(--line2);color:var(--boss);box-shadow:var(--shadow)}
+html[data-theme] .msg.sys.pin .bubble em{color:var(--link)}
+html[data-theme] .composer textarea{background:var(--raise);border-color:transparent;color:var(--text)}
+html[data-theme] .status{background:var(--panel);color:var(--text)}
+
+html[data-theme] .msg.sys,html[data-theme] .msg.sys.boss{border-left-color:var(--line2)}
+/* ---- 對話（第三步）：動作、請看、子對話鈕、拖圖、捲軸 ---- */
+html[data-theme] .msg.act:not(.sys) .bubble{background:transparent;border:1px dashed var(--line2);color:var(--muted)}
+html[data-theme] .msg.pin:not(.sys) .bubble{background:var(--panel);border-color:transparent;box-shadow:var(--shadow);color:var(--text)}
+html[data-theme] .msg.sys.pin .bubble:hover{background:var(--raise);border-color:var(--line2)}
+html[data-theme] .msg .meta{color:var(--faint)}
+html[data-theme] .msg .meta b{color:var(--muted)}
+html[data-theme] .chat.over::after{border-color:var(--blue);background:color-mix(in srgb,var(--blue) 18%,var(--bg));color:var(--text)}
+html[data-theme] .v19sub .v19go{border-color:transparent;background:var(--raise);color:var(--link)}
+html[data-theme] .v19sub .n{background:var(--boss);color:var(--wait-ink)}
+html[data-theme] .chatrail i{background:var(--boss)}
+html[data-theme] .pb i.msg17{background:var(--blue)}
+html[data-theme] .pickb.on{background:var(--blue);border-color:var(--blue);color:#fff}
+html[data-theme] .ethumb{background:var(--raise);border-color:transparent}
+html[data-theme] ::-webkit-scrollbar-thumb{background:var(--line2);background-clip:content-box}
+html[data-theme] .composer{background:var(--top)}
+html[data-theme] .toast{background:var(--panel);border:0;color:var(--no);box-shadow:var(--sh)}
+html[data-theme] .toast.good{background:var(--panel);color:var(--text)}
+
+/* ---- 總覽 ---- */
+html[data-theme] #pane-home{background:var(--bg)}
+html[data-theme] .v8home{padding-top:22px}
+html[data-theme] .v28hero{display:block;grid-column:1/-1;padding:6px 0 22px}
+.v28hero h1{margin:0;font-size:34px;font-weight:900;line-height:1.15;letter-spacing:.04em;color:var(--title)}
+.v28hero p{margin:8px 0 0;color:var(--muted);font-size:15px}
+.v28hero .act{display:flex;align-items:center;gap:18px;margin-top:16px}
+.v28btn{border:0;border-radius:980px;background:var(--blue);color:#fff;font:inherit;font-weight:600;font-size:15px;padding:10px 22px;cursor:pointer}
+.v28btn:hover{filter:brightness(1.08)}
+.v28lnk{border:0;background:none;color:var(--link);font:inherit;font-size:15px;cursor:pointer;padding:0}
+html[data-theme] .v8hhead{color:var(--faint)}
+html[data-theme] .v8h3{color:var(--text);font-size:20px;font-weight:800;letter-spacing:.04em;margin:6px 0 12px}
+html[data-theme] .v8hside .v8h3,html[data-theme] .v12since .v8h3{font-size:13px;font-weight:600;color:var(--faint);letter-spacing:.06em}
+html[data-theme] .v12since .row{background:var(--panel);border:0;border-radius:var(--radius);box-shadow:var(--shadow);padding:12px 18px}
+html[data-theme] .v12since .row.go:hover{border-color:transparent;background:var(--raise)}
+html[data-theme] .v12since em{background:var(--raise);color:var(--text)}
+html[data-theme] .v12since em.w{background:var(--boss-bg);color:var(--boss)}
+html[data-theme] .v12since .note a{color:var(--link)}
+html[data-theme] .v8pcard{background:var(--panel);border:0;border-radius:var(--radius);box-shadow:var(--shadow);padding:16px 20px}
+html[data-theme] .v8pcard.go:hover,html[data-theme] .v8pcard.go:focus-visible{background:var(--panel);box-shadow:var(--shadow),0 0 0 2px var(--blue)}
+html[data-theme] .v8pcard .gol{color:var(--link)}
+html[data-theme] .v8pcard .v8n{background:var(--boss-bg);color:var(--boss);border-radius:8px;min-width:0;padding:0 8px}
+html[data-theme] .v8pcard .v8n.zero{background:var(--raise);color:var(--faint)}
+html[data-theme] .v8pcard .panes{border-top:1px solid var(--line)}
+html[data-theme] .v8none{background:var(--panel);border:0;border-radius:var(--radius);box-shadow:var(--shadow)}
+html[data-theme] .v8gpu{background:var(--panel);border:0;border-radius:var(--radius);box-shadow:var(--shadow)}
+html[data-theme] .v8bad{color:var(--no)}
+html[data-theme] .v8q .bar{background:var(--raise)}
+html[data-theme] .v8q .bar i{background:var(--blue)}
+html[data-theme] .v8q .bar i.hot{background:var(--boss)}
+html[data-theme] .v8arch span{background:var(--panel)}
+html[data-theme] .v8arch .key{color:var(--boss)}
+html[data-theme] .v11u .bar{background:var(--raise)}
+html[data-theme] .v11u .bar i{background:var(--blue)}
+html[data-theme] .v11u .bar i.warm{background:var(--boss)}
+html[data-theme] .v11u .bar i.hot{background:var(--no)}
+html[data-theme] .v13card{background:var(--panel);border:0;border-radius:var(--radius);box-shadow:var(--shadow);padding:14px 18px}
+html[data-theme] .v13card:hover{box-shadow:var(--shadow),0 0 0 2px var(--blue)}
+html[data-theme] .v13card.late{box-shadow:var(--shadow),0 0 0 2px var(--no)}
+html[data-theme] .v13card em{color:var(--boss)}html[data-theme] .v13card em.bad{color:var(--no)}
+html[data-theme] .v13card .dots u{background:var(--raise)}
+html[data-theme] .v13card .dots u.done{background:var(--blue)}html[data-theme] .v13card .dots u.due{background:var(--boss)}html[data-theme] .v13card .dots u.late{background:var(--no)}
+html[data-theme] .v12rt .r.done b{color:var(--link)}html[data-theme] .v12rt .r.due b{color:var(--boss)}html[data-theme] .v12rt .r.late b,html[data-theme] .v12rt .r.late .n{color:var(--no)}
+/* ---- 專案頁「待我處理」：清單、單張卡（第二步） ---- */
+html[data-theme] #pane-todo,html[data-theme] .tdetail{background:var(--bg)}
+html[data-theme] .tlist{background:var(--bg);border-right:1px solid var(--line)}
+html[data-theme] .tlist .lh b{font-size:20px;font-weight:800;letter-spacing:.04em}
+html[data-theme] .chipb{background:var(--raise);border-color:transparent;color:var(--muted);border-radius:980px}
+html[data-theme] .chipb.on{background:var(--text);border-color:transparent;color:var(--bg)}
+html[data-theme] .entry{border-radius:14px}
+html[data-theme] .entry:hover{background:var(--raise)}
+html[data-theme] .entry.on{background:var(--panel);box-shadow:var(--shadow)}
+html[data-theme] .entry .tag,html[data-theme] .entry .tag.images,html[data-theme] .entry .tag.doc,html[data-theme] .entry .tag.ask,html[data-theme] .entry .tag.pick,html[data-theme] .entry .tag.board{background:var(--raise);color:var(--muted)}
+html[data-theme] .tag,html[data-theme] .tag.images,html[data-theme] .tag.doc,html[data-theme] .tag.ask,html[data-theme] .tag.pick,html[data-theme] .tag.board,html[data-theme] .tag.proj{background:var(--raise);border-color:transparent;color:var(--muted);border-radius:8px}
+html[data-theme] .tag.proj{color:var(--text)}
+html[data-theme] .item-head h2{font-weight:800;letter-spacing:.02em}
+html[data-theme] .ctx{background:var(--panel);box-shadow:var(--shadow);color:var(--muted)}
+html[data-theme] .opt,html[data-theme] .ocard,html[data-theme] .card,html[data-theme] .rcard,html[data-theme] .rvsend{background:var(--panel);border-color:transparent;box-shadow:var(--shadow)}
+html[data-theme] .opt:hover,html[data-theme] .ocard:hover{border-color:transparent;background:var(--panel);box-shadow:var(--shadow),0 0 0 2px var(--blue)}
+html[data-theme] .opt.on,html[data-theme] .opt.on:hover,html[data-theme] .ocard.on,html[data-theme] .ocard.on:hover{border-color:var(--blue);background:var(--panel);box-shadow:var(--shadow),0 0 0 2px var(--blue)}
+html[data-theme] .ro .opt:hover{background:var(--panel);box-shadow:var(--shadow)}
+html[data-theme] .field{background:var(--panel);border-color:var(--line2);color:var(--text);border-radius:14px}
+html[data-theme] .field:focus{border-color:var(--blue)}
+html[data-theme] .mic12{background:var(--raise);border-color:transparent;color:var(--text)}
+html[data-theme] .item-note,html[data-theme] .rnote,html[data-theme] .ro .rot small,html[data-theme] .hist,html[data-theme] .tsample{color:var(--muted)}
+html[data-theme] .mic15{background:var(--raise);border-color:transparent;color:var(--text)}
+html[data-theme] .mic15.on{background:var(--no);border-color:var(--no);color:#fff}
+@media (max-width:899px){
+  html[data-theme] .dock15{background:var(--top);border-top:1px solid var(--line);box-shadow:0 -4px 16px rgba(0,0,0,.08)}
+  html[data-theme] .dk-row textarea{background:var(--raise);border-color:transparent;color:var(--text)}
+  html[data-theme] .dk-row textarea:focus{outline-color:var(--blue)}
+  html[data-theme] .dk-lab::before{color:var(--link)}
+  html[data-theme] .dk-done{border-color:transparent;background:var(--raise);color:var(--text)}
+  html[data-theme] [data-dk15].dk-cur{border-color:var(--blue)!important;box-shadow:0 0 0 1px var(--blue)}
+}
+/* ---- 其餘分頁（第四步）：寫死的深色換成同一套變數；看圖用的深色底（燈箱、大圖、縮圖底）刻意保留 ---- */
+html[data-theme] *{scrollbar-color:var(--line2) transparent}
+html[data-theme] ::selection{background:color-mix(in srgb,var(--blue) 35%,transparent);color:inherit}
+html[data-theme] input::placeholder,html[data-theme] textarea::placeholder{color:var(--faint)}
+html[data-theme] .btn:hover,html[data-theme] .entry:hover,html[data-theme] .ocard:hover,html[data-theme] .acard:hover,html[data-theme] .dd:hover{border-color:var(--line2)}
+html[data-theme] .btn.danger,html[data-theme] .btn.fix,html[data-theme] .nope.on,html[data-theme] .verdict.no{color:var(--no)}
+html[data-theme] .btn.pass,html[data-theme] .yes.on,html[data-theme] .rok.on,html[data-theme] .verdict.ok{color:var(--ok)}
+html[data-theme] .card.ok,html[data-theme] .rimg.done{border-color:var(--ok)}
+html[data-theme] .card.no{border-color:var(--no)}
+html[data-theme] .rzn{color:var(--boss)}
+html[data-theme] .refb{border-color:var(--line2)}
+html[data-theme] .batchbar{border-bottom-color:var(--line2)}
+html[data-theme] .banner,html[data-theme] .mbody .err,html[data-theme] .mon.alert,html[data-theme] .monsr.off,html[data-theme] .mbadge.no{color:var(--no)}
+html[data-theme] .ddmenu{background:var(--panel);box-shadow:var(--sh);border-color:var(--line2)}
+html[data-theme] .modal{background:rgba(0,0,0,.45)}
+html[data-theme] .mbox{background:var(--panel);box-shadow:var(--sh);border-radius:var(--radius)}
+html[data-theme] .seg button.on{background:var(--text);color:var(--bg);border-color:transparent}
+html[data-theme] .dd{background:var(--raise);border-color:transparent;color:var(--text)}
+html[data-theme] .pb i{background:var(--no)}
+html[data-theme] .spst.s-draft i{background:var(--faint)}
+html[data-theme] .mon.warn{border-color:transparent;background:var(--boss-bg);color:var(--boss)}
+html[data-theme] .moncard.wait,html[data-theme] .mbadge.wait{border-color:var(--boss)}
+html[data-theme] .monwho{background:var(--no-bg);color:var(--no)}
+/* 對外、整理、里程碑 */
+html[data-theme] .v13r.done b{color:var(--ok)}html[data-theme] .v13r.due b,html[data-theme] .v13pf summary b{color:var(--boss)}html[data-theme] .v13r.late b,html[data-theme] .v13r.late .ti{color:var(--no)}
+html[data-theme] .v13pf{background:var(--panel);border-color:transparent;box-shadow:var(--shadow);border-radius:var(--radius)}
+html[data-theme] .fresh16{background:var(--panel);color:var(--text);box-shadow:var(--sh)}
+html[data-theme] .v13tidy .v13n{background:var(--raise)}
+html[data-theme] .v13t.hot{border-color:var(--no)}html[data-theme] .v13t.hot b{color:var(--no)}
+html[data-theme] .v13rj{color:var(--faint)}
+html[data-theme] .v8b.v13dot::after,html[data-theme] .v13mem{background:var(--no)}
+html[data-theme] .v10pn .d{background:var(--faint)}html[data-theme] .v10pn .d.busy{background:var(--ok)}html[data-theme] .v10pn .d.sh{background:var(--boss)}
+html[data-theme] .v10up{background:var(--boss);color:var(--wait-ink)}
+html[data-theme] .v12ext .list,html[data-theme] .v12ext .row,html[data-theme] .v12ext .v13x{border-color:var(--line)}
+html[data-theme] .v12ext .row:hover,html[data-theme] .v12ext .v13x.open .row{background:var(--raise)}
+html[data-theme] .v12ext .row i,html[data-theme] .v12ext .v13xd a{color:var(--link)}
+html[data-theme] .v12ext .row em{background:var(--raise)}
+html[data-theme] .v12ext .v13x .row small b.none{color:var(--faint)}
+html[data-theme] .v12ext .v13xd pre{background:var(--raise);border-color:var(--line)}
+/* AI 視窗（herdr 模式的表格；jobs 模式是內嵌頁，見 v28_theme.js 的 themeFrames） */
+html[data-theme] .v22aw .hold,html[data-theme] .v22aw .box .warn,html[data-theme] .v20bk .hold{background:var(--boss-bg);color:var(--text)}
+html[data-theme] .v22aw .row{border-color:transparent;box-shadow:var(--shadow)}
+html[data-theme] .v22aw .row.chg{background:var(--panel);box-shadow:var(--shadow),0 0 0 2px var(--blue)}
+html[data-theme] .v22aw .row.run{box-shadow:var(--shadow),0 0 0 1px var(--boss)}
+html[data-theme] .v22aw .acc.a0,html[data-theme] .v22aw .acc.a1,html[data-theme] .v22aw .acc.a2{border-color:transparent;background:var(--raise);color:var(--muted)}
+html[data-theme] .v22aw select{background:var(--raise);border-color:transparent}
+html[data-theme] .v22aw .row.chg select{border-color:var(--blue)}
+html[data-theme] .v22aw .cost .bar{background:var(--raise)}html[data-theme] .v22aw .cost .bar i{background:var(--blue)}
+html[data-theme] .v22aw .stt.idle:before{background:var(--ok)}html[data-theme] .v22aw .stt.waiting:before{background:var(--no)}
+html[data-theme] .v22aw .btn,html[data-theme] .v20bk .btn{background:var(--raise);border-color:transparent;color:var(--text)}
+html[data-theme] .v22aw .btn.main{background:var(--blue);border-color:var(--blue);color:#fff}
+html[data-theme] .v22aw .box{background:var(--panel);border-color:transparent;box-shadow:var(--shadow),0 0 0 1px var(--line2)}
+html[data-theme] .v22aw .box .note{background:var(--ok-bg)}
+html[data-theme] .v22aw .prog.good{border-color:var(--ok)}html[data-theme] .v22aw .prog.bad{border-color:var(--no)}
+html[data-theme] .v22aw .prog .ln.ok i,html[data-theme] .v22aw .prog .okn{color:var(--ok)}html[data-theme] .v22aw .prog .ln.fail i{color:var(--no)}
+html[data-theme] .v22aw .prog .err{background:var(--no-bg);color:var(--no)}
+/* 備份 */
+html[data-theme] .v20bk .pill.on{background:var(--text);color:var(--bg)}
+html[data-theme] .v20bk .pill i{color:var(--wait-ink)}
+/* 規格書連到遊戲程式 */
+html[data-theme] .lk25 .lkp.p-linked,html[data-theme] .spdoc .lkln,html[data-theme] .lkc.c3,html[data-theme] .lkc.c2{color:var(--ok)}
+html[data-theme] .lkc.c3,html[data-theme] .lkc.c2{border-color:var(--ok)}
+html[data-theme] .lkc.c1{border-color:var(--boss);color:var(--boss)}
+html[data-theme] .lk25 .lkp.p-shop{color:var(--link)}
+html[data-theme] .lk25 .lkp.p-unmatched,html[data-theme] .lk25 .lkp.p-missing,html[data-theme] .lkr.dim,html[data-theme] .lkk,html[data-theme] .lkc,html[data-theme] .lkf,html[data-theme] .spdoc .lkln.dim{color:var(--faint)}
+html[data-theme] .lk25 code{background:var(--raise)}
+/* 資產庫「暫時可用」、一張卡好幾題、試玩回饋 */
+html[data-theme] .verdict.tmp,html[data-theme] .ans.tmpnote{color:var(--boss);border-color:var(--boss);background:var(--boss-bg)}
+html[data-theme] .mq .mqc.done,html[data-theme] .mqc.ro.done{border-left-color:var(--ok)}
+html[data-theme] .mqc.done .mqh{color:var(--ok)}
+html[data-theme] .mqc .opt.on{border-color:var(--blue);background:var(--panel);box-shadow:var(--shadow),0 0 0 2px var(--blue)}
+html[data-theme] .mqc .mqs{color:var(--wait-ink)}
+html[data-theme] .mq .mqf{background:var(--top)}
+html[data-theme] .mq .mqpb i{background:var(--blue)}
+html[data-theme] .v8play .fb button.fbgo{color:#fff;background:var(--blue);border-color:var(--blue)}
+html[data-theme] .v8play .fb.fbt .h i,html[data-theme] .v8play .fb b.doing{color:var(--boss)}
+html[data-theme] .v8play .fb.fbt.ready{border-left-color:var(--ok);background:var(--ok-bg)}
+html[data-theme] .v8qmsg{color:var(--text);background:var(--boss-bg);border-color:transparent}
+html[data-theme] .v8play .qb .bad{background:var(--no-bg);color:var(--no)}
+html[data-theme] .v8play .qb .good{background:var(--ok-bg);color:var(--ok)}
+html[data-theme] .v8play .ghost{border-color:transparent;background:var(--raise);color:var(--text)}
+@media (max-width:899px){
+  html[data-theme] .v28hero{padding:4px 0 18px}
+  .v28hero h1{font-size:30px}
+  html[data-theme] .v8h3{font-size:18px}
+}

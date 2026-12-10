@@ -1,0 +1,61 @@
+/* v46（12-06，本人 23:02 選示意版本 A、總監派）：手機頂列收放。
+   只在手機寬度（頁面的手機判斷是 899px）且版面是「蘋果風」時生效；電腦寬度、「原本的」版面一條都不生效。
+   頂列右邊「N 個離線」「便利貼」（沒掛便利貼模組時是「＋記一筆」）「⋯」（還有「＋ 開新案」）收成一顆「⋯」，其餘整排給專案；點「⋯」從下面滑出抽屜。 */
+#tfBtn,#tfSheet,#tfScrim,#tfTip{display:none}
+@media (max-width:899px){
+  html[data-layout=apple]{--tf-fade:28px;--tf-btn:44px;--tf-badge:18px;--tf-row:52px;--tf-ic:30px;--tf-name:6.2em}
+  /* 收進抽屜的：原本頂列右邊那幾顆 */
+  html[data-layout=apple] .top #monBtn,html[data-layout=apple] .top #dtNote,html[data-layout=apple] .top #stNote,html[data-layout=apple] .top #alMenu,html[data-layout=apple] .top #newProj{display:none!important}
+  html[data-layout=apple] .top.alopen::after{display:none}
+  html[data-layout=apple] .top.alopen #helpLink,html[data-layout=apple] .top.alopen #cfg,html[data-layout=apple] .top.alopen #conn{display:none!important}
+  /* 專案列：整排、可左右滑、右緣漸淡（最後一顆捲到底時不被淡掉） */
+  html[data-layout=apple] .projs{-webkit-mask-image:linear-gradient(90deg,#000 calc(100% - var(--tf-fade)),transparent);mask-image:linear-gradient(90deg,#000 calc(100% - var(--tf-fade)),transparent);padding-right:var(--tf-fade);scroll-padding-right:var(--tf-fade)}
+  html[data-layout=apple] .projs .proj{gap:6px;padding:0 12px}
+  /* 名稱約六個字，超過截成「…」（全名在按鈕的說明文字裡） */
+  html[data-layout=apple] .projs .proj .tfn{display:block;max-width:var(--tf-name);overflow:hidden;white-space:nowrap;text-overflow:ellipsis}
+  html[data-layout=apple] .projs .proj.on{font-weight:700}
+  /* 狀態點：綠＝主企劃在線、橘＝在線且有進行中的事、紅＝主企劃離線、灰＝還沒讀到或唯讀作品頁 */
+  html[data-layout=apple] .projs .proj[data-tfst=ok]::before{background:var(--ok,#30D158)}
+  html[data-layout=apple] .projs .proj[data-tfst=busy]::before{background:var(--boss,#FF9F0A)}
+  html[data-layout=apple] .projs .proj[data-tfst=off]::before{background:var(--no,#FF453A)}
+  html[data-layout=apple] .projs .proj[data-tfst=none]::before{background:var(--faint,#9A9AA0)}
+  /* 「⋯」一顆，紅色數字＝離線的專案數（0 就不顯示） */
+  html[data-layout=apple] #tfBtn{display:inline-flex;align-items:center;justify-content:center;position:relative;flex:none;width:var(--tf-btn);height:var(--tf-btn);padding:0;border:0;border-radius:50%;background:none;color:var(--text,#F5F5F7);font:inherit;font-size:20px;line-height:1;cursor:pointer}
+  html[data-layout=apple] #tfBtn .tfd{letter-spacing:1px}
+  html[data-layout=apple] #tfBtn .tfb{position:absolute;top:2px;right:0;min-width:var(--tf-badge);height:var(--tf-badge);padding:0 5px;border-radius:9px;background:var(--no,#FF453A);color:#fff;font-size:11px;font-weight:800;line-height:var(--tf-badge);text-align:center;box-shadow:0 0 0 2px var(--top,#161618)}
+  html[data-layout=apple] #tfBtn .tfb[hidden]{display:none}
+  html[data-layout=apple] #tfBtn.tfpulse{animation:tfpulse .9s ease-out 3}
+  @keyframes tfpulse{0%{box-shadow:0 0 0 0 rgba(255,69,58,.7)}100%{box-shadow:0 0 0 12px rgba(255,69,58,0)}}
+  /* 離線變多：頂列下面滑出一行，4 秒自己收 */
+  html[data-layout=apple] #tfTip{display:flex;position:fixed;left:12px;right:12px;top:calc(var(--vvt,0px) + 56px);z-index:60;align-items:center;justify-content:space-between;gap:8px;padding:10px 14px;border-radius:12px;background:var(--no,#FF453A);color:#fff;font-size:14px;font-weight:600;box-shadow:var(--sh,0 12px 32px rgba(0,0,0,.6));
+    transform:translateY(-12px);opacity:0;pointer-events:none;visibility:hidden;transition:transform .25s,opacity .25s,visibility 0s linear .25s}
+  html[data-layout=apple] #tfTip.on{transform:none;opacity:1;pointer-events:auto;visibility:visible;transition:transform .25s,opacity .25s}
+  html[data-layout=apple] #tfTip button{flex:none;min-height:44px;min-width:44px;margin:-6px -8px -6px 0;padding:0 8px;border:0;background:none;color:#fff;font:inherit;font-size:14px;text-decoration:underline;cursor:pointer}
+  /* 抽屜（iPhone 的底部抽屜）：貼著可視區底部，鍵盤、旋轉都跟著 --vvt／--vvh（v35 算的） */
+  html[data-layout=apple] #tfScrim{display:block;position:fixed;left:0;right:0;top:var(--vvt,0px);height:var(--vvh,100dvh);z-index:79;background:rgba(0,0,0,.45);opacity:0;pointer-events:none;transition:opacity .25s}
+  html[data-layout=apple] #tfSheet{display:block;position:fixed;left:0;right:0;top:calc(var(--vvt,0px) + var(--vvh,100dvh));z-index:80;max-height:calc(var(--vvh,100dvh) - 24px);overflow-y:auto;overscroll-behavior:contain;
+    background:var(--panel,#1C1C1E);color:var(--text,#F5F5F7);border-radius:20px 20px 0 0;padding:8px 16px calc(20px + env(safe-area-inset-bottom));box-shadow:0 -8px 30px rgba(0,0,0,.35);visibility:hidden;transition:transform .3s cubic-bezier(.2,.8,.2,1),visibility 0s linear .3s}
+  html[data-layout=apple] body.tfopen #tfScrim{opacity:1;pointer-events:auto}
+  html[data-layout=apple] body.tfopen #tfSheet{transform:translateY(-100%);visibility:visible;transition:transform .3s cubic-bezier(.2,.8,.2,1)}
+  #tfSheet .tfg{width:36px;height:5px;border-radius:3px;background:var(--line2,rgba(255,255,255,.14));margin:0 auto 12px}
+  #tfSheet h2{margin:0 0 12px;font-size:17px;font-weight:700}
+  #tfSheet .tfgrp{background:var(--raise,#2C2C2E);border-radius:12px;overflow:hidden;margin-bottom:12px}
+  #tfSheet .tfr{display:flex;align-items:center;gap:12px;width:100%;min-height:var(--tf-row);padding:8px 14px;border:0;border-bottom:1px solid var(--line,rgba(255,255,255,.08));background:none;color:inherit;font:inherit;font-size:16px;text-align:left;text-decoration:none;cursor:pointer}
+  #tfSheet .tfr:last-child{border-bottom:0}
+  #tfSheet .tfr.ro{cursor:default}
+  #tfSheet .tfic{flex:none;display:grid;place-items:center;width:var(--tf-ic);height:var(--tf-ic);border-radius:8px;background:#636366;color:#fff;font-size:16px;font-weight:700}
+  #tfSheet .tfic.red{background:var(--no,#FF453A)}
+  #tfSheet .tfic.blue{background:var(--blue,#0071E3)}
+  #tfSheet .tfic.org{background:var(--boss,#FF9F0A)}
+  #tfSheet .tfic.ok{background:var(--ok,#30D158)}
+  #tfSheet .tftx{flex:1;min-width:0}
+  #tfSheet .tftx small{display:block;color:var(--muted,#A1A1A6);font-size:13px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  #tfSheet .tfnum{flex:none;min-width:22px;padding:0 7px;border-radius:11px;background:var(--no,#FF453A);color:#fff;font-size:13px;font-weight:800;line-height:22px;text-align:center}
+  #tfSheet .tfch{flex:none;color:var(--muted,#A1A1A6);font-size:20px}
+  #tfSheet .tfx{display:block;width:100%;min-height:48px;border:0;border-radius:12px;background:var(--raise,#2C2C2E);color:var(--link,#2997FF);font:inherit;font-size:16px;font-weight:600;cursor:pointer}
+}
+@media (max-width:899px) and (prefers-reduced-motion:reduce){
+  html[data-layout=apple] #tfBtn.tfpulse{animation:none}
+  html[data-layout=apple] #tfTip,html[data-layout=apple] #tfTip.on,html[data-layout=apple] #tfScrim,html[data-layout=apple] #tfSheet,html[data-layout=apple] body.tfopen #tfSheet{transition:none}
+  html[data-layout=apple] #tfTip{transform:none}
+}

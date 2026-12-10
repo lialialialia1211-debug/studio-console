@@ -1,0 +1,107 @@
+
+/* ================= v8（12-01）：外觀換成簡潔版、手機兩顆鈕。只覆蓋樣式，功能與位置不變 ================= */
+:root{--line:#1c2129;--line2:#2a313c;--panel:#141820;--panel2:#181c24;--raise:#1f242d;--radius:10px;--r2:12px}
+body{font-size:14.5px;line-height:1.65}
+.ctx,.item-note,.entry .t,.feedline .tx,.rnote,.rzn,.ro .ans,.anote,.afields{font-size:14.5px}
+
+/* ---- 上方：專案切換改圓角膠囊鈕＋色點 ---- */
+.top{min-height:52px;padding:6px 16px;gap:6px}
+.projs{gap:4px;align-items:center}
+.projs .proj{display:inline-flex;align-items:center;gap:8px;height:34px;padding:0 13px;border-radius:17px;border:1px solid transparent;background:none;color:var(--muted);transition:background .15s,color .15s}
+.projs .proj::before{content:'';flex:none;width:8px;height:8px;border-radius:50%;background:var(--c,var(--faint))}
+.projs .proj:hover{background:var(--panel);color:var(--text)}
+.projs .proj.on{background:var(--raise);border-color:var(--line2);color:var(--text);font-weight:700}
+.pb b,.pb i{border-radius:10px;font-size:11.5px;line-height:19px;min-width:19px}
+.top .mini{border-radius:16px;border-color:var(--line2);padding:4px 12px}
+.n{border-radius:10px}
+
+/* ---- 對話：現在跟誰講話、泡泡放鬆 ---- */
+.chat{background:#0c0e12}
+.v8who{display:flex;align-items:center;gap:10px;padding:12px 18px;border-bottom:1px solid var(--line);flex:none;min-width:0}
+.v8who .av{flex:none;width:32px;height:32px;border-radius:50%;display:grid;place-items:center;font-weight:700;font-size:13px;background:color-mix(in srgb,var(--c,#e3ad55) 22%,var(--panel));color:var(--c,#e3ad55)}
+.v8who .t{flex:1;min-width:0;line-height:1.35}
+.v8who .t b{display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.v8who .t span{display:flex;align-items:center;gap:6px;font-size:12px;color:var(--muted)}
+.v8who .t span i{width:7px;height:7px;border-radius:50%;background:var(--faint);flex:none}
+.v8who .t span.on i{background:var(--ok)}
+.v8who .t span.off{color:#f0b3a8}.v8who .t span.off i{background:var(--no)}
+.status{padding:8px 18px;background:var(--panel)}
+.msgs{padding:18px 18px 10px;gap:14px}
+.msg{max-width:90%}
+.msg .meta{font-size:11.5px}
+.msg .bubble{padding:10px 14px;border:0;border-radius:4px 14px 14px 14px;background:var(--panel2)}
+.msg.boss .bubble{border-radius:14px 4px 14px 14px;background:var(--boss-bg);color:#f3e7cf}
+.msg.lead.cont .bubble,.msg.boss.cont .bubble{border-radius:14px}
+.msg.cont{margin-top:-8px}
+/* 決定題、請看：整條可點的框 */
+.msg.sys.pin{flex-direction:column;align-items:stretch;gap:4px;padding:0;border-left:0;margin:2px 0}
+.msg.sys.pin .meta{font-size:11.5px}
+.msg.sys.pin .bubble{display:flex;justify-content:space-between;align-items:center;gap:12px;background:transparent;border:1px solid var(--line2);border-radius:var(--radius);padding:10px 14px;color:var(--boss);font-size:13.5px;white-space:normal;overflow:visible;cursor:pointer;transition:background .15s,border-color .15s}
+.msg.sys.pin .bubble:hover{background:var(--panel2);border-color:#6b5426}
+.msg.sys.pin .bubble span{flex:1;min-width:0;overflow:visible;overflow-wrap:anywhere}
+.msg.sys.pin .bubble em{flex:none;font-style:normal;color:var(--boss);white-space:nowrap}
+.composer{padding:12px 18px 14px;gap:8px;align-items:flex-end}
+.composer textarea{border-radius:20px;padding:9px 16px;background:var(--panel);border-color:var(--line)}
+.composer .btn.primary{border-radius:20px;padding:8px 20px}
+.attach{border-radius:50%}
+
+/* ---- 舞台：分頁改膠囊 ---- */
+.tabs{align-items:center;gap:4px;padding:0 20px;min-height:48px;border-bottom:1px solid var(--line)}
+.tab{padding:6px 14px;margin:0;border:0;border-radius:16px;font-size:14px;color:var(--muted)}
+.tab:hover{color:var(--text)}
+.tab.on{background:var(--raise);color:var(--text);font-weight:700}
+
+/* ---- 待我處理清單：選中整塊底色、類型是小標籤 ---- */
+.tlist{background:var(--bg);padding:14px 10px;gap:2px;border-right:1px solid var(--line)}
+.tlist>*{flex:none}
+.entry{border:0;border-radius:var(--radius);padding:10px 12px;transition:background .15s}
+.entry:hover{background:var(--panel)}
+.entry.on{background:var(--raise);border-color:transparent}
+.entry .t{font-weight:500}.entry.on .t{font-weight:700}
+.entry .tag,.entry .tag.images,.entry .tag.doc,.entry .tag.ask,.entry .tag.pick,.entry .tag.board{color:var(--boss);background:var(--boss-bg);border:0;border-radius:9px;padding:0 8px;font-size:11.5px;font-weight:500}
+.entry .l2{font-size:12px}
+
+/* ---- 內容區：說明放底色塊、選項滑過亮金邊 ---- */
+.tdetail{padding:24px clamp(22px,3vw,44px) 0}
+.ctx{background:var(--panel);border-left:0;border-radius:var(--radius);padding:12px 16px;margin:0 0 16px;max-width:78ch;color:var(--muted)}
+.opt,.ocard{border-color:var(--line);border-radius:var(--radius);transition:border-color .15s,background .15s}
+.opt:hover,.ocard:hover{border-color:var(--boss);background:var(--raise)}
+.opt.on,.opt.on:hover,.ocard.on,.ocard.on:hover{border-color:var(--boss);background:var(--boss-bg)}
+.ro .opt:hover{border-color:var(--line);background:var(--panel)}
+.card,.rcard,.rvsend{border-color:var(--line)}
+
+/* ---- 手機（頁面的手機判斷是 899px，跟它對齊） ---- */
+.v8b{display:none}
+@media (max-width:899px){
+  html,body{overflow-x:hidden}
+  .top{flex-wrap:wrap;row-gap:6px;padding:6px 10px;min-height:0}
+  .projs{display:flex;order:-1;flex:1 1 100%;min-width:0;overflow-x:auto;scrollbar-width:none}
+  .dd.projsel{display:none!important}
+  .tabs{display:flex;overflow-x:auto;padding:6px 10px;min-height:0;scrollbar-width:none}
+  .tab{flex:none;white-space:nowrap;padding:6px 14px}
+  .v8who{padding:10px 12px}
+  .msgs{padding:14px 12px 8px}
+  .msg{max-width:94%}
+  .composer{padding:10px 12px 12px}
+  /* 底部只留「舞台／對話」兩顆 */
+  .bottom{grid-template-columns:1fr 1fr}
+  .bottom>button:not(.v8b){display:none}
+  .bottom>button.v8b{display:flex;flex-direction:row;align-items:center;justify-content:center;gap:6px;min-height:54px;font-size:14.5px;color:var(--muted);border-top:3px solid transparent}
+  .bottom>button.v8b.v8on{color:var(--boss);font-weight:700;border-top-color:var(--boss)}
+  .bottom>button.v8b .n{margin:0}
+  /* 清單在上、內容在下 */
+  .split.open{grid-template-rows:auto minmax(0,1fr)}
+  .split.open .tlist{display:flex;max-height:34vh;border-bottom:1px solid var(--line)}
+  .tlist{padding:10px 8px}
+  .tdetail{padding:16px 12px 0}
+  .tdetail.flush{padding:0}
+}
+/* 盤點第 8 件（12-05）：主企劃狀態列超過 2 小時沒更新就變淡 */
+.status.v36stold{opacity:.55}
+.status.v36stold time{color:var(--warn,#e3ad55)}
+/* 12-08 本人 00:21：電腦寬度時專案列放不下，最後一顆被切在邊緣只剩圓點（專案列是隱藏捲軸的捲動區，看不出能捲）。
+   改成放不下就換行：專案列最窄縮到最寬那一顆，分頁在列內換行；連最寬那顆都放不下時整條頂列換行。放得下時位置不變。手機寬度照舊左右滑。 */
+@media (min-width:900px){
+  .top{flex-wrap:wrap;row-gap:6px}
+  .top .projs{min-width:auto;flex-wrap:wrap;row-gap:4px}
+}

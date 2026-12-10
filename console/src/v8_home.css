@@ -1,0 +1,103 @@
+
+/* ================= v8 第二階段（12-01）：首頁總覽、試玩分頁（版面照 中控台_簡潔版.html） ================= */
+.tab[hidden],.v8wide[hidden]{display:none!important}
+.v8h3{margin:0 0 10px;font-size:13px;color:var(--muted);font-weight:500}
+.v8h3.gap{margin-top:24px}
+.v8faint{color:var(--faint);font-size:12.5px}
+.v8foot{font-size:12px;color:var(--faint);margin-top:6px}
+.v8none{background:var(--panel);border:1px dashed var(--line2);border-radius:var(--radius);padding:12px 14px;color:var(--muted);font-size:13.5px;margin-bottom:10px}
+.v8none small{display:block;font-size:12px;color:var(--faint);margin-top:2px}
+.v8bad{color:#f0b3a8}
+
+/* ---- 總覽 ---- */
+#pane-home.on{overflow:auto}
+.v8home{padding:18px clamp(20px,2.6vw,36px) 40px;display:grid;grid-template-columns:minmax(0,1fr) 340px;gap:4px 28px;align-content:start}
+.v8hhead{grid-column:1/-1;display:flex;flex-wrap:wrap;gap:4px 14px;font-size:12.5px;color:var(--faint);margin-bottom:12px}
+.v8hmain,.v8hside{min-width:0}
+.v8pcard{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:2px 16px;align-items:center;width:100%;text-align:left;font:inherit;color:inherit;background:var(--panel);border:1px solid var(--line);border-radius:var(--radius);padding:14px 18px;margin-bottom:10px;transition:border-color .15s,background .15s}
+.v8pcard.go{cursor:pointer}
+.v8pcard.go:hover,.v8pcard.go:focus-visible{border-color:var(--line2);background:var(--raise);outline:0}
+.v8pcard .nm{display:flex;align-items:center;gap:9px;font-size:16px;font-weight:700;min-width:0;flex-wrap:wrap}
+.v8pcard .nm i{flex:none;width:10px;height:10px;border-radius:50%;background:var(--c)}
+.v8pcard .nm small{font-size:11.5px;font-weight:500;color:var(--muted);border:1px solid var(--line2);border-radius:9px;padding:0 8px}
+.v8pcard .st{grid-column:1;font-size:13px;color:var(--muted);min-width:0;overflow-wrap:anywhere}
+.v8pcard .st:empty{display:none}
+.v8pcard .gol{grid-row:1/3;grid-column:2;display:flex;align-items:center;gap:10px;color:var(--faint);font-size:13px;white-space:nowrap}
+.v8pcard .v8n{position:static;display:inline-block;min-width:19px;height:19px;line-height:19px;padding:0 6px;border-radius:10px;text-align:center;font-style:normal;font-size:11.5px;font-weight:700;background:var(--boss);color:#1d1606}
+.v8pcard .v8n.zero{background:var(--raise);color:var(--faint)}
+.v8pcard .panes{grid-column:1/3;display:flex;flex-wrap:wrap;gap:6px 14px;margin-top:8px;padding-top:9px;border-top:1px solid var(--line);font-size:12.5px;color:var(--muted)}
+.v8pcard .panes span{display:flex;align-items:center;gap:6px}
+.v8pcard .d{width:7px;height:7px;border-radius:50%;background:var(--faint)}
+.v8pcard .d.busy{background:var(--ok)}
+.v8pcard .d.sh{background:transparent;border:1px solid var(--faint)}
+.v8arch{display:flex;flex-wrap:wrap;gap:6px 8px}
+.v8arch span{font-size:12.5px;color:var(--muted);background:var(--panel);border-radius:12px;padding:2px 11px}
+.v8arch .key{color:var(--boss)}
+.v8hside section{margin-bottom:26px}
+.v8q{margin-bottom:12px}
+.v8q .l{display:flex;justify-content:space-between;gap:8px;font-size:13px}
+.v8q .l span{color:var(--muted);font-size:12px}
+.v8q .bar{height:6px;border-radius:3px;background:var(--raise);margin-top:5px;overflow:hidden}
+.v8q .bar i{display:block;height:100%;width:0;border-radius:3px;background:var(--ok)}
+.v8q .bar i.hot{background:var(--no)}
+.v8q small{display:block;font-size:11.5px;color:var(--faint);margin-top:3px}
+.v8gpu{background:var(--panel);border:1px solid var(--line);border-radius:var(--radius);padding:12px 14px;margin-bottom:8px;font-size:13px}
+.v8gpu .gh{display:flex;justify-content:space-between;align-items:center;gap:8px}
+.v8gpu .gh b{font-size:14.5px}
+.v8gpu .gh .on{font-size:12px;color:var(--ok)}.v8gpu .gh .off{font-size:12px;color:var(--no)}
+.v8gpu>div:not(.gh){color:var(--muted);margin-top:3px;overflow-wrap:anywhere}
+.v8duty>div:not(.v8none):not(.v8foot){font-size:13px;color:var(--muted);padding:7px 0;border-top:1px solid var(--line)}
+.v8duty>h3+div{border-top:0!important}
+.v8duty b{color:var(--text);margin-right:8px}
+@media (max-width:1100px){.v8home{grid-template-columns:minmax(0,1fr)}}
+
+/* ---- 試玩 ---- */
+.tabs .v8wide{margin-left:auto}
+.app.v8w{grid-template-columns:0 minmax(0,1fr)!important}
+.app.v8w .chat{display:none!important}
+.v8play{display:grid;grid-template-columns:minmax(0,1fr) 320px;height:100%;min-height:0}
+.v8play .game{display:flex;flex-direction:column;min-width:0;min-height:0;padding:14px 18px 18px}
+.v8play .ver{display:flex;align-items:center;gap:6px 10px;margin-bottom:10px;font-size:13px;color:var(--muted);flex-wrap:wrap}
+.v8play .ver b{color:var(--text);font-size:14.5px}
+.v8play .ver .vt{min-width:0;overflow-wrap:anywhere}
+.v8play .ver .sp{flex:1}
+.v8play .ver select{max-width:100%}
+.v8play .ghost{background:transparent;border:1px solid var(--line2);border-radius:16px;padding:4px 14px;font:inherit;font-size:13px;color:var(--muted);cursor:pointer}
+.v8play .ghost:hover{color:var(--text);border-color:var(--muted)}
+.v8play .frame{flex:1;min-height:0;background:#000;border:1px solid var(--line);border-radius:var(--radius);overflow:hidden}
+.v8play .frame iframe{width:100%;height:100%;border:0;display:block}
+.v8play .qa{border-left:1px solid var(--line);padding:16px 18px;overflow:auto;min-width:0}
+.v8play .qa textarea{display:block;width:100%;height:120px;background:var(--panel);border:1px solid var(--line);border-radius:var(--radius);color:var(--text);font:inherit;padding:10px 14px;resize:vertical;outline:0;box-sizing:border-box}
+.v8play .qa textarea:focus{border-color:var(--boss)}
+.v8play .ck{display:flex;align-items:center;gap:8px;font-size:13px;color:var(--muted);margin:10px 0}
+.v8play .qb{display:flex;gap:8px}
+.v8play .qb button{flex:1;border-radius:var(--radius);padding:10px 0;font:inherit;font-weight:700;border:1px solid;cursor:pointer}
+.v8play .qb button:disabled{opacity:.5;cursor:default}
+.v8play .qb .bad{background:var(--no-bg,#381d1a);border-color:var(--no);color:#ffb3a8}
+.v8play .qb .good{background:var(--ok-bg,#16301f);border-color:var(--ok);color:#a9e6c4}
+.v8qmsg{margin-top:10px;font-size:13px;color:#e6c98f;background:#201a0e;border:1px solid #5d4a22;border-radius:8px;padding:6px 10px}
+.v8play .fb{font-size:13px;padding:9px 0;border-top:1px solid var(--line);overflow-wrap:anywhere}
+.v8play .fb span{display:block;font-size:12px;color:var(--faint)}
+.v8play .fb b.bad{color:var(--no)}.v8play .fb b.good{color:var(--ok)}
+
+@media (max-width:899px){
+  .v8home{padding:14px 12px 30px;gap:4px}
+  .v8pcard{padding:12px 14px}
+  .v8pcard .nm{font-size:15px}
+  .tabs .v8wide{display:none!important}
+  #pane-play.on{overflow:auto}
+  .v8play{display:block;height:auto}
+  .v8play .game{padding:10px}
+  .v8play .frame{height:56vw;min-height:210px;flex:none}
+  .v8play .qa{border-left:0;border-top:1px solid var(--line);overflow:visible}
+}
+/* 盤點第 4 件（12-05）：帳號用量停更時標資料時間、條變淡 */
+.v11u .v35old{color:var(--warn,#e3ad55);font-size:13px;margin:-1px 0 2px}
+.v11u .r.v35s .bar,.v11u .r.v35s b{opacity:.45}
+/* 盤點第 7 件（12-05）：首頁卡片的等指示紫點 */
+.v8pcard .d.wait{background:#a98bf0}
+/* 盤點第 9 件（12-05）：試玩有新版的提示 */
+.v8play .ver .v36new{flex-basis:100%;order:9;color:var(--warn,#e3ad55);font-size:13px}
+.v8play .ver .v36new button{margin-left:8px;padding:2px 10px;border-radius:6px;border:1px solid currentColor;background:transparent;color:inherit;cursor:pointer}
+/* 12-05 新裝剛啟動、home.json 還沒產生：中性的一句（不是紅色） */
+.v8hhead .v36warm{color:var(--muted)}

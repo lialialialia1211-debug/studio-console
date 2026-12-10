@@ -1,0 +1,31 @@
+/* v47（12-07）：除錯面板的「快速戰鬥驗證」四區＋戰鬥即時列（版面照示意 快速戰鬥驗證_1207，顏色用中控台既有變數） */
+.v47l{padding:0}
+.v47tip{margin:10px 14px 0;font-size:12px;color:var(--muted);border-left:2px solid var(--boss);padding-left:8px}
+.v47box{padding:10px 14px 12px;border-bottom:1px solid var(--line)}
+.v47box h3{margin:0 0 6px;font-size:14px;font-weight:600;color:var(--text)}
+.v47row{display:flex;align-items:center;gap:6px;flex-wrap:wrap;margin:6px 0;font-size:13px}
+.v47row>.l{width:56px;flex:none;color:var(--muted);font-size:12px}
+.v47t{color:var(--muted);font-size:12px}
+.v47c{height:28px;padding:0 11px;border-radius:999px;background:var(--panel2);border:1px solid var(--line2);color:var(--text);font:inherit;font-size:13px;white-space:nowrap;cursor:pointer}
+.v47c.on{border-color:var(--boss);color:var(--boss);background:var(--boss-bg)}
+.v47c.go{background:var(--boss);border-color:var(--boss);color:#1a1408;font-weight:600}
+.v47c:disabled{opacity:.4;cursor:default}
+.v47n{width:64px;height:28px;box-sizing:border-box;text-align:right;padding:0 6px;border-radius:8px;background:var(--bg);border:1px solid var(--line2);color:var(--text);font:13px ui-monospace,Consolas,monospace}
+.v47s{height:28px;flex:1 1 120px;min-width:0;max-width:170px;border-radius:8px;background:var(--bg);border:1px solid var(--line2);color:var(--text);font:inherit;font-size:13px;padding:0 4px}
+.v47s:disabled{opacity:.6}
+.v47st{display:grid;grid-template-columns:72px minmax(0,1fr) 72px auto;gap:6px;align-items:center;font-size:13px;margin:4px 0}
+.v47cur{color:var(--muted);font-size:11px;min-width:0;overflow-wrap:anywhere}
+.v47cur.ov{color:var(--boss)}
+.v47hint{font-size:11px;color:var(--muted);margin-top:4px}
+.v47out{font-size:12px;margin-top:8px;color:var(--muted);overflow-wrap:anywhere}
+.v47out.ok{color:var(--ok)}
+.v47out.no{color:var(--no)}
+.v47live{position:sticky;bottom:0;z-index:1;display:flex;flex-wrap:wrap;gap:2px 10px;background:var(--panel2);border-top:1px dashed var(--line2);border-bottom:1px dashed var(--line2);padding:8px 14px;font-size:12px;color:var(--muted)}
+.v47live .t{color:var(--text);font-weight:600}
+.v47live b{color:var(--ok);font-variant-numeric:tabular-nums}
+.v47live small{flex-basis:100%;font-size:11px}
+.v47adv{display:block;width:100%;text-align:left;padding:10px 14px;border:0;background:none;color:var(--muted);font:inherit;font-size:13px;cursor:pointer}
+.v47adv:hover{color:var(--text)}
+.v47back{flex:none;border:1px solid var(--line);border-radius:8px;padding:4px 10px;font:inherit;font-size:13px;color:var(--muted);background:none;cursor:pointer}
+.v47back:hover{color:var(--text)}
+@media (max-width:899px){.v47c,.v47n,.v47s{height:34px}.v47st{grid-template-columns:64px minmax(0,1fr) 72px auto}}   /* 手機：按鈕大一點好按 */

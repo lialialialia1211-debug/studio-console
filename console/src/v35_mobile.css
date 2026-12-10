@@ -1,0 +1,39 @@
+/* v35（12-05，本人 01:52 iPhone 回報、總監派）：手機鍵盤與試玩。電腦寬度一條都不生效。 */
+@media (max-width:899px){
+  /* 畫面與蓋滿可視區的各層都跟著可視區的位移與高度（同一份 --vvt／--vvh，由 base 的 vvSync 算）。
+     .app 只在鍵盤開著時改成 fixed 跟著位移；鍵盤收起時版面跟 v35 之前完全一樣（不改定位，避免 iOS 對 fixed 容器裡的 iframe 繪製出問題） */
+  body.kb .app{position:fixed;left:0;right:0;top:var(--vvt,0px);height:var(--vvh,100dvh)}
+  .modal,.vw,.lightbox{top:var(--vvt,0px);bottom:auto;height:var(--vvh,100dvh)}
+  .docwrap.v29full,.pane.v31fill.v31max{top:var(--vvt,0px)}
+  /* 試玩：高度照遊戲的長寬比（v35 的 JS 算好放在 --pfh），沒算出來時照舊 */
+  .v8play .frame{height:var(--pfh,56vw)}
+  /* 試玩放大（頁面內，iPhone 沒有 iframe 全螢幕）：蓋滿可視區、蓋過頂端與底部列；橫向一樣 */
+  .v8play .frame.pfs{position:fixed;left:0;right:0;top:var(--vvt,0px);height:var(--vvh,100dvh);z-index:90;border:0;border-radius:0;display:flex;flex-direction:column;padding-top:env(safe-area-inset-top)}
+  .v8play .frame.pfs iframe{flex:1;height:auto;min-height:0}
+  body.pfson .dock15{display:none!important}
+  /* 鍵盤開著時，對話上方「某案 主企劃」那一列也收起（跟底部列一樣），讓輸入框上面多看得到一則；頂端專案列留著，知道在哪個案 */
+  body.kb #v8who{display:none!important}
+  /* 「原本的」版面頂端兩排：鍵盤開著時第二排（說明／離線／記一筆／設定）收起，只留專案列（總監 12-05 補改）。蘋果風只有一排，不動 */
+  html:not([data-layout=apple]) body.kb .top>:not(.projs):not(.projsel){display:none!important}
+  /* 蘋果風頂端一行：專案列可左右滑（不再被「離線」蓋住），目前專案自動捲進來；離線提示與記一筆照留 */
+  html[data-layout=apple] .projs{overflow-x:auto;overflow-y:hidden;scrollbar-width:none;flex-wrap:nowrap}
+  html[data-layout=apple] .projs::-webkit-scrollbar{display:none}
+  html[data-layout=apple] .projs .proj{flex:none}
+  html[data-layout=apple] #dtNote{flex:none}
+  /* 離線提示在這一行只留文字（底色已是警示色），省下的寬度讓較長的專案名整顆放得下 */
+  html[data-layout=apple] #monBtn .mdot{display:none}
+  html[data-layout=apple] #monBtn{padding:0 10px}
+  html[data-layout=apple] #dtNote{padding:0 8px}
+  /* 畫面診斷（設定裡一行，預設收起） */
+  .v35bar{position:fixed;left:0;right:0;z-index:2147483000;pointer-events:none;background:rgba(0,0,0,.82);color:#9fe0a8;font:11px/1.35 ui-monospace,Consolas,monospace;padding:2px 6px;white-space:normal}
+  /* 記一筆在手機：打字走最下面的輸入列，面板裡那一格（唯讀的鏡像）收起，畫面上只有一個輸入框 */
+  body.dk15on #dtP .dtr{display:none}
+  .v35diag{font:13px/1.6 ui-monospace,Consolas,monospace;color:var(--muted);white-space:pre-wrap;margin-top:6px}
+}
+.pfsbar{display:none}
+@media (max-width:899px){
+  .v8play .frame.pfs .pfsbar{display:flex;align-items:center;gap:10px;height:48px;flex:none;padding:0 8px 0 14px;background:#000;color:#c3c8d1;font-size:13px;touch-action:none}
+  .pfsbar .pfsh{flex:1;display:flex;align-items:center;gap:8px}
+  .pfsbar .pfsh::before{content:"";width:36px;height:5px;border-radius:3px;background:#555}
+  .pfsbar .pfsx{min-height:40px;padding:0 18px;border-radius:20px;border:0;background:var(--boss,#e3ad55);color:#1a1408;font:inherit;font-size:15px;font-weight:700}
+}

@@ -1,0 +1,50 @@
+/* v38（12-05，本人 13:47 回報「手機版面各種遮擋，有些畫面應該可以做成收放」、總監派）：只在手機寬度，只動排版與收放，不動配色與風格。
+   1. 對話頁「主企劃正在」收成一行；超過一天只顯示灰字「狀態 N 天前，點開看」；點了展開（之前時間那段不換行，把文字擠成一欄直排）。
+   2. 對話頁首（頭像＋名字＋在線）併成一行。
+   3. 往下捲收起、往上捲出現：對話頁的頁首與狀態行、舞台分頁列下面的里程碑與視窗狀態兩行。
+   4. 試玩：更新說明收成一行（點了展開），版本選單與按鈕排成一行。
+   5. 待我處理清單的大標縮小。 */
+/* 手機用的一行摘要：電腦寬度不顯示（電腦版照舊） */
+.status .v38at,.status .v38sum{display:none}
+@media (max-width:899px){
+  /* 1 */
+  .status .v38at{display:inline}
+  .status{flex-wrap:nowrap;align-items:center;gap:8px;padding:6px 12px;cursor:pointer}
+  .status:not(.v38open) span{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;min-width:0;flex:1 1 auto}
+  .status:not(.v38open) time{display:none}
+  .status .v38at{flex:none;color:var(--muted);font-size:12px;white-space:nowrap}
+  .status .v38sum{display:none;flex:1 1 auto;color:var(--muted);font-size:13px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .status.v38old:not(.v38open) b,.status.v38old:not(.v38open) span,.status.v38old:not(.v38open) .v38at{display:none}
+  .status.v38old:not(.v38open) .v38sum{display:block}
+  .status.v38open{flex-wrap:wrap;align-items:baseline}
+  .status.v38open b{order:0}.status.v38open time{order:1;white-space:normal}.status.v38open span{order:2;flex:1 1 100%;white-space:normal}
+  .status.v38open .v38at{display:none}
+  /* 2 */
+  .v8who{padding:6px 12px;gap:8px}
+  .v8who .av{width:24px;height:24px;font-size:11px}
+  .v8who .t{display:flex;align-items:center;gap:8px;min-width:0;line-height:1.3}
+  .v8who .t b{flex:0 1 auto;min-width:0;font-size:14px}
+  .v8who .t span{flex:1 1 auto;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  /* 3 */
+  .v38fold{transition:max-height .2s ease,padding .2s ease,opacity .15s ease,border-width .2s ease;max-height:240px;overflow:hidden}
+  .status.v38fold.v38open{max-height:none}
+  body.v38hc .v38fold.v38c,body.v38hs .v38fold.v38s{max-height:0!important;padding-top:0!important;padding-bottom:0!important;border-top-width:0!important;border-bottom-width:0!important;opacity:0;pointer-events:none}
+  /* 4 */
+  .v8play .ver{gap:6px 8px;margin-bottom:8px}
+  .v8play .ver .vt{flex:1 1 100%;order:1;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;cursor:pointer}
+  .v8play .ver .vt.v38open{white-space:normal}
+  .v8play .ver .sp{display:none}
+  .v8play .ver select{order:2;flex:1 1 0;min-width:0}
+  .v8play .ver > button{order:3;flex:none;padding:4px 10px;font-size:13px}
+  .v8play .ver .v36new{order:9}
+  /* 5 */
+  .tlist .lh{min-height:0;margin-bottom:0}
+  .tlist .lh b{font-size:15px}
+}
+/* 另修：共用輸入列有焦點時直接點內容裡的按鈕，失焦那一刻輸入列收成一行（變矮 40 多 px），貼在它上面的選項跟著往下掉，點擊落空。
+   手指按下時先把輸入列的高度留住（v38hold），等這次點擊送出後才收。 */
+@media (max-width:899px){
+  .dock15.v38hold:not(:focus-within) .dk-lab{display:block!important}
+  .dock15.v38hold:not(:focus-within) .dk-done{display:block!important}
+  .dock15.v38hold:not(:focus-within) .dk-row textarea{height:var(--v38h,44px)!important}
+}

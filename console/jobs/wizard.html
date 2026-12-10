@@ -1,0 +1,326 @@
+<!DOCTYPE html>
+<html lang="zh-Hant"><head><meta charset="utf-8"><script src="/__jobs/i18n.js"></script><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>中控台・首次啟動</title><link rel="icon" href="data:,">
+<style>
+/* 首次啟動精靈（12-05 本人通過示意）：顏色、字級、列的排法沿用「第一次設定」頁（setup.html）與示意 */
+:root{--bg:#0d0f13;--panel:#141820;--panel2:#181c24;--raise:#1f242d;--line:#1c2129;--line2:#2a313c;--text:#e8eaef;--muted:#a0a8b6;--faint:#7f8999;--boss:#e3ad55;--boss-bg:#2f2717;--ok:#5fbf8a;--ok-bg:#16301f;--no:#e0705f;--no-bg:#381d1a}
+*{box-sizing:border-box}[hidden]{display:none!important}
+body{margin:0;background:var(--bg);color:var(--text);font:14.5px/1.65 "Microsoft JhengHei UI","Microsoft JhengHei","Noto Sans TC","PingFang TC",system-ui,sans-serif;-webkit-text-size-adjust:100%}
+button,input,select{font:inherit;color:inherit}
+.top{display:flex;align-items:center;gap:10px;padding:10px 18px;border-bottom:1px solid var(--line);background:#090b0e}
+.top b{font-weight:700;color:var(--muted)}.top .demo{margin-left:auto;font-size:12px;color:var(--boss);border:1px solid #6b5426;border-radius:9px;padding:0 8px}
+.wrap{max-width:960px;margin:22px auto 60px;padding:0 20px}
+h1{font-size:22px;margin:0 0 4px}.lead{color:var(--muted);margin:0 0 16px}
+.steps{display:flex;gap:6px;margin:0 0 16px;flex-wrap:wrap}
+.steps button{background:var(--panel);border:1px solid var(--line2);border-radius:18px;padding:4px 14px;font-size:13px;color:var(--muted);cursor:pointer}
+.steps button.cur{background:var(--boss-bg);border-color:#6b5426;color:var(--boss);font-weight:700}
+.steps button.done{color:var(--ok)}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:14px 18px;margin:12px 0}
+.tpl{list-style:none;margin:0;padding:0}.tpl li{padding:8px 0;border-top:1px solid var(--line)}.tpl li:first-child{border-top:0}.tpl b{font-size:13.5px}
+.card h2{font-size:16px;margin:0 0 4px}.card .how{margin:0 0 6px}
+.btn{border:1px solid var(--line2);border-radius:6px;background:var(--raise);padding:5px 14px;font-weight:500;cursor:pointer;white-space:nowrap}
+.btn.primary{background:var(--boss);border-color:var(--boss);color:#1c1505;font-weight:700}
+.btn:disabled{opacity:.45;cursor:default}
+.mini{background:none;border:1px solid var(--line2);border-radius:8px;padding:3px 10px;font-size:12.5px;color:var(--muted);cursor:pointer;white-space:nowrap}
+.mini:hover{color:var(--text);background:var(--panel2)}
+.row{display:grid;grid-template-columns:220px 100px minmax(0,1fr) auto;gap:14px;align-items:center;padding:11px 0;border-top:1px solid var(--line)}
+.rows>.item:first-child .row{border-top:0}
+.row b{font-weight:600}.row small{display:block;color:var(--faint);font-size:12px}
+.st{font-size:13px;white-space:nowrap;color:var(--muted)}.st:before{content:"";display:inline-block;width:8px;height:8px;border-radius:50%;margin-right:6px;background:var(--faint)}
+.st.on{color:var(--ok)}.st.on:before{background:var(--ok)}.st.wait{color:var(--boss)}.st.wait:before{background:var(--boss)}
+.st.no{color:var(--no)}.st.no:before{background:var(--no)}.st.skip{color:var(--faint)}
+.st.chk:before{animation:p 0.8s infinite alternate}@keyframes p{from{opacity:.2}to{opacity:1}}
+.how{color:var(--muted);font-size:13.5px;overflow-wrap:anywhere}.proj .p,.pane pre{overflow-wrap:anywhere}
+.tag{font-size:12px;border:1px solid var(--line2);border-radius:9px;padding:0 7px;color:var(--faint);margin-left:6px;font-weight:400}
+.acts{display:flex;gap:6px;justify-content:flex-end}
+.flow{margin:0 0 12px 234px;background:var(--panel2);border:1px solid var(--line2);border-radius:8px;padding:10px 14px;font-size:13.5px}
+.flow ol{margin:4px 0 4px 18px;padding:0}.flow li{margin:3px 0}
+.flow .me{color:var(--boss)}
+code{font:13px Consolas,"Cascadia Mono",monospace;background:var(--bg);border:1px solid var(--line2);border-radius:5px;padding:0 5px}
+.sum{display:flex;gap:16px;flex-wrap:wrap;align-items:center;font-size:13.5px;color:var(--muted)}
+.sum b{color:var(--text)}
+.foot{display:flex;justify-content:space-between;align-items:center;gap:10px;margin-top:16px;flex-wrap:wrap}
+.faint{color:var(--faint);font-size:13px}
+input,select{background:var(--bg);border:1px solid var(--line2);border-radius:8px;padding:5px 9px;font-size:14px;outline:none}
+input{flex:1;min-width:160px}input:focus,select:focus{border-color:#6b5426}
+.line{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+.proj{display:flex;gap:10px;align-items:center;background:var(--panel2);border:1px solid var(--line2);border-radius:8px;padding:8px 12px;margin-top:8px}
+.proj .p{flex:1;min-width:0;color:var(--muted);font-size:13px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+/* 指派權限 */
+.lv{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;margin:8px 0 4px}
+.lv div{background:var(--panel2);border:1px solid var(--line2);border-radius:8px;padding:8px 12px;font-size:13px;color:var(--muted)}
+.lv b{display:block;color:var(--text);font-size:14px}
+.lv .off b{color:var(--faint)}
+table{width:100%;border-collapse:collapse;margin-top:8px}
+th{font-size:12.5px;color:var(--faint);font-weight:500;text-align:left;padding:6px 8px;border-bottom:1px solid var(--line2)}
+td{padding:8px;border-bottom:1px solid var(--line);vertical-align:middle}
+td select{width:100%}
+.sw{position:relative;display:inline-block;width:38px;height:22px;vertical-align:middle}
+.sw input{display:none}.sw span{position:absolute;inset:0;background:var(--line2);border-radius:11px;cursor:pointer;transition:.15s}
+.sw span:before{content:"";position:absolute;width:16px;height:16px;left:3px;top:3px;background:var(--text);border-radius:50%;transition:.15s}
+.sw input:checked+span{background:var(--ok)}.sw input:checked+span:before{transform:translateX(16px)}
+.warn{color:#f0b3a8;font-size:12.5px}
+.ok1{display:flex;align-items:flex-start;gap:8px;margin:6px 0 0;cursor:pointer}.ok1 input{flex:none;min-width:0;width:auto;margin:3px 0 0;padding:0}.ok1 span{flex:1;min-width:0}
+.rolename{font-weight:600}.rolename small{display:block;color:var(--faint);font-weight:400;font-size:12px}
+/* 開格 */
+.panes{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin-top:8px}
+.pane{background:#000;border:1px solid var(--line2);border-radius:8px;overflow:hidden}
+.pane .bar{display:flex;gap:8px;align-items:center;padding:6px 10px;background:var(--panel2);font-size:13px}
+.pane .bar .st{margin-left:auto}
+.pane pre{margin:0;padding:8px 10px;font:12px/1.5 Consolas,"Cascadia Mono",monospace;color:#cfd3da;height:170px;overflow:auto;white-space:pre-wrap}
+@media(max-width:720px){
+ .wrap{padding:0 12px;margin-top:14px}h1{font-size:19px}
+ .row{grid-template-columns:minmax(0,1fr) auto;gap:6px 10px}.row .how{grid-column:1/-1}.row .acts{grid-column:1/-1;justify-content:flex-start}
+ .flow{margin-left:0}.lv{grid-template-columns:1fr}.panes{grid-template-columns:1fr}
+ table,thead,tbody,tr,td{display:block}thead{display:none}
+ tr{background:var(--panel2);border:1px solid var(--line2);border-radius:8px;padding:6px 10px;margin:8px 0}
+ td{border:0;padding:4px 0;display:grid;grid-template-columns:70px minmax(0,1fr);align-items:center;gap:8px}
+ td:before{content:attr(data-h);color:var(--faint);font-size:12.5px}td.rn{display:block}td.rn:before{content:none}
+}
+</style></head>
+<body>
+<div class="top"><b>中控台・首次啟動</b><span class="demo" id="ro" hidden></span></div>
+<div class="wrap">
+  <h1 id="h1">歡迎。先把要用的服務接上</h1>
+  <p class="lead" id="lead"></p>
+  <p class="warn" id="rowhy" hidden></p>
+  <div class="steps" id="steps"></div>
+
+  <section data-s="1">
+    <div class="card"><h2>必要</h2><p class="how">這三項沒接上，中控台開不起來。</p><div class="rows" id="must"><p class="faint">檢查中…</p></div></div>
+    <div class="card"><h2>選用 <span class="tag">之後可以再回來補</span></h2><p class="how">不用的按「略過」；之後在「設定」頁一樣找得到這張清單。</p><div class="rows" id="opt"></div></div>
+    <div class="foot"><span class="sum" id="sum1"></span><span><button class="mini" id="recheckAll">全部重新檢查</button> <button class="btn primary" id="next1">下一步：專案資料夾</button></span></div>
+  </section>
+
+  <section data-s="2" hidden>
+    <div class="card"><h2>專案資料夾</h2>
+      <p class="how" style="margin:0">AI 只能在這裡列的資料夾裡讀寫；每一格開起來時選其中一個當它的工作資料夾。加入的資料夾也會同時出現在中控台首頁，成為一個專案（用資料夾名，或你填的顯示名稱）。移除只是從清單拿掉，不會動到資料夾裡的檔案，首頁上的專案也會留著。</p>
+      <div id="folders"></div>
+      <div class="line" style="margin-top:10px"><input id="fpath" placeholder="再加一個：貼上資料夾完整路徑"><input id="fname" placeholder="顯示名稱（可不填）" style="flex:0 1 180px;min-width:120px"><button class="btn" id="fadd">加入</button></div>
+      <p class="warn" id="ferr" style="margin:6px 0 0"></p><p class="faint" id="fsite" style="margin:6px 0 0"></p>
+    </div>
+    <div class="foot"><button class="mini" data-go="1">上一步</button><button class="btn primary" data-go="3" id="next2">下一步：指派權限</button></div>
+  </section>
+
+  <section data-s="3" hidden>
+    <div class="card"><h2>每個角色能做多少事</h2>
+      <p class="how" style="margin:0">先在這裡決定好，之後 AI 自己改不了；要改回到這頁由你本人改。</p>
+      <div class="lv">
+        <div><b>只看</b>讀檔、回答、提建議；要改任何東西都會停下來等你按核准。</div>
+        <div><b>開發（限工作資料夾）</b>可以改檔、跑指令，但只限它的工作資料夾；寫到外面會被擋下，也不能上網。</div>
+        <div id="fullbox" class="off"><b>全開（預設關）</b><span id="fulltxt">不限資料夾、不問就做。要先在「設定」由你本人打開「允許全開」，這裡才選得到。</span></div>
+      </div>
+      <p class="faint" style="margin:6px 0 0">另外兩條一律成立、不能關：AI 只能互相傳「文字」不能按按鍵；權限低的格傳話給權限高的格，要先變成一張卡等你核准。</p>
+    </div>
+    <div class="card"><h2>角色</h2>
+      <table><thead><tr><th style="width:24%">角色</th><th style="width:14%">由誰來做</th><th style="width:24%">權限</th><th style="width:16%">上級</th><th style="width:14%">工作資料夾</th><th style="width:8%">常駐</th></tr></thead><tbody id="roles"></tbody></table>
+      <div class="line" style="margin-top:10px"><input id="rname" placeholder="加一個角色，例如 音效" style="max-width:260px"><button class="btn" id="radd">加入</button></div>
+      <p class="faint" style="margin:8px 0 0">常駐＝中控台一啟動就開著，自己掉了會接回原本的對話重開。上級＝它有進展、卡住或太久沒回報時，提醒送給誰。</p>
+      <div id="acct" style="margin:10px 0 0"></div>
+      <label class="ok1"><input type="checkbox" id="acctok"><span>我確認：上面這些格子用列出的帳號開</span></label>
+      <p class="warn" id="rerr" style="margin:6px 0 0"></p>
+    </div>
+    <div class="card"><h2>一起登記的系統訊息範本</h2>
+      <p class="faint" style="margin:0 0 8px">中控台平常送給格子的固定字句先在這裡登記。之後橋樑只直接送跟範本一字不差的字，其他的話照舊要你在橋樑頁核准。按「套用」後，這份清單會變成橋樑頁上的一張範本卡，你在那裡看過全文、核准一次就生效。</p>
+      <ul class="tpl" id="tpls"></ul>
+    </div>
+    <div class="foot"><button class="mini" data-go="2">上一步</button><span><span class="faint" id="sum3"></span> <button class="btn primary" id="apply">套用並開出第一批格子</button></span></div>
+  </section>
+
+  <section data-s="4" hidden>
+    <div class="card"><h2>開出第一批格子</h2>
+      <p class="how" style="margin:0" id="open-note"></p>
+      <p class="warn" id="perr" style="margin:6px 0 0"></p>
+      <p class="warn" id="acctnote" style="margin:6px 0 0"></p>
+      <p class="warn" id="tplwarn" style="margin:6px 0 0"></p><button class="mini" id="retpl" hidden>重新登記範本</button>
+      <div class="panes" id="panes"></div>
+    </div>
+    <div class="card" id="talk" hidden><h2>試一次互相傳話</h2>
+      <p class="how" style="margin:0 0 6px" id="talknote"></p>
+      <button class="btn" id="trytalk">試傳一句</button> <span class="faint" id="talkres"></span>
+    </div>
+    <div class="foot"><button class="mini" data-go="3">回去改權限</button><button class="btn primary" id="enter">進入中控台</button></div>
+  </section>
+</div>
+<script>
+const $ = id => document.getElementById(id);
+const el = (t, c, x) => { const e = document.createElement(t); if (c) e.className = c; if (x != null) e.textContent = x; return e; };
+const LABEL = { on: '已接上', wait: '要你登入', no: '沒裝', skip: '略過', chk: '檢查中' };
+const NOLABEL = { folder: '還沒設定', remote: '沒設定', social: '沒接', keys: '找不到', comfy: '沒偵測到', linear: '沒有金鑰檔' };
+const WAITLABEL = { linear: '要你放金鑰', remote: '還沒設完' };
+const B = 'wizard/';
+let D = null, step = 1, applied = false, tplWarn = '', tplCard = '', tplOk = null, roles = [], pollT = null, talkWant = null, talkDone = false;
+async function api(path, body) {
+  const r = await fetch(B + path, body === undefined ? {} : { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(body) });
+  const j = await r.json().catch(() => ({ error: '伺服器回應看不懂（' + r.status + '）' }));
+  if (!r.ok) { const e = new Error(j.error || ('出錯了（' + r.status + '）')); e.data = j; throw e; }
+  return j;
+}
+const W = () => D && D.writable;
+const WF = () => D && (D.folders_ok ?? D.writable);   // 12-10 OSS：工作頁模式可加專案資料夾、略過選用服務
+function stLabel(s) { const st = s.shown; return st === 'no' ? (NOLABEL[s.id] || LABEL.no) : st === 'wait' ? (WAITLABEL[s.id] || LABEL.wait) : LABEL[st]; }
+function svcRow(s) {
+  const it = el('div', 'item'), r = el('div', 'row');
+  const nm = el('div'); nm.append(el('b', null, s.name)); if (!s.must) nm.append(el('span', 'tag', '選用')); nm.appendChild(el('small', null, s.sub));
+  const st = el('span', 'st ' + s.shown, stLabel(s)); st.dataset.id = s.id;
+  const d = el('span', 'how', s.detail);
+  const acts = el('span', 'acts');
+  const goto = s.id === 'folder';
+  const h = el('button', 'mini', goto ? '去設定' : '怎麼接');
+  const fl = el('div', 'flow'); fl.hidden = true;
+  const ol = el('ol'); s.how.forEach(x => { const li = el('li'); li.innerHTML = x.replace(/<me>/g, '<span class="me">').replace(/<\/me>/g, '</span>'); ol.append(li); }); fl.append(ol);
+  h.onclick = () => { if (goto) return go(2); fl.hidden = !fl.hidden; };
+  const rc = el('button', 'mini', '重新檢查'); rc.onclick = () => recheck(s.id);
+  acts.append(h, rc);
+  if (!s.must) { const sk = el('button', 'mini', s.skipped ? '不略過' : '略過'); sk.disabled = !WF(); sk.onclick = () => skip(s.id, !s.skipped); acts.append(sk); }
+  r.append(nm, st, d, acts); it.append(r, fl); return it;
+}
+async function recheck(id) {
+  const s = D.items.find(x => x.id === id); s.shown = 'chk'; render1();
+  try { Object.assign(s, await api('check?id=' + encodeURIComponent(id))); } catch (e) { s.shown = 'no'; s.detail = e.message; }
+  render1();
+}
+async function skip(id, v) { try { await api('skip', { id, skip: v }); await recheck(id); } catch (e) { alert(e.message); } }
+function render1() {
+  $('must').replaceChildren(...D.items.filter(s => s.must).map(svcRow));
+  $('opt').replaceChildren(...D.items.filter(s => !s.must).map(svcRow));
+  const m = D.items.filter(s => s.must), mo = m.filter(s => s.shown === 'on').length;
+  const o = D.items.filter(s => !s.must), oo = o.filter(s => s.shown === 'on').length, os = o.filter(s => s.shown === 'skip').length;
+  $('sum1').innerHTML = '必要 <b>' + mo + '/' + m.length + '</b> 已接上　選用 <b>' + oo + '</b> 已接上、' + os + ' 略過';
+  $('next1').textContent = D.folders.length ? '下一步：指派權限' : '下一步：專案資料夾';
+}
+function renderFolders() {
+  const box = $('folders'); box.replaceChildren();
+  if (!D.folders.length) box.appendChild(el('p', 'faint', '還沒有。先加一個，例如你的遊戲專案資料夾。'));
+  D.folders.forEach(f => { const p = el('div', 'proj'); p.append(el('b', null, f.name), el('span', 'p', f.path)); const x = el('button', 'mini', '移除'); x.disabled = !WF();
+    x.onclick = async () => { try { D.folders = (await api('folder_remove', { path: f.path })).folders; renderFolders(); } catch (e) { $('ferr').textContent = e.message; } }; p.append(x); box.appendChild(p); });
+  $('next2').disabled = !D.folders.length; $('fadd').disabled = !WF();
+}
+$('fadd').onclick = async () => {
+  $('ferr').textContent = '';
+  try { const r = await api('folder_add', { path: $('fpath').value.trim(), name: $('fname').value.trim() }); D.folders = r.folders; if (r.site) { $('fsite').textContent = r.site.msg || ''; $('fsite').className = r.site.ok ? 'faint' : 'warn'; } $('fpath').value = $('fname').value = ''; renderFolders(); roles.forEach(r => { if (!r.cwd && D.folders[0]) r.cwd = D.folders[0].path; }); }
+  catch (e) { $('ferr').textContent = e.message; }
+};
+const opt = (v, t, sel, dis) => { const o = el('option', null, t); o.value = v; if (sel) o.selected = true; if (dis) o.disabled = true; return o; };
+function renderRoles() {
+  $('fullbox').className = D.allow_full ? '' : 'off';
+  $('fulltxt').textContent = D.allow_full ? '不限資料夾、不問就做。你已在設定打開「允許全開」，這裡選得到。' : '不限資料夾、不問就做。要先在「設定」由你本人打開「允許全開」，這裡才選得到。';
+  const tb = $('roles'); tb.replaceChildren();
+  roles.forEach((r, i) => {
+    if (r.who === 'codex' && !D.codex_ok) r.who = 'claude';
+    if (!D.folders.some(f => f.path === r.cwd) && D.folders[0]) r.cwd = D.folders[0].path;
+    const tr = el('tr');
+    const rn = el('td', 'rn'); const nm = el('div', 'rolename', r.name); nm.append(el('small', null, r.identity || '自訂角色'));
+    const del = el('button', 'mini', '移除'); del.style.marginTop = '4px'; del.onclick = () => { roles.splice(i, 1); roles.forEach(x => { if (x.boss === r.name) x.boss = '本人'; }); renderRoles(); }; nm.append(del); rn.append(nm);
+    const sel = (h, k, opts) => { const td = el('td'); td.dataset.h = h; const s = el('select'); s.dataset.k = k; s.append(...opts); s.onchange = () => { r[k] = s.value; if (k === 'level' || k === 'boss' || k === 'who') sum3(); }; td.append(s); return td; };
+    const who = sel('由誰做', 'who', [opt('claude', 'Claude', r.who === 'claude'), opt('codex', 'Codex', r.who === 'codex', !D.codex_ok)]);
+    const lv = sel('權限', 'level', [opt('read', '只看', r.level === 'read'), opt('dev', '開發（限工作資料夾）', r.level === 'dev'), opt('full', '全開' + (D.allow_full ? '' : '（預設關）'), r.level === 'full', !D.allow_full)]);
+    const boss = sel('上級', 'boss', ['本人'].concat(roles.filter(x => x !== r).map(x => x.name)).map(b => opt(b, b, b === r.boss)));
+    const cwd = sel('資料夾', 'cwd', D.folders.length ? D.folders.map(f => opt(f.path, f.name, f.path === r.cwd)) : [opt('', '（先加專案資料夾）', true)]);
+    const rs = el('td'); rs.dataset.h = '常駐'; const lb = el('label', 'sw'); const cb = el('input'); cb.type = 'checkbox'; cb.checked = !!r.autostart; cb.onchange = () => { r.autostart = cb.checked; sum3(); }; lb.append(cb, el('span')); rs.append(lb);
+    tr.append(rn, who, lv, boss, cwd, rs); tb.append(tr);
+  });
+  if (!D.codex_ok) { const tr = el('tr'); const td = el('td', 'rn faint', 'Codex 沒接上，所以「由誰做」只能選 Claude；接上後回這頁就能換。'); td.colSpan = 6; tr.append(td); tb.append(tr); }
+  sum3();
+}
+function renderTpls() {
+  const ul = $('tpls'); ul.textContent = '';
+  const list = (D.sys_templates || []).concat(roles.filter(x => x.autostart).map(x => ({ kind: '精靈試傳', to: x.name, text: D.talk_template || '' })));
+  for (const t of list) {
+    const li = el('li'); const h = el('b', '', t.kind + ' → ' + t.to); const tx = el('div', 'faint how', t.text.replace('{task}', '〈對方格號〉').replace('{name}', '〈對方角色〉'));
+    li.append(h, tx); ul.append(li);
+  }
+  if (!list.length) ul.append(el('li', 'faint', '沒有常駐角色，暫時不用登記'));
+}
+// 12-06 C4 G9：開格前列出每一個常駐格用哪個工具、哪個帳號資料夾，要使用者勾確認才能套用（改了角色就要重勾）
+let acctSig = '';
+function sum3() { renderTpls(); const res = roles.filter(x => x.autostart), n = res.length; $('sum3').textContent = '共 ' + roles.length + ' 個角色，' + n + ' 個常駐，套用後先開常駐的 ' + n + ' 格';
+  const A = D.accounts || {}, sig = res.map(r => r.name + ':' + r.who + ':' + (r.account || '')).join('|'); if (sig !== acctSig) { acctSig = sig; $('acctok').checked = false; }
+  const box = $('acct'); box.replaceChildren(el('b', null, '套用後會用這些帳號開格：'));
+  // 12-07：跟橋樑開格同一條規則（角色表寫的帳號 → 沒寫就看帳號名單的預設帳號 → 沒有就不開），只顯示帳號名稱
+  // 12-07 第五輪：伺服器用橋樑那段規則（bridge/account_rule.py）逐列算好（角色表讀來的列帶 _acct，新加的列用 blank），頁面不整理字串、不判斷
+  const acctOf = r => ((r._acct || A.blank || {})[r.who]) || { label: '查不到這一格的帳號：不會開', opens: false };
+  res.forEach(r => { const x = acctOf(r); box.appendChild(el('div', x.opens ? 'faint' : 'warn', r.name + '：' + (WHO[r.who] || r.who) + '，帳號：' + x.label)); });
+  if (res.some(r => acctOf(r).codex_shared)) box.appendChild(el('div', 'warn', '有沒寫帳號的 Codex 格：Codex 會用這台 Windows 使用者的 Codex 帳號，不是只給中控台的帳號。不確定就改回 Claude。'));
+  $('apply').disabled = !W() || !n || !$('acctok').checked; }
+$('acctok').onchange = () => sum3();
+$('radd').onclick = () => { const n = $('rname').value.trim(); if (!n || roles.some(r => r.name === n)) return; roles.push({ name: n, identity: '自訂角色', who: 'claude', level: 'read', boss: roles[0] ? roles[0].name : '本人', cwd: D.folders[0] ? D.folders[0].path : '', autostart: false }); $('rname').value = ''; renderRoles(); };
+$('apply').onclick = async () => {
+  $('rerr').textContent = ''; $('apply').disabled = true;
+  try { const r = await api('apply', { roles, confirm_accounts: $('acctok').checked }); applied = true; $('acctnote').textContent = (r.notes || []).join('；'); tplCard = r.tpl_card || ''; tplWarn = r.tpl_error ? '範本沒登記成功（' + r.tpl_error + '），試傳會變成要你在橋樑頁核准的卡。' : ''; go(4); }
+  catch (e) { const ns = ((e.data || {}).notes || []).join('；'); $('rerr').textContent = e.message + (ns ? '。存角色表時整理過：' + ns : ''); $('apply').disabled = false; }   // 12-07 第六輪（功能格C 小事 2）：開格失敗時也告知整理過哪些列
+};
+const LVN = { read: '只看', edit: '可改檔', dev: '開發（限工作資料夾）' };
+const WHO = { claude: 'Claude', codex: 'Codex', shell: '終端' };
+async function pollPanes() {
+  clearTimeout(pollT);
+  let lst = [], tk = null;
+  try { const r = await api('panes'); lst = r.panes; tk = r.talk; tplOk = r.tpl_ok; $('perr').textContent = ''; } catch (e) { $('perr').textContent = e.message; }
+  const res = roles.filter(x => x.autostart);
+  $('open-note').textContent = '依你指派的權限開出 ' + res.length + ' 格常駐。每格開起來就知道自己的角色、上級與狀態檔；其他角色之後在中控台按「開一格」再開。';
+  $('panes').replaceChildren(...lst.map(p => {
+    const box = el('div', 'pane'); const bar = el('div', 'bar'); bar.append(el('b', null, p.name), el('span', 'faint', (WHO[p.kind] || p.kind) + '・' + (LVN[p.level] || p.level)));
+    const st = el('span', 'st ' + (p.menu ? 'wait' : p.ready ? 'on' : p.state === '忙' ? 'wait' : p.state === '已斷' || p.state === '結束' ? 'no' : 'chk'), p.trust ? '等你信任資料夾' : p.menu ? '等你核准' : p.state === '閒' && !p.ready ? '開啟中' : p.state); bar.append(st);
+    const pre = el('pre', null, p.screen || ''); box.append(bar);
+    if (p.trust) box.append(el('div', 'flow', '這一格在問要不要信任它的工作資料夾。請你本人到橋樑頁（' + (D.bridge_url || '') + '）選 Yes；精靈不替你選。'));
+    else if (p.menu) box.append(el('div', 'flow', '這一格停在確認框，等你核准一個動作。請你本人到橋樑頁（' + (D.bridge_url || '') + '）看清楚再選；精靈不替你按。'));
+    box.append(pre); setTimeout(() => pre.scrollTop = 1e6); return box;
+  }));
+  const ready = lst.filter(p => p.ready && p.kind !== 'shell');
+  // 範本卡還沒核准：先不試傳，免得試傳又變成一張卡。12-06 C4 G3：範本卡只在橋樑記憶體裡，中途重開過（或重新整理這頁）就要能再送一張，
+  // 所以只要範本還沒生效就顯示「重新登記範本」；登記失敗（tplWarn）時不鎖，試傳照舊變成要核准的卡。
+  const tplWait = tplOk === false && !tplWarn;
+  $('retpl').hidden = tplOk !== false;
+  $('tplwarn').className = tplWarn ? 'warn' : 'faint';
+  $('tplwarn').textContent = tplWarn || (tplWait ? '範本已送到橋樑，變成一張範本卡' + (tplCard ? '（' + tplCard + '）' : '') + '。請你本人到橋樑頁（' + (D.bridge_url || '') + '）看過範本全文，按「核准送出」一次；核准後就能試傳，之後不用再按。橋樑頁上沒有這張卡（例如中途重開過中控台）就按下面「重新登記範本」再送一張。' : '');
+  $('talk').hidden = ready.length < 2 && !talkWant && !talkDone;  // 試過以後卡片留著，結果才看得到
+  if (!talkWant) $('trytalk').disabled = ready.length < 2 || tplWait;
+  if (ready.length >= 2) $('talknote').textContent = '按下去會請「' + ready[0].role + '」傳一句話給「' + ready[1].role + '」，再讀回它的回答。這就是各格平常協作的方式。這一句是你核准過的範本，橋樑會直接送、不用再核准。';
+  if (tk) {
+    talkDone = true;
+    if (tk.state === 'ok') { $('talkres').textContent = '通了：' + tk.to_role + '說收到（' + tk.from_role + '傳出去、' + tk.to_role + '回覆、' + tk.from_role + '讀回）'; talkWant = null; }
+    else if (tk.state === 'late') { $('talkres').textContent = '四分鐘還沒看到回覆，請看兩格畫面卡在哪'; talkWant = null; }
+    else { $('talkres').textContent = tk.state === 'card' ? '這句話先變成一張待你核准的卡（' + tk.card + '）：請你本人到橋樑頁（' + (D.bridge_url || '') + '）看過內容再按「核准送出」，之後「' + tk.from_role + '」才會收到並開始傳話。' : '已請「' + tk.from_role + '」傳話，等它讀回…'; talkWant = tk; }
+    $('talk').hidden = false; $('trytalk').disabled = !!talkWant || ready.length < 2 || tplWait;
+  }
+  if (step === 4) pollT = setTimeout(pollPanes, 2000);
+}
+$('retpl').onclick = async () => {
+  $('retpl').disabled = true;
+  try { const r = await api('templates', {}); tplCard = r.tpl_card || ''; tplWarn = ''; $('tplwarn').textContent = '範本卡已重新送到橋樑' + (tplCard ? '（' + tplCard + '）' : '') + '，請到橋樑頁核准。'; }
+  catch (e) { $('tplwarn').textContent = '重新登記沒成功：' + e.message; }
+  $('retpl').disabled = false; pollPanes();
+};
+$('trytalk').onclick = async () => {
+  const lst = (await api('panes')).panes.filter(p => p.ready && p.kind !== 'shell');
+  if (lst.length < 2) return;
+  $('trytalk').disabled = true; $('talkres').textContent = '傳送中…';
+  try { const r = await api('talk', { from: lst[0].role, to: lst[1].role }); talkWant = r; $('talkres').textContent = r.card ? '這句話先變成一張待你核准的卡（' + r.card + '）：請你本人到橋樑頁按「核准送出」。' : '已請「' + lst[0].role + '」傳話，等它讀回…'; }
+  catch (e) { $('talkres').textContent = e.message; $('trytalk').disabled = false; }
+};
+$('enter').onclick = () => { location.href = '/'; };
+const T = { 1: ['歡迎。先把要用的服務接上', '這一頁是執行安裝程式之後自動打開的。精靈只「檢查」：登入、同意條款、放金鑰，一律由你本人在官方畫面做，這裡不代填、也不顯示任何帳號密碼或金鑰的值。'],
+  2: ['專案資料夾', 'AI 只會在你列出來的資料夾裡工作。'], 3: ['指派權限', '每個角色由誰做、能做多少、向誰回報。這是之後所有格子協作的規則。'], 4: ['開出第一批格子', '照剛才的指派開格，並試一次互相傳話。'] };
+function go(n) {
+  if (n === 3 && !D.folders.length) n = 2;
+  step = n; document.querySelectorAll('section').forEach(s => s.hidden = s.dataset.s != n);
+  $('h1').textContent = T[n][0]; $('lead').textContent = T[n][1];
+  if (n === 1) render1(); if (n === 2) renderFolders(); if (n === 3) renderRoles(); if (n === 4) pollPanes();
+  renderSteps(); scrollTo(0, 0);
+}
+function renderSteps() {
+  const N = ['1 檢查服務', '2 專案資料夾', '3 指派權限', '4 開格'];
+  $('steps').replaceChildren(...N.map((t, i) => { const b = el('button', (i + 1 === step ? 'cur' : (i + 1 < step ? 'done' : '')), t); b.onclick = () => go(i + 1 === 4 && !applied && !D.roles_saved ? 3 : i + 1); return b; }));
+}
+document.querySelectorAll('[data-go]').forEach(b => b.onclick = () => go(+b.dataset.go));
+$('next1').onclick = () => go(D.folders.length ? 3 : 2);
+$('recheckAll').onclick = async () => { D.items.forEach(s => s.shown = 'chk'); render1(); await load(true); render1(); };
+async function load(fresh) {
+  D = await api('state' + (fresh ? '?fresh=1' : ''));
+  if (!roles.length) roles = D.roles;
+  $('ro').hidden = $('rowhy').hidden = W();
+  $('ro').textContent = '唯讀檢查'; $('rowhy').textContent = D.why;
+}
+load().then(() => go(1)).catch(e => { $('must').replaceChildren(el('p', 'warn', e.message)); });
+</script>
+</body></html>

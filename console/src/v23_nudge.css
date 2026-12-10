@@ -1,0 +1,3 @@
+/* ================= v23（12-04 工作單 16）：系統提醒畫成灰色一行 ================= */
+.msg.sys.nudge{border-left-color:var(--line2);opacity:.8}
+.msg.sys.nudge .bubble{color:var(--faint)}

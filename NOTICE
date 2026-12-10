@@ -1,0 +1,7 @@
+Console
+Copyright 2026 Solo Game Studio
+
+This product is licensed under the Apache License, Version 2.0 (see LICENSE).
+It does not bundle any third-party code. Optional packages it can use
+(Pillow, psutil, PyJWT) are installed separately and keep their own licenses;
+see THIRD_PARTY.md.

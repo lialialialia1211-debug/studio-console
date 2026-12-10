@@ -1,0 +1,16 @@
+{
+ "_說明": "首頁（總覽頁）的專案卡設定範本（C4，12-04）。安裝時複製成 home_config.json。projects 每一筆是一張專案卡：key 是專案代號；name 是顯示名；role 是卡片上的小標；color 是卡片顏色；console 是網站根目錄裡有「控制台\\data」的專案資料夾名（沒有就填 null）；repo 是遊戲程式庫的位置（選填，填了首頁才顯示提交）；external 選填，填 GitHub 的 owner/repo 與 Linear 的 team 編號，首頁才顯示 PR 與工單（還要在 console_config.json 的 integrations 打開）。hide 是不顯示卡片的專案代號。labels 是 AI 視窗在卡片上顯示的短名，鍵是視窗代號。",
+ "projects": [
+  {
+   "key": "demo",
+   "name": "示範專案",
+   "role": "主力",
+   "color": "#5fbf8a",
+   "console": "示範專案",
+   "repo": "~\\中控台工作室\\projects\\demo\\work\\game",
+   "external": {"github": "your-name/your-game", "linear_team": ""}
+  }
+ ],
+ "hide": [],
+ "labels": {}
+}

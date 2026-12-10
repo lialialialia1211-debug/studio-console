@@ -1,0 +1,4 @@
+/* v38（12-05 喚醒）：送不到的那則標紅，旁邊「叫醒」小鈕；頂端狀態列的叫醒鈕同一個樣式 */
+.dvf{color:var(--no,#e5484d)}
+.dvw{white-space:nowrap;flex-shrink:0;margin-left:8px;padding:2px 10px;border-radius:999px;border:1px solid currentColor;background:transparent;color:inherit;font:inherit;font-size:12px;cursor:pointer}
+.dvw:disabled{opacity:.6;cursor:default}

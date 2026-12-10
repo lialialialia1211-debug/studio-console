@@ -1,0 +1,3 @@
+{"source_root": "（安裝時換成這台的示範資料夾）", "indent": 1,
+ "tables": [{"id": "boss", "title": "首領數值", "group": "示範", "file": "數值_首領.json", "path": ["bosses"],
+             "shape": "rows", "key": "name", "note": "note", "cols": {"hp": "血量", "atk": "攻擊"}}]}

@@ -1,0 +1,12 @@
+{
+  "_說明": "通用模板的里程碑：三段，第一段帶好起步的三項，其餘開工後由主企劃補。",
+  "milestones": [
+    {"id": "m1", "name": "立案與一頁企劃", "target": "", "state": "doing", "items": [
+      {"t": "一頁企劃：要做什麼、給誰用、第一個能看的成果", "done": false},
+      {"t": "列出要開的格與各自職責，本人同意", "done": false},
+      {"t": "第一個能看的成果放進網站、送進待我處理", "done": false}
+    ]},
+    {"id": "m2", "name": "主要內容做完", "target": "", "state": "todo", "items": []},
+    {"id": "m3", "name": "收尾與交付", "target": "", "state": "todo", "items": []}
+  ]
+}

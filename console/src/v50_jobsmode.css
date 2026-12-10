@@ -1,0 +1,14 @@
+/* v50（12-10 OSS-5）：工作頁模式（pane_backend.kind=jobs）不顯示只有完整版才有的東西；herdr、橋樑沒有 jobsmode 這個 class，畫面不變 */
+html.jobsmode #monBtn,html.jobsmode #rcBar{display:none!important}
+/* 12-10 總監：首頁「封存專案」「原本的專案卡」是我們自己搬家留下的列，工作頁模式沒有內容，不顯示（v49Det 每列帶 data-k） */
+html.jobsmode details.v49row[data-k=arch],html.jobsmode details.v49row[data-k=cards]{display:none!important}
+/* 12-10 雙語時發現：交辦分頁的「主企劃離線」也是完整版才有的字（工作頁模式沒有常駐主企劃） */
+html.jobsmode .v48off{display:none!important}
+/* 12-10 雙語：英文比中文長，首頁兩處欄寬放寬（只在英文模式；中文模式畫面不變） */
+html[lang=en] .v49p{grid-template-columns:minmax(150px,1.1fr) minmax(140px,1.3fr) 150px minmax(130px,1fr)}
+html[lang=en] .v49row .k{width:9.5em}
+html[lang=en] .v49p .nm b{overflow:visible;text-overflow:clip;flex:none}
+html[lang=en] .v49p .nm small{min-width:0;overflow:hidden;text-overflow:ellipsis}
+html[lang=en] .v49p .who{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+html[lang=en] .foot .field{flex:1;min-width:240px}
+html[lang=en] .foot .side .state{max-width:340px;text-align:right}

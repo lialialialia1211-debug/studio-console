@@ -1,0 +1,65 @@
+
+/* v10（12-02）：專案頁的視窗狀態列 */
+.v10pn[hidden]{display:none!important}
+.v10pn{flex:none;display:flex;align-items:center;gap:10px 14px;flex-wrap:wrap;padding:6px 12px;border-bottom:1px solid var(--line);background:var(--bg);font-size:13px;color:var(--muted)}
+.v10pn .lb{color:var(--text);white-space:nowrap}
+.v10pn .row{display:flex;gap:6px 14px;flex-wrap:wrap;flex:1;min-width:0}
+.v10pn .c{display:inline-flex;align-items:baseline;gap:5px;white-space:nowrap}
+.v10pn .c b{font-weight:600;color:var(--text)}
+.v10pn .c small{font-size:13px;color:var(--muted)}
+.v10pn .d{width:8px;height:8px;border-radius:50%;background:#5b6270;display:inline-block;transform:translateY(-1px)}
+.v10pn .d.busy{background:#5fbf8a;box-shadow:0 0 0 3px rgba(95,191,138,.18)}
+.v10pn .d.sh{background:#e3ad55}
+.v10pn .tg{margin-left:auto;background:none;border:1px solid var(--line);color:var(--muted);border-radius:6px;padding:2px 8px;font:inherit;cursor:pointer}
+.v10pn .tg:hover{color:var(--text)}
+.v10up{position:fixed;top:0;left:0;right:0;z-index:9999;padding:8px 14px;border:0;background:#e3ad55;color:#1a1408;font:inherit;font-weight:600;cursor:pointer;text-align:center}
+
+/* 唯讀作品頁 */
+body.v10ro .composer{display:none!important}
+.v10ronote[hidden]{display:none!important}
+.v10ronote{margin:10px 12px;padding:10px 12px;border:1px solid var(--line);border-radius:8px;color:var(--muted);font-size:13px;line-height:1.7}
+.proj.v10nobadge > .pb{display:none!important}
+[role=tab][hidden]{display:none!important}
+/* 用量：每週與 5 小時各一條 */
+.v10ub{display:grid;grid-template-columns:52px 1fr 44px;gap:2px 8px;align-items:center;margin:5px 0 2px}
+.v10ub .k{color:var(--muted);font-size:13px}
+.v10ub b{font-weight:600;text-align:right;font-size:13px}
+.v10ub small{grid-column:2 / 4;color:var(--muted);font-size:13px}
+.v10ub .bar{margin:0}
+
+/* v11（12-03）：精簡用量監控 */
+.v11u{display:grid;gap:3px 0;margin:6px 0 8px}
+.v11u .h{display:flex;justify-content:space-between;align-items:baseline;margin-top:8px}
+.v11u .h b{font-weight:600;color:var(--text)}
+.v11u .h span{color:var(--muted);font-size:13px;cursor:default}
+.v11u .r{display:grid;grid-template-columns:26px 1fr 40px 64px;gap:8px;align-items:center}
+.v11u .r .k{color:var(--muted);font-size:13px;font-variant-numeric:tabular-nums}
+.v11u .r b{text-align:right;font-weight:600;font-size:13px;font-variant-numeric:tabular-nums}
+.v11u .r small{color:var(--muted);font-size:13px;white-space:nowrap}
+.v11u .bar{height:6px;border-radius:3px;background:var(--line2,#2a313c);overflow:hidden;margin:0}
+.v11u .bar i{display:block;height:100%;border-radius:3px;background:#5fbf8a}
+.v11u .bar i.warm{background:#e3ad55}
+.v11u .bar i.hot{background:#e0625a}
+.v11u.v11pc .r{grid-template-columns:46px 1fr 40px 98px}
+.v12since{margin:0 0 18px}
+.v12since .row{border:1px solid var(--line2,#2a313c);border-radius:10px;padding:10px 14px;margin:8px 0;background:var(--panel,#161b22)}
+.v12since .row.go{cursor:pointer}.v12since .row.go:hover{border-color:#e3ad55}
+.v12since .row b{font-weight:600;margin-right:12px}
+.v12since .bits{display:inline-flex;gap:8px;flex-wrap:wrap;vertical-align:middle}
+.v12since em{font-style:normal;font-size:13px;padding:1px 9px;border-radius:999px;background:#232a34;color:var(--text)}
+.v12since em.w{background:#e3ad55;color:#1a1408;font-weight:600}.v12since em.dim{color:var(--muted);background:none;padding-left:0}
+.v12since .note{margin-top:6px;font-size:14px;color:var(--muted)}.v12since .note a{color:#e3ad55}
+.v12since .none{color:var(--muted);padding:6px 0}
+.v8play .fb.fbt .h{display:flex;gap:8px;align-items:baseline;flex-wrap:wrap}
+.v8play .fb.fbt .h i{font-style:normal;color:#e3ad55;font-variant-numeric:tabular-nums;font-weight:600}
+.v8play .fb.fbt .h small{color:var(--faint);font-size:12px;margin-left:auto}
+.v8play .fb.fbt .t{margin:4px 0;font-size:14px;color:var(--text)}
+.v8play .fb b.wait{color:var(--muted)}.v8play .fb b.doing{color:#e3ad55}.v8play .fb b.skip{color:var(--faint)}
+.v8play .fb.fbt.ready{border-left:3px solid var(--ok,#5fbf8a);padding-left:10px;background:rgba(95,191,138,.06)}
+.v8play .fb.fbt button{margin-top:6px}
+.v11u.v11pj .r{grid-template-columns:96px 1fr 40px}
+.v11u.v11pj .r .k{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+/* 盤點第 7 件（12-05）：等指示的紫點、格子列資料舊了的時間 */
+.v10pn .d.wait{background:#a98bf0;box-shadow:0 0 0 3px rgba(169,139,240,.22)}
+html[data-theme] .v10pn .d.wait{background:#a98bf0}
+.v10pn .lb .v36pold{color:var(--warn,#e3ad55);margin-left:4px}

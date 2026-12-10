@@ -1,0 +1,33 @@
+/* v15：手機共用輸入列（本人12-03 21:45） */
+.mic15{flex:0 0 auto;min-width:46px;height:40px;border-radius:20px;border:1px solid var(--line2);background:var(--panel,#161b22);color:var(--text);font-size:15px;cursor:pointer}
+.mic15.on{background:#e0625a;border-color:#e0625a;color:#fff}
+.dock15{display:none}
+@media (max-width:899px){
+  .dock15{display:block;position:fixed;left:0;right:0;bottom:0;z-index:55;background:#11141a;border-top:1px solid var(--line);padding:6px 10px 8px;box-shadow:0 -6px 18px #0007}
+  .dock15[hidden]{display:none}
+  .dk-lab{font-size:12px;color:var(--muted);margin:0 4px 4px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .dk-lab::before{content:"正在寫：";color:var(--boss)}
+  .dk-row{display:flex;gap:6px;align-items:flex-end}
+  .dk-row textarea{flex:1 1 auto;min-width:0;min-height:44px;max-height:132px;resize:none;font-size:16px;line-height:1.45;padding:10px 14px;border-radius:20px;border:1px solid var(--line2);background:var(--bg);color:var(--text);font-family:inherit}
+  .dk-row textarea:focus{outline:2px solid var(--boss);outline-offset:-1px}
+  .dk-row .mic15{height:44px;min-width:50px}
+  .dk-done{flex:0 0 auto;height:44px;padding:0 14px;border-radius:20px;border:1px solid var(--line2);background:none;color:var(--text);font-size:15px;display:none}
+  .dock15:focus-within .dk-done{display:block}
+  /* 沒在打字時收成一行，省下高度給內容；點下去才展開 */
+  .dock15:not(:focus-within) .dk-lab{display:none}
+  .dock15:not(:focus-within) .dk-row textarea{height:44px!important;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .dk-hide{display:none!important}
+  /* 輸入列開著時，下面留出它的高度，內容不會被蓋住 */
+  body.dk15on .stage,body.dk15on .menu{padding-bottom:var(--dk15,0px)}
+  /* 原本的留言格變成顯示用：指到的那一格標出來 */
+  [data-dk15]{caret-color:transparent}
+  [data-dk15].dk-cur{border-color:var(--boss)!important;box-shadow:0 0 0 1px var(--boss)}
+  /* 舊的每格一顆「說」在手機上收掉，統一用輸入列那一顆 */
+  .mic12{display:none!important}
+  /* 字級 16px 以上，iPhone 點輸入框才不會自動放大畫面 */
+  #input,.composer textarea{font-size:16px}
+  .composer .mic15{height:44px}
+  /* 提示訊息在手機上是貼在畫面上方（v5.css top:58px），不會被輸入列蓋到；這裡不可再設 bottom，否則會被拉成整個螢幕（12-03 22:39 本人回報） */
+}
+/* v17：新訊息徽章改成藍色，跟待處理（橘）、警示（紅）分開 */
+.pb i.msg17{background:#2f6fd0;color:#fff;font-weight:600}

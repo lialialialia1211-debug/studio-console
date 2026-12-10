@@ -1,0 +1,58 @@
+/* v32（12-05 總監派）：每一格的額度。用完＝紅字，讀不到＝淡字；首頁最上面一條列出用完的格子 */
+.v32q{color:var(--muted);font-size:12px;white-space:nowrap}
+.v32q.out{color:var(--no);font-weight:700}
+.v32q.unread{color:var(--faint)}
+.v32q.was{color:var(--muted);font-weight:400}
+/* 專案頁格子列：每格多一行「帳號 用量・重置」 */
+.v10pn .c .v32q{display:block;margin-left:14px}
+.v10pn .c.v32out{border-color:var(--no)}
+/* 首頁專案卡 */
+.v8pcard .panes>span .v32q{display:block;margin-left:14px;font-size:11.5px}
+.v8pcard .panes>span.v32out{color:var(--text)}
+.v32top{border:1px solid var(--no);border-radius:var(--radius);background:var(--no-bg);padding:10px 14px;margin:0 0 14px}
+.v32top>b{display:block;color:var(--no);font-size:14px;margin-bottom:4px}
+.v32top .r{display:flex;flex-wrap:wrap;gap:4px 10px;align-items:baseline;font-size:13.5px;padding:2px 0}
+.v32top .r .who{color:var(--text);font-weight:600}
+.v32top .r .faint{color:var(--muted);font-size:12.5px}
+.v32top .r .v32q{font-size:13.5px}
+/* AI 視窗：帳號欄下面一行用量；用完的列紅框、排在最上面 */
+.v22aw .v32acc{display:flex;flex-direction:column;align-items:flex-start;gap:2px;min-width:0}
+.v22aw .v32acc .v32q{white-space:normal;line-height:1.3}
+.v22aw .row.v32out{border-color:var(--no)}
+.v22aw .grp.v32grp{color:var(--no)}
+.v22aw .v32at{color:var(--muted);font-size:12.5px;margin:-2px 0 6px}
+/* 12-05 摺疊（本人 00:37）：預設一排摘要，點開才看每格 */
+.v10pn.v32c .row{display:none}
+.v10pn.v32s .tg{display:none}
+.v10pn .v32sum{flex:1 1 auto;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;cursor:pointer}
+.v10pn .v32sum .v32q{font-size:13px}
+.v10pn:not(.v32c) .v32sum{flex:0 1 auto}
+/* 12-06：展開時各格清單自己佔一整列（原本擠在摘要右邊剩下的寬度，超出右緣被切掉） */
+.v10pn.v32s:not(.v32c) .row{flex:1 1 100%;order:3}
+/* 展開時摘要可以縮短成省略字，讓「收起」鈕留在第一列右邊（只在電腦寬度，手機照舊） */
+@media (min-width:900px){.v10pn.v32s:not(.v32c) .v32sum{flex:1 1 0}}
+.v10pn .lb{cursor:pointer}
+.v32tg{margin-left:auto;background:none;border:1px solid var(--line);color:var(--muted);border-radius:6px;padding:2px 8px;font:inherit;font-size:12.5px;cursor:pointer;white-space:nowrap;flex:none}
+.v32tg:hover{color:var(--text)}
+.v8pcard .v32cs{display:flex;align-items:center;gap:8px;margin-top:6px;font-size:12px;cursor:pointer;min-width:0}
+.v8pcard .v32cs .v32sum{flex:1 1 auto;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.v8pcard .v32cs .v32q{font-size:12px}
+.v8pcard .v32cs .v32tg{font-size:11.5px;padding:1px 7px}
+@media (max-width:899px){
+  .v10pn.v32s .lb::after{content:none}
+  .v10pn.v32s{flex-wrap:nowrap}
+  .v10pn.v32s.exp12{flex-wrap:wrap}
+  .v10pn.v32s.exp12 .row{order:3}
+}
+/* 12-06 本人回報：警示自己佔一格，把主欄內容擠進右邊 340px 的窄欄、中間空一大片。改成橫跨整列。 */
+.v32top{align-self:start;grid-column:1/-1}
+.v32top>.hd{display:flex;align-items:center;gap:10px;cursor:pointer}
+.v32top>.hd>b{flex:1 1 auto;min-width:0;color:var(--no);font-size:14px}
+.v32top:not(.v32c)>.hd{margin-bottom:4px}
+.v32top.v32c{padding:7px 14px}
+/* 12-05 盤點第 1 件：對話欄頂端與回執，主企劃那一格額度用完時變紅 */
+#v8st.v32o{color:var(--no)}
+.msg .meta .rc.v32o{color:var(--no)}
+#v8st.v32o i{background:var(--no)}
+.moncard .v32mq{color:var(--no)}
+.monnone.monerr{color:var(--no)}

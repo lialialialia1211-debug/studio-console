@@ -1,0 +1,3 @@
+/* v43（12-06）：登入憑證驗證的設定警告——設定壞掉、照上次有效的模式擋遠端時，頁面最上方一條紅字（伺服器 state 回應的 cf_warn） */
+.cfwarn{padding:6px 16px;background:#5a1e1e;color:#ffd9d9;font-size:13px;line-height:1.5;border-bottom:1px solid #8a3434}
+.cfwarn[hidden]{display:none}

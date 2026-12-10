@@ -1,0 +1,11 @@
+/* v41（12-06）：總監頁對話欄頂端下面一行——總監的監看活著／斷了／一直被系統關掉，旁邊「叫總監回來監看」 */
+.rcbar{display:flex;align-items:center;gap:6px;padding:4px 14px 6px;font-size:12px;color:var(--muted);min-width:0}
+.rcbar[hidden]{display:none}
+.rcbar>i{align-self:flex-start;margin-top:5px}
+.rcbar i{width:7px;height:7px;border-radius:50%;background:var(--faint);flex:none}
+.rcbar.live i{background:var(--ok)}
+.rcbar.dead{color:#f0b3a8}.rcbar.dead i{background:var(--no)}
+.rcbar.flap{color:var(--no,#e5484d);font-weight:600}.rcbar.flap i{background:var(--no,#e5484d)}
+.rcbar .rct{flex:1 1 auto;min-width:0;overflow:hidden;display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;line-height:1.35}
+.rcbar .dvw{margin-left:4px}
+.rcbar .rcm{flex:none;white-space:nowrap}

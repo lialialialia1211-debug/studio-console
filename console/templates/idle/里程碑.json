@@ -1,0 +1,21 @@
+{
+  "_說明": "放置類模板的里程碑（套用時直接寫成新案 控制台\\data\\milestones.json 的格式）。九段是從一個真的放置案走過的順序抽出來的；第 1 段帶好第一批項目，其餘開工後由主企劃補。",
+  "milestones": [
+    {"id": "m1", "name": "立案、原型與玩法定案", "target": "", "state": "doing", "items": [
+      {"t": "一頁企劃：核心循環（打怪→掉寶→變強→推關）、離線收益、目標平台與分級", "done": false},
+      {"t": "參考作品研究：同類型 2～3 款的商店頁、評論、實際遊玩影片，寫下要學與不學的", "done": false},
+      {"t": "畫風測試三選一送本人", "done": false},
+      {"t": "程式骨架、自動測試、合併閘門可以跑", "done": false},
+      {"t": "規則層原型：一隻角色自動打一關，數字跑得動、有測試", "done": false},
+      {"t": "每次合併自動出網頁試玩版", "done": false}
+    ]},
+    {"id": "m2", "name": "主線前段可以玩、畫風定案", "target": "", "state": "todo", "items": []},
+    {"id": "m3", "name": "系統補齊（裝備、技能、經濟、離線）", "target": "", "state": "todo", "items": []},
+    {"id": "m4", "name": "終局玩法（規則）做完", "target": "", "state": "todo", "items": []},
+    {"id": "m5", "name": "終局畫面與第一批收尾", "target": "", "state": "todo", "items": []},
+    {"id": "m6", "name": "數值平衡（各區與終局的難度與時數）", "target": "", "state": "todo", "items": []},
+    {"id": "m7", "name": "完整試玩版（畫面與美術全部到位）", "target": "", "state": "todo", "items": []},
+    {"id": "m8", "name": "商店頁與上架準備", "target": "", "state": "todo", "items": []},
+    {"id": "m9", "name": "上架", "target": "", "state": "todo", "items": []}
+  ]
+}

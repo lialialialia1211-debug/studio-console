@@ -1,0 +1,126 @@
+{
+ "_說明": "中控台的本機設定範本（C3／C4，12-04）。安裝時複製成 console_config.json 再填，放在 console\\ 底下（或用環境變數 CONSOLE_CONFIG 指到別處），不進 git。沒有這個檔、或某一欄沒填，就照程式原本的預設做。路徑裡的 ~ 是使用者家目錄，{studio_root} 這類寫法會換成同一段的其他欄位。每段的 _問 說明安裝時要不要問使用者：問＝一定要問；自動＝安裝程式自己偵測；選填＝不填就關掉該功能。",
+ "version": 1,
+
+ "owner": {
+  "_問": "問",
+  "name": "",
+  "email": "",
+  "_說明": "使用者本人的顯示名與登入信箱。顯示名用在訊息文字，也用來判斷誰能下指令、工作是不是在等本人。信箱用來判斷網站登入的是不是本人。"
+ },
+
+ "roles": {
+  "_問": "選填（有預設）",
+  "director": "總監",
+  "lead": "主企劃",
+  "_說明": "畫面與傳話用的兩個角色名；director 也是網站上總監資料夾的名字。改名不會改資料格式。"
+ },
+
+ "paths": {
+  "_問": "問 studio_root 與 site_root，其他自動",
+  "studio_root": "~\\中控台工作室",
+  "site_root": "~\\Downloads\\遠端下載",
+  "tools_root": "",
+  "secrets_dir": "{tools_root}\\secrets",
+  "projects_dir": "{studio_root}\\projects",
+  "backup_dir": "{studio_root}\\backup",
+  "archive_dir": "{studio_root}\\archive",
+  "rejected_dir": "{studio_root}\\rejected",
+  "python_exe": "",
+  "_說明": "studio_root＝工作室根資料夾，放各專案、備份、封存；site_root＝網站服務的資料夾，各專案的控制台資料在這裡。tools_root 留空＝console 的上一層資料夾。python_exe 留空＝安裝時偵測，給排程註冊腳本用。環境變數 STUDIO_ROOT、CONSOLE_ROOT 有設的話優先於本檔。"
+ },
+
+ "web": {
+  "_問": "port 自動；public_url 選填",
+  "bind": "127.0.0.1",
+  "port": 8001,
+  "public_url": "",
+  "art_host": "",
+  "own_domains": [],
+  "_說明": "public_url 留空＝只在本機用，不接對外網址（第一次安裝建議留空）。art_host 是給美術同事看圖的網站主機名，選填。own_domains 是自家網域（例：example.com），題目裡連到這些網域的站內文件會被當成「要點出去看」而擋下。對外網址怎麼接見安裝說明。"
+ },
+
+ "ai": {
+  "_問": "問（至少一個帳號）",
+  "provider": "claude",
+  "accounts": [
+   {"name": "主帳號", "config_dir": "~\\.claude"}
+  ],
+  "default_account": "主帳號",
+  "models": ["claude-fable-5-2", "claude-opus-5-5", "claude-sonnet-5-5", "claude-haiku-5-5"],
+  "_說明": "AI 帳號：每個帳號一個設定資料夾，可以加第二、第三個帳號分攤額度。models 是 AI 視窗可以選的模型。provider 目前只有 claude；codex 先佔位置，還沒實作。"
+ },
+
+ "gpus": {
+  "_問": "選填",
+  "list": [],
+  "_說明": "首頁顯示的 ComfyUI 顯卡，每一筆寫 {\"name\": 顯示名, \"url\": \"http://127.0.0.1:8188\"}。空清單＝首頁不顯示顯卡區。"
+ },
+
+ "integrations": {
+  "_問": "選填",
+  "github": {"enabled": false, "key_file": ""},
+  "linear": {"enabled": false, "key_file": "linear.key"},
+  "site_traffic": {"sites": [], "key_file": "cloudflare_pages.token"},
+  "_說明": "外部工具。enabled 是 false 或沒寫＝首頁不顯示該區塊。key_file 只寫金鑰檔名，檔案放在 paths.secrets_dir，金鑰的值永遠不寫進本檔。github 用本機已登入的 gh 指令，key_file 可以留空。各專案對應的 repo 與 Linear team 寫在 home_config.json 的 external。site_traffic.sites 是要在首頁看流量的網站（Cloudflare），空清單＝不看。"
+ },
+
+ "jobs": {
+  "_問": "設定頁加入",
+  "folders": [],
+  "_說明": "開工作時能選的專案資料夾；空清單代表還沒設定。每一筆寫 {\"name\": 顯示名, \"path\": 完整路徑}。"
+ },
+
+ "home": {
+  "_問": "選填",
+  "archive_list": "",
+  "usage_file": "",
+  "usage_names": "",
+  "bak_roots": [],
+  "_說明": "首頁總覽讀的個人檔案（pane_backend 是 jobs 時才看這裡）：archive_list＝封存專案清單（Markdown 表格，第一欄是專案名）；usage_file＝AI 用量檔；usage_names＝帳號暱稱。留空＝那一塊顯示沒有資料。bak_roots＝首頁「散落的備份檔」要掃的資料夾清單（可用 *，例：D:/work/*/src）；空清單＝各專案 work、中控台程式資料夾、使用者資料夾的 Tools。任何叫 secrets 的資料夾與 paths.secrets_dir 一律不掃。"
+ },
+
+ "mods": {
+  "code": {
+   "_問": "選填（有預設）",
+   "merge": "human",
+   "_說明": "程式頁的合併規則：human＝合併要人按（AI 只在分支改，本人在程式頁按「准合併」後格子才合）；ai＝AI 可以自己合併（程式頁只記誰在何時合了什麼）。只有一字不差的小寫 ai 才算 ai，沒寫、寫錯、大寫都當 human。這是約定加紀錄，不是強制鎖：格子合併前要先跑 mods\\code\\merge_gate.py 問一次，直接跑 git 擋不了，但 human 時沒問就合的會在程式頁標出來。"
+  },
+
+  "numbers": {
+   "_問": "選填",
+   "allowed_exe": [],
+   "_說明": "數值表「自動套用」准跑的執行檔，每筆寫完整路徑（例：C:\\Program Files\\nodejs\\node.exe）。home_config.json 的 numbers_apply.cmd 第一個執行檔要在這裡才會跑，比對前會先解析連結。只比路徑、不比檔案內容：node 或 python 更新後不用重設。空清單＝不自動套用。"
+  }
+ },
+
+ "outwrite": {
+  "_問": "選填",
+  "targets": {},
+  "_說明": "外部寫入的白名單（mods\\outwrite）。格式：{\"<專案>\": {\"github\": {\"enabled\": false, \"repo\": \"擁有者/程式庫\", \"local_repo\": \"本機那份程式庫的完整路徑\", \"base\": \"main\", \"token_file\": \"github_console.token\"}, \"linear\": {\"enabled\": false, \"team_id\": \"團隊 id\", \"team_name\": \"顯示用的名字\", \"key_file\": \"linear_write.key\"}}}。enabled 只認 true，預設關；金鑰檔只寫檔名，放在 secrets 資料夾。改這裡要本人核准。"
+ },
+
+ "learn": {
+  "_問": "選填",
+  "claude_config_dir": "",
+  "_說明": "每日學習篩選（learn_filter.py）在背景呼叫 AI 時用哪個帳號的設定資料夾，例：~\\.claude-帳號二。留空＝用預設帳號。"
+ },
+
+ "pane_backend": {
+  "_問": "自動",
+  "kind": "bridge",
+  "bridge_url": "http://127.0.0.1:8890",
+  "bridge_key_file": "",
+  "watch_roles": {},
+  "cards_project": "",
+  "_說明": "多個 AI 視窗靠什麼開關：bridge（橋樑，公開包預設，總監 12-05 定）、jobs 或 herdr。沒有設定檔時程式預設是 herdr。bridge_key_file＝橋樑的看板鑰匙檔 view.key 的完整路徑（安裝程式預設填橋樑資料夾 state\\view.key；也可以指到放金鑰的資料夾，橋樑就把所有鑰匙檔寫在那個資料夾、state 不放鑰匙；中控台鑰匙 console.key 在同一個資料夾）。watch_roles＝{橋樑角色: 專案}，這些格的中控台監看要一直開著。cards_project＝橋樑的提醒、越權核准、接回卡放進哪個專案的「待我處理」；留空＝放那一格自己的專案。"
+ },
+
+ "cf_access": {
+  "_問": "選填",
+  "mode": "observe",
+  "team_domain": "",
+  "aud": [],
+  "_說明": "從 Cloudflare 登入進來時，另驗 Cloudflare 簽的登入憑證（console/cf_access.py）。mode：observe＝照舊放行、只記錄驗得過驗不過（cf_access_log.jsonl）；enforce＝驗不過就不當本人；off＝不驗。team_domain＝Zero Trust 的 team 名稱（例：yourteam）；aud＝中控台那個 Access 應用的 Application Audience (AUD) Tag。沒用 Cloudflare、只在這台電腦開 http://127.0.0.1 的話不用填。切 enforce 前先在 observe 看紀錄都是「驗過」。切過 enforce 之後，設定檔讀不懂、不見或 mode 打錯都照 enforce 繼續擋（頁面上方會寫原因）；要退回，把 mode 明確改成 observe，或在這台電腦直接開 http://127.0.0.1。"
+ }
+}

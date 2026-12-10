@@ -1,0 +1,320 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="referrer" content="same-origin">
+<title>格子畫面</title>
+<link rel="icon" href="data:,">
+<style>
+/* C8 第一段「看」、第二段「動」（12-06 本人通過示意 C8_終端進中控台_示意）：bridge 模式的格子清單、單格畫面、送字、常用鍵、信任。
+   伺服器 bridge_api.py 決定每格能不能看、能不能送字與按鍵，畫面先遮字；這一頁只照伺服器回的顯示，不自己判斷權限。顏色照中控台深色主題。
+   斷線時所有輸入停用，送不出去的不排隊、接回後不重送。按鍵與信任帶著本人按下時看到的畫面版本，伺服器比對不上就不按。 */
+:root{
+  --bg:#000;--top:#161618;--panel:#1C1C1E;--raise:#2C2C2E;--raise2:#3A3A3C;
+  --line:rgba(255,255,255,.08);--line2:rgba(255,255,255,.14);
+  --text:#F5F5F7;--muted:#A1A1A6;--faint:#8E8E93;
+  --boss:#FF9F0A;--boss-bg:rgba(255,159,10,.16);--ok:#30D158;--no:#FF453A;--no-bg:rgba(255,69,58,.16);
+  --link:#2997FF;--blue:#0A84FF;--term-bg:#0B0B0D;--term-text:#D8DCE3;
+  --font:'PingFang TC','Hiragino Sans CNS','Microsoft JhengHei UI','Microsoft JhengHei',-apple-system,'Segoe UI',sans-serif;
+  --mono:'SF Mono',Consolas,'Cascadia Mono','Microsoft JhengHei UI',monospace;
+  --nav-h:48px;
+}
+*{box-sizing:border-box}
+html,body{margin:0;height:100%;background:var(--bg);color:var(--text);font:15px/1.5 var(--font);-webkit-text-size-adjust:100%}
+button{font:inherit;color:inherit;background:none;border:0;cursor:pointer;padding:0}
+a{color:var(--link);text-decoration:none}
+.dot{width:9px;height:9px;border-radius:50%;flex:none;display:inline-block}
+.s-busy{background:var(--ok)}.s-idle{background:var(--link)}.s-gone{background:var(--no)}.s-lock{background:var(--faint)}
+.tag{font-size:11.5px;color:var(--muted);border:1px solid var(--line2);border-radius:6px;padding:0 6px;white-space:nowrap}
+.tag.dev{color:var(--boss);border-color:rgba(255,159,10,.45)}
+.btn{border-radius:999px;padding:6px 14px;background:var(--raise);font-size:14px;white-space:nowrap}
+.btn.pri{background:var(--blue);color:#fff;font-weight:600}
+.btn:disabled{opacity:.4;cursor:default}
+.btn.red{background:var(--no);color:#fff;font-weight:600}
+
+#app{display:flex;flex-direction:column;height:100dvh}
+.top{display:flex;align-items:center;gap:12px;padding:0 16px;height:52px;background:var(--top);border-bottom:1px solid var(--line);flex:none}
+.top .back{font-size:15px}
+.top b{font-size:17px}
+.top .sp{flex:1}
+.who{display:flex;align-items:center;gap:6px;font-size:13px;color:var(--muted);min-width:0}
+.who span:last-child{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.downbar{display:none;gap:10px;align-items:center;background:var(--no-bg);border-bottom:1px solid rgba(255,69,58,.35);padding:8px 16px;font-size:13.5px;color:#ffc8c2;flex:none}
+.downbar.on{display:flex}
+.downbar .sp{flex:1}
+.body{flex:1;display:grid;grid-template-columns:300px 1fr;min-height:0}
+
+/* 清單 */
+.list{border-right:1px solid var(--line);overflow-y:auto;padding:8px 0 24px;min-width:0}
+.vs{font-size:12.5px;color:var(--muted);padding:6px 16px 0}
+.vs.alert{color:#ffb4ad}
+.grp{font-size:12.5px;color:var(--faint);padding:14px 16px 6px}
+.row{display:flex;gap:10px;align-items:flex-start;padding:10px 16px;width:100%;text-align:left;border-radius:0}
+.row:hover{background:rgba(255,255,255,.04)}
+.row.sel{background:var(--raise)}
+.row .dot{margin-top:7px}
+.row .t{flex:1;min-width:0}
+.row .n{display:flex;gap:6px;align-items:center;flex-wrap:wrap}
+.row .n b{font-size:15.5px}
+.row .sub{font-size:13px;color:var(--muted);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.row .chev{color:var(--faint);display:none;align-self:center}
+.empty{color:var(--muted);padding:24px 16px;font-size:14px}
+
+/* 單格 */
+.cell{display:flex;flex-direction:column;min-width:0;min-height:0;background:var(--term-bg)}
+.chead{display:flex;align-items:center;gap:10px;padding:10px 16px;border-bottom:1px solid var(--line);background:var(--bg);flex:none;flex-wrap:wrap}
+.chead b{font-size:16px}
+.chead .meta{font-size:12.5px;color:var(--muted)}
+.chead .sp{flex:1}
+.chead .ver{font-size:12px;color:var(--faint)}
+.mback{display:none;color:var(--link);font-size:16px}
+.term{flex:1;min-height:0;overflow:auto;white-space:pre;font:13px/1.55 var(--mono);color:var(--term-text);padding:12px 14px;margin:0}
+.term.stale{opacity:.45;filter:grayscale(1)}
+.note{font-size:12.5px;color:var(--faint);padding:8px 16px;border-top:1px solid var(--line);background:var(--top);flex:none}
+.lock{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:10px;color:var(--muted);text-align:center;padding:24px}
+.lock .big{font-size:17px;color:var(--text)}
+.compose{display:flex;flex-direction:column;gap:8px;padding:8px 10px calc(8px + env(safe-area-inset-bottom));border-top:1px solid var(--line);background:var(--top);flex:none}
+.keys{display:flex;gap:6px;flex-wrap:wrap}   /* 重測 12-06：390 寬時 ⌃C 被擠到右邊看不到；改成換行，每個鍵都在畫面內 */
+.keys::-webkit-scrollbar{display:none}
+.key{flex:none;min-width:44px;height:34px;border-radius:8px;background:var(--raise);font:600 13px var(--mono);padding:0 10px;color:var(--text)}
+.key.red{color:var(--no)}
+.key:disabled{opacity:.35;cursor:default}
+.crow{display:flex;gap:8px;align-items:flex-end}
+.inp{flex:1;min-width:0;background:var(--raise);border:1px solid var(--line2);border-radius:18px;color:var(--text);font:15px/1.4 var(--font);padding:8px 14px;resize:none;height:38px}
+.inp:disabled{opacity:.4}
+.send{width:38px;height:38px;border-radius:50%;background:var(--blue);color:#fff;font-weight:700;flex:none;font-size:18px}
+.send:disabled{background:var(--raise2);color:var(--faint);cursor:default}
+.hint{font-size:12px;color:var(--faint)}
+.sent{font-size:12.5px;color:var(--ok)}
+.warn{font-size:12.5px;color:#ffb4ad}
+.ask{border-top:1px solid rgba(255,159,10,.35);background:var(--boss-bg);padding:10px 12px;display:flex;flex-direction:column;gap:8px;flex:none}
+.ask b{color:var(--boss);font-size:14px}
+.q{background:var(--term-bg);border-radius:10px;padding:8px 10px;font:12.5px/1.5 var(--mono);white-space:pre-wrap;color:var(--term-text);overflow-wrap:anywhere;margin:0;max-height:9.5em;overflow-y:auto}
+.hold{position:relative;overflow:hidden;padding:10px 14px;font-size:15px;touch-action:none;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
+.hold i{position:absolute;left:0;top:0;bottom:0;width:0;background:rgba(255,255,255,.25)}
+.hold span{position:relative}
+.hold.go i{width:100%;transition:width 1s linear}
+
+/* sheet（外部權限） */
+.scrim{position:fixed;inset:0;background:rgba(0,0,0,.5);opacity:0;pointer-events:none;transition:opacity .2s;z-index:20}
+.scrim.on{opacity:1;pointer-events:auto}
+.sheet{position:fixed;left:50%;bottom:0;transform:translate(-50%,105%);width:min(520px,100%);max-height:86dvh;overflow-y:auto;background:var(--panel);
+  border-radius:16px 16px 0 0;padding:10px 18px calc(18px + env(safe-area-inset-bottom));transition:transform .25s;z-index:21}
+.sheet.on{transform:translate(-50%,0)}
+.sheet .grab{width:36px;height:5px;border-radius:3px;background:var(--raise2);margin:0 auto 12px}
+.sheet h3{margin:0 0 6px;font-size:18px}
+.sheet .why{font-size:13px;color:var(--muted);margin:0 0 12px}
+.opt{display:flex;gap:12px;align-items:flex-start;padding:12px 0;border-top:1px solid var(--line)}
+.opt input{width:20px;height:20px;margin-top:2px;flex:none;accent-color:var(--blue)}
+.opt small{display:block;color:var(--muted);font-size:12.5px}
+.sheet .acts{display:flex;gap:10px;justify-content:flex-end;margin-top:14px}
+.sheet .q{margin:0 0 10px}
+.err{color:#ffb4ad;font-size:13px;min-height:1em}
+
+@media(max-width:899px){
+  .body{display:block;position:relative;overflow:hidden}
+  .list{border-right:0;position:absolute;inset:0}
+  .row{padding:12px 16px}
+  .row .chev{display:block}
+  .row.sel{background:none}
+  .cell{position:absolute;inset:0;transform:translateX(100%);transition:transform .25s;z-index:5}
+  .cell.in{transform:none}
+  .mback{display:inline}
+  .chead .ver{width:100%}
+  .who .full{display:none}
+}
+@media(prefers-reduced-motion:reduce){.cell,.sheet,.scrim,.hold.go i{transition:none}}
+</style>
+</head>
+<body>
+<div id="app">
+  <div class="top">
+    <a class="back" id="back" href="/">‹ 中控台</a>
+    <b>格子畫面</b>
+    <span class="sp"></span>
+    <span class="who" id="who"><span class="dot s-lock"></span><span>讀取中…</span></span>
+    <button class="btn" id="swBtn" hidden>外部權限</button>
+  </div>
+  <div class="downbar" id="down"><span id="downT">連不上中控台</span><span class="sp"></span><button class="btn" id="retry">馬上重連</button></div>
+  <div class="body">
+    <div class="list" id="list"><div class="empty">讀取中…</div></div>
+    <div class="cell" id="cell"><div class="lock"><div class="big">選一格看畫面</div><div>左邊清單點一格</div></div></div>
+  </div>
+</div>
+<div class="scrim" id="scrim"></div>
+<div class="sheet" id="sheet" role="dialog" aria-modal="true" aria-labelledby="shT"></div>
+<div class="sheet" id="confirm" role="dialog" aria-modal="true"></div>
+<script>
+'use strict';
+// 狀態：清單每 3 秒、正在看的格每 2 秒；分頁在背景時停；連不上照 1、2、4、8… 秒最多 30 秒重試，斷線時不送任何東西。
+const S={lastOk:0,d:null,pane:'',scr:null,err:'',down:0,downAt:0,timer:0,rtimer:0,sending:false,msg:null,draft:{},holding:false,holdT:0};
+const KEYS=[['Enter','Enter'],['Esc','Esc'],['Up','↑'],['Down','↓'],['Tab','Tab'],['1','1'],['2','2'],['Ctrl+C','⌃C 中斷']];   // 跟伺服器 pane_remote.KEYS 一致
+const $=id=>document.getElementById(id);
+function el(t,c,x){const e=document.createElement(t);if(c)e.className=c;if(x!=null)e.textContent=x;return e}
+const WHO={local:['s-busy','本機直連','這台電腦直接開：看得到全部、不遮字'],owner:['s-busy','外部・已驗證為本人','外部：Cloudflare 憑證驗過'],
+  observe:['s-lock','外部・只看忙或閒','外部：還不能確定是本人（這次的 Cloudflare 憑證沒驗過），只看得到各格忙或閒']};
+const ST={busy:'忙',idle:'閒',gone:'已斷'};
+if(document.referrer&&new URL(document.referrer).origin===location.origin){$('back').onclick=e=>{if(history.length>1){e.preventDefault();history.back()}}}
+
+async function getJ(u,opt){const r=await fetch(u,Object.assign({cache:'no-store',credentials:'same-origin'},opt||{}));
+  const j=await r.json().catch(()=>({}));return {ok:r.ok,code:r.status,j}}
+
+function hms(t){const d=new Date(t),z=n=>String(n).padStart(2,'0');return z(d.getHours())+':'+z(d.getMinutes())+':'+z(d.getSeconds())}
+function when(iso){const d=new Date(iso);if(isNaN(d))return iso;const z=n=>String(n).padStart(2,'0');return z(d.getMonth()+1)+'-'+z(d.getDate())+' '+z(d.getHours())+':'+z(d.getMinutes())}
+function vsText(v){if(!v)return '';const sw=S.d&&S.d.switches;if(!(sw&&sw.pane_view))return '外部看畫面：關';
+  return '外部看畫面：'+(v.since?when(v.since)+' 打開（'+(v.by||'')+'）':(v.by||'開著'))}
+function backoff(){return Math.min(30,Math.pow(2,Math.max(0,S.down-1)))*1000}
+function setDown(on,why){
+  if(on){S.down++;S.downAt=Date.now()+backoff()}else S.down=0;
+  $('down').classList.toggle('on',!!on);
+  if(on)$('downT').textContent='連線中斷，畫面停在 '+(S.lastOk?hms(S.lastOk):'還沒讀到')+'。'+Math.round(backoff()/1000)+' 秒後重連；斷線時不會送出任何東西。';
+  const t=document.querySelector('#cell .term');if(t)t.classList.toggle('stale',!!on);
+  if(on){lockInputs(true);clearTimeout(S.holdT);S.holding=false;showConfirm(false)}
+}
+function lockInputs(on){for(const x of document.querySelectorAll('#cell .compose textarea,#cell .compose button,#cell .ask button'))x.disabled=on}
+
+async function loadList(){clearTimeout(S.timer);if(document.hidden)return;
+  let res;try{res=await getJ('/__bridge/panes')}catch(e){setDown(true,e.message);S.timer=setTimeout(loadList,backoff());return}
+  if(!res.ok){if(res.code>=500||res.code===0){setDown(true,'伺服器回 '+res.code);S.timer=setTimeout(loadList,backoff());return}
+    setDown(false);S.d=null;S.err=res.code===403?'這次登入沒有通過驗證（Cloudflare 憑證驗不過或已過期），請重新整理或重新登入。':(res.j.error||('HTTP '+res.code));
+    const h=$('who');h.replaceChildren(el('span','dot s-gone'),el('span','',res.code===403?'沒通過登入驗證':'讀不到'));$('swBtn').hidden=true;
+    if(S.pane)closeCell();paintList();S.timer=setTimeout(loadList,10000);return}
+  const wasDown=S.down>0;S.lastOk=Date.now();setDown(false);S.d=res.j;S.err='';paintTop();paintList();
+  if(wasDown&&S.pane)loadCell();
+  S.timer=setTimeout(loadList,3000)}
+
+function paintTop(){const w=WHO[S.d.who]||WHO.observe,h=$('who');h.replaceChildren(el('span','dot '+w[0]),el('span','',w[1]));h.title=w[2];
+  $('swBtn').hidden=S.d.who!=='local'}
+
+function paintList(){const L=$('list');
+  if(!S.d){L.replaceChildren(el('div','empty',S.err||'讀取中…'));return}
+  const f=document.createDocumentFragment();let g=null;
+  if(S.d.view_since)f.append(el('div','vs',vsText(S.d.view_since)));
+  if(S.d.auto_off)f.append(el('div','vs alert','外部看畫面已自動停看：'+when(S.d.auto_off.at)+'，'+S.d.auto_off.why+'。要在這台電腦的「外部權限」重新打開。'));
+  if(S.d.switch_log_error)f.append(el('div','vs alert','開關紀錄寫不進去（'+when(S.d.switch_log_error.at)+'，'+S.d.switch_log_error.why+'）：之後的開關變動可能沒有記到。'));
+  if(!S.d.panes.length)f.append(el('div','empty','沒有開著的格'));
+  const order=[];for(const p of S.d.panes)if(!order.includes(p.project))order.push(p.project);   // 同一個專案排在一起（照第一次出現的順序）
+  const sorted=order.flatMap(pr=>S.d.panes.filter(p=>p.project===pr));
+  for(const p of sorted){
+    if(p.project!==g){g=p.project;f.append(el('div','grp',g||'沒登記專案'))}
+    const b=el('button','row'+(p.id===S.pane?' sel':''));b.type='button';b.dataset.cell=p.id;
+    b.append(el('span','dot '+(p.can.view?'s-'+p.state:(p.state==='gone'?'s-gone':'s-lock'))));
+    const t=el('div','t'),n=el('div','n');n.append(el('b','',p.name));
+    if(p.kind==='shell')n.append(el('span','tag','PowerShell'));
+    else if(p.level)n.append(el('span','tag'+(p.level==='dev'?' dev':''),{read:'只看',edit:'可改檔',dev:'開發級'}[p.level]||p.level));
+    const hid=S.d.hidden&&S.d.hidden[p.id];
+    t.append(n,el('div','sub',ST[p.state]+(p.can.view?'':'・'+(p.can.why||'外部看不到畫面'))+(hid?'・畫面含金鑰，對外隱藏到 '+hms(new Date(hid).getTime()).slice(0,5):'')));
+    b.append(t,el('span','chev','›'));b.onclick=()=>openCell(p.id);f.append(b)}
+  L.replaceChildren(f)}
+
+function paneOf(id){return S.d&&S.d.panes.find(p=>p.id===id)}
+function openCell(id){S.pane=id;S.scr=null;S.msg=null;paintList();$('cell').classList.add('in');paintCell();loadCell()}
+function closeCell(){S.pane='';S.scr=null;clearTimeout(S.rtimer);$('cell').classList.remove('in');paintList()}
+
+async function loadCell(){clearTimeout(S.rtimer);const id=S.pane;if(!id||document.hidden||S.down)return;
+  let res;try{res=await getJ('/__bridge/read?pane='+encodeURIComponent(id))}catch(e){if(id===S.pane){setDown(true,e.message);S.timer&&clearTimeout(S.timer);S.timer=setTimeout(loadList,backoff())}return}
+  if(id!==S.pane)return;
+  if(res.ok)S.lastOk=Date.now();
+  S.scr=res.ok?res.j:{error:res.j.error||('HTTP '+res.code),code:res.code};paintCell();
+  if(res.ok||res.code===429)S.rtimer=setTimeout(loadCell,res.ok?2000:5000)}
+
+function paintCell(){if(S.holding)return;const C=$('cell'),p=paneOf(S.pane);if(!S.pane||!p){if(!S.pane)return;}
+  const f=document.createDocumentFragment(),h=el('div','chead'),bk=el('button','mback','‹ 格子');bk.type='button';bk.onclick=closeCell;
+  h.append(bk,el('span','dot '+(p?'s-'+p.state:'s-lock')),el('b','',p?p.name:S.pane),el('span','meta',p?[p.project,ST[p.state],p.model].filter(Boolean).join('・'):''),el('span','sp'));
+  const v=S.scr&&S.scr.ver;h.append(el('span','ver',v?'畫面版本 '+v.slice(0,6):''));f.append(h);
+  if(!S.scr){f.append(el('div','lock','讀取中…'))}
+  else if(S.scr.error){const L=el('div','lock');L.append(el('div','big',S.scr.code===429?'同時看的格太多':'看不到這一格的畫面'),el('div','',S.scr.error));f.append(L)}
+  else{const t=el('pre','term'+(S.down?' stale':''));t.textContent=S.scr.screen||'（畫面是空的）';f.append(t);
+    if(S.scr.masked)f.append(el('div','note','畫面離開這台電腦前已遮掉金鑰樣子的字、使用者資料夾、信箱（顯示成〔遮掉〕、~、〔信箱〕）。'));
+    const ab=p&&askBar(p);if(ab)f.append(ab);
+    if(S.d&&p&&(p.can.send||(S.d.who==='owner'&&p.can.keys)))f.append(compose(p))}
+  const keep=C.querySelector('.term');const top=keep?keep.scrollTop:null,atEnd=keep?keep.scrollTop+keep.clientHeight>=keep.scrollHeight-4:true;
+  const ae=document.activeElement,typing=ae&&ae.matches&&ae.matches('#cell .compose textarea');
+  if(typing){const t=C.querySelector('.term');if(t&&S.scr&&!S.scr.error)t.textContent=S.scr.screen||'（畫面是空的）';const vv=C.querySelector('.ver');if(vv)vv.textContent=v?'畫面版本 '+v.slice(0,6):'';return}
+  C.replaceChildren(f);const t=C.querySelector('.term');if(t){t.scrollTop=atEnd?t.scrollHeight:top}}
+
+function compose(p){const own=S.d.who==='owner',k=own&&p.can.keys,sd=p.can.send,off=S.down>0||S.sending;
+  const fm=el('form','compose');
+  if(k){const kr=el('div','keys');
+    for(const [v,l] of KEYS){const b=el('button','key'+(v==='Ctrl+C'?' red':''),l);b.type='button';b.dataset.k=v;b.disabled=off;
+      b.onclick=()=>{const ver=S.scr&&S.scr.ver;if(v==='Ctrl+C')confirmBox('中斷 '+p.name+' 正在做的事？','⌃C 會停掉這格手上的工作；連按兩次會讓 Claude 整個退出（格子要重開）。','中斷',true,()=>doKeys(p,[v],false,ver));else doKeys(p,[v],false,ver)};
+      kr.append(b)}
+    fm.append(kr)}
+  const r=el('div','crow'),i=el('textarea','inp');i.rows=1;i.maxLength=2000;i.value=S.draft[p.id]||'';i.disabled=!sd||off;
+  i.placeholder=S.down?'斷線中，不能送':!sd?'這格不能從這裡送字':'送一句話給 '+p.name+(own?'…':'（本機中控台）');i.setAttribute('aria-label','送給 '+p.name+' 的一句話');
+  i.oninput=()=>{S.draft[p.id]=i.value};
+  i.onkeydown=e=>{if(e.key==='Enter'&&!e.shiftKey&&!e.isComposing){e.preventDefault();fm.requestSubmit()}};
+  const b=el('button','send','↑');b.type='submit';b.setAttribute('aria-label','送出');b.disabled=!sd||off;r.append(i,b);fm.append(r);
+  if(S.msg)fm.append(el('div',S.msg[0]==='ok'?'sent':'warn',S.msg[1]));
+  fm.append(el('div','hint',own?'送進去的字前面會加〔本人・外部〕；按鍵只有這幾個。Esc 與 ⌃C 只會停下，不比對畫面版本；⌃C 連按兩次會讓 Claude 退出':'送進去的字前面會加〔本機程式〕；對「只看」以上的格會變成待核准卡；按鍵與信任在橋樑頁'));
+  fm.onsubmit=e=>{e.preventDefault();const t=i.value.trim();if(!t||S.sending||S.down)return;   // 斷線時不送、不排隊
+    if(own&&p.level==='dev')confirmBox('送給 '+p.name+'（開發級）？','開發級的格子能跑指令、改檔，送出後收不回來。','送出',false,()=>doSay(p,t),'〔本人・外部〕'+t);
+    else doSay(p,t)};
+  return fm}
+
+function askBar(p){const a=S.scr&&S.scr.ask;if(!a||!S.d||S.d.who!=='owner'||!p.can.keys)return null;
+  const box=el('div','ask');box.append(el('b','',a.kind==='trust'?'在問你：要不要信任這個資料夾':'在問你：選一個'));
+  const q=el('pre','q');q.textContent=(a.lines||[]).join('\n');box.append(q);
+  if(a.kind==='trust'&&a.yes_selected){const h=el('button','btn pri hold');h.type='button';h.append(el('i'),el('span','','按住 1 秒：信任'));h.disabled=S.down>0||S.sending;
+    const stop=()=>{clearTimeout(S.holdT);S.holding=false;h.classList.remove('go')};
+    h.onpointerdown=e=>{if(h.disabled||S.down)return;e.preventDefault();const ver=S.scr.ver;S.holding=true;h.classList.add('go');
+      S.holdT=setTimeout(()=>{S.holding=false;h.classList.remove('go');if(!S.down)doKeys(p,['Enter'],true,ver)},1000)};
+    h.onpointerup=h.onpointerleave=h.onpointercancel=stop;h.oncontextmenu=e=>e.preventDefault();
+    box.append(h,el('div','hint','放開就取消；送出時畫面要跟你看到的一樣，變了就不按'))}
+  else box.append(el('div','hint',a.kind==='trust'?'游標不在 1. Yes，先用 ↑ 移過去':'用下面的 1、2、Enter 回答'));
+  return box}
+
+async function act(path,body){if(S.sending||S.down)return null;S.sending=true;lockInputs(true);let r;
+  try{r=await getJ(path,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(body)})}
+  catch(e){r={ok:false,code:0,j:{error:'連不上，沒有送出（不會自動重送）'}}}
+  S.sending=false;return r}
+async function doSay(p,t){const r=await act('/__bridge/say',{pane:p.id,text:t});if(!r)return;
+  if(r.ok){S.msg=['ok','已送出（標成'+(r.j.as||'')+'）'];S.draft[p.id]=''}else S.msg=['no','沒送出：'+(r.j.error||r.code)];
+  const ae=document.activeElement;if(ae&&ae.blur)ae.blur();paintCell();setTimeout(loadCell,600)}
+async function doKeys(p,keys,trust,ver){if(!ver)return;
+  const r=await act(trust?'/__bridge/trust':'/__bridge/keys',trust?{pane:p.id,ver:ver}:{pane:p.id,keys:keys,ver:ver});if(!r)return;
+  S.msg=r.ok?['ok',trust?'已信任這個資料夾':'已按 '+keys.map(k=>(KEYS.find(x=>x[0]===k)||[k,k])[1]).join('、')]:['no',(r.j.changed?'':'沒按：')+(r.j.error||r.code)];
+  paintCell();loadCell()}
+function confirmBox(title,note,okText,red,fn,quote){const c=$('confirm'),f=document.createDocumentFragment();f.append(el('div','grab'),el('h3','',title));
+  if(quote){const q=el('pre','q');q.textContent=quote;f.append(q)}
+  f.append(el('p','why',note));
+  const a=el('div','acts'),cx=el('button','btn cancel','取消'),ok=el('button','btn go '+(red?'red':'pri'),okText);cx.type=ok.type='button';
+  cx.onclick=()=>showConfirm(false);ok.onclick=()=>{showConfirm(false);if(!S.down)fn()};a.append(cx,ok);f.append(a);c.replaceChildren(f);showConfirm(true);ok.focus()}
+function showConfirm(on){$('confirm').classList.toggle('on',on);$('scrim').classList.toggle('on',on||$('sheet').classList.contains('on'))}
+
+// ---- 外部權限（只有本機直連看得到；伺服器也只收本機直連） ----
+async function openSw(){const sh=$('sheet');sh.replaceChildren(el('div','grab'),el('h3','','外部權限'),el('div','why','讀取中…'));showSheet(true);
+  const r=await getJ('/__bridge/remote');if(!r.ok){sh.querySelector('.why').textContent=r.j.error||('HTTP '+r.code);return}
+  const d=r.j,projs=[...new Set((S.d?S.d.panes:[]).map(p=>p.project).filter(Boolean))];for(const x of d.view_only_projects)if(!projs.includes(x))projs.push(x);
+  const f=document.createDocumentFragment();f.append(el('div','grab'),el('h3','','外部權限'),
+    el('p','why','只在這台電腦改得到。從外面（手機）登入時能做什麼；三道照順序開。Cloudflare 憑證驗證現在是「'+({enforce:'擋（enforce）',observe:'只記不擋（observe）',off:'關（off）'}[d.cf_mode||(d.enforce?'enforce':'observe')]||d.cf_mode)+'」'+(d.cf_mode==='off'?'：不驗憑證就沒有本人，外部只看得到忙或閒。':'。這次登入的憑證驗過就算本人（observe、enforce 都算；本人 12-06 決定）。')),
+    el('p','why',vsText(d.view_since)||'外部看畫面：關'),
+    el('p','why','遮字是盡力而為，擋不住所有寫法；真正的保護是驗過的本人加上這裡的開關。畫面裡出現金鑰資料夾裡檔案的內容時，那一格對外隱藏至少 10 分鐘。要多遮自己的字，寫進 console\\'+d.mask_rules.file+'（只收固定字串與鍵名；範本 mask_rules.example.json；現在 '+d.mask_rules.count+' 條'+(d.mask_rules.bad.length?'，有寫錯的：'+d.mask_rules.bad.join('；'):'')+'）。'));
+  const mk=(k,t,s,dis)=>{const o=el('label','opt'),c=el('input');c.type='checkbox';c.checked=!!d[k];c.disabled=!!dis;c.dataset.k=k;const tx=el('div');tx.append(el('b','',t),el('small','',s));o.append(c,tx);return o};
+  f.append(mk('pane_view','外部看畫面','畫面先遮掉金鑰、使用者資料夾、信箱再送出；同時最多看兩格'),
+    mk('pane_send','外部送字','字前面加〔本人・外部〕；PowerShell 格與只看忙閒的專案不行；一小時最多 30 句'),
+    mk('pane_keys','外部按鍵、信任、核准','只有固定幾個鍵；按鍵與信任綁你看到的畫面版本；也能在待我處理按核准卡；一小時最多 60 次'));
+  const chain=e=>{const v=sh.querySelector('[data-k=pane_view]'),se=sh.querySelector('[data-k=pane_send]'),ke=sh.querySelector('[data-k=pane_keys]'),k=e.target.dataset.k;   // 三道照順序：關前面的連後面一起關，開後面的連前面一起開
+    if(k==='pane_view'&&!v.checked)se.checked=ke.checked=false;if(k==='pane_send'){if(se.checked)v.checked=true;else ke.checked=false}if(k==='pane_keys'&&ke.checked)v.checked=se.checked=true};
+  f.querySelectorAll('[data-k]').forEach(c=>c.onchange=chain);
+  f.append(el('h3','','外部只看忙或閒的專案'));f.append(el('p','why','勾了的專案，外部只看得到各格忙或閒，看不到畫面。'));
+  for(const x of projs){const o=el('label','opt'),c=el('input');c.type='checkbox';c.checked=d.view_only_projects.includes(x);c.dataset.p=x;o.append(c,el('b','',x));f.append(o)}
+  const er=el('div','err'),a=el('div','acts'),cx=el('button','btn','取消'),ok=el('button','btn pri','儲存');cx.type=ok.type='button';cx.onclick=()=>showSheet(false);
+  ok.onclick=async()=>{ok.disabled=true;er.textContent='';
+    const q=k=>sh.querySelector('[data-k='+k+']').checked;
+    const body={pane_view:q('pane_view'),pane_send:q('pane_view')&&q('pane_send'),pane_keys:q('pane_view')&&q('pane_send')&&q('pane_keys'),
+      view_only_projects:[...sh.querySelectorAll('[data-p]')].filter(c=>c.checked).map(c=>c.dataset.p)};
+    const r2=await getJ('/__bridge/remote',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(body)});
+    ok.disabled=false;if(!r2.ok){er.textContent='沒存：'+(r2.j.error||r2.code);return}showSheet(false);loadList()};
+  a.append(cx,ok);f.append(er,a);sh.replaceChildren(f)}
+function showSheet(on){$('sheet').classList.toggle('on',on);$('scrim').classList.toggle('on',on||$('confirm').classList.contains('on'))}
+$('swBtn').onclick=openSw;$('scrim').onclick=()=>{showSheet(false);showConfirm(false)};
+document.addEventListener('keydown',e=>{if(e.key==='Escape'){showSheet(false);showConfirm(false)}});
+$('retry').onclick=()=>{S.down=0;loadList()};
+document.addEventListener('visibilitychange',()=>{if(!document.hidden){loadList();if(S.pane)loadCell()}else{clearTimeout(S.timer);clearTimeout(S.rtimer)}});
+const want=new URLSearchParams(location.search).get('pane');if(want&&/^p\d{1,6}$/.test(want))S.pane=want;
+loadList().then(()=>{if(S.pane)openCell(S.pane)});
+</script>
+</body>
+</html>

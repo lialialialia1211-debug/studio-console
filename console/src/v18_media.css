@@ -1,0 +1,9 @@
+
+/* v18（12-04 工作單 07）：資產庫的影片與「暫時可用」 */
+.verdict.tmp{color:#f3d58f;border-color:#b8862e;background:#3a2c1066}
+.acard .ath video{max-width:100%;max-height:100%;display:block;pointer-events:none}
+.acard .ath .vplay{position:absolute;left:6px;bottom:6px;background:#000b;color:#fff;border-radius:6px;padding:1px 7px;font-size:12px;line-height:1.5;pointer-events:none}
+.abig.avid{cursor:default}
+.abig.avid video{max-width:100%;max-height:46vh;display:block;background:#000}
+
+.ans.tmpnote{background:#3a2c1066;border:1px solid #b8862e;border-left-width:3px;color:#f3d58f}
