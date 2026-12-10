@@ -1,7 +1,34 @@
 # Console
 
-A local web page that lets you direct several Claude Code sessions from your browser, using decision cards, chat, and task assignment.
+**Stop babysitting terminals. Let your Claude Code sessions queue their questions, and answer them in one place.**
 
+![A decision card: the AI asks one question with three options; you click one](docs/decision-card.png)
+
+If you run more than one Claude Code session, you know the problem: each one stops and waits for you in its own terminal. You alt-tab between windows, scroll back to find what it asked, and the work stalls on you.
+
+Console is a web page that runs on your own computer and puts everything that is waiting on you into a single inbox.
+
+## What you get
+
+- **One inbox instead of many terminals.** Anything a session needs from you shows up under "For You", with a count. Nothing gets lost in scrollback.
+- **Answer in one click.** A question arrives as a short card with two or three options. Pick one and the session carries on. Add a comment if you want, by typing or by voice.
+- **Review work without opening files.** Documents and image sets arrive as cards with **Approve** and **Needs changes** buttons. Choosing between several images is one click too.
+- **Start a job from the browser.** Pick a folder, a model (the cheapest one is the default suggestion) and a permission level such as read-only, then watch what the session says and does. The page shows roughly what each job has cost so far.
+- **Several projects, one screen.** Each project has its own tab and its own chat with the session that leads it.
+- **It stays on your machine.** The page is served at 127.0.0.1 only. There is no account to create with us and no server of ours in the middle; your Claude Code talks to Anthropic exactly as it already does.
+- **English or Traditional Chinese**, switchable in Settings.
+
+![Reviewing a document: read it on the right, approve or ask for changes at the bottom](docs/review-doc.png)
+
+## Who it is for
+
+- You run two or more Claude Code sessions and lose time switching between them.
+- You want an AI to do the work while you only make the decisions, without reading terminal output.
+- You are not a programmer but want to direct coding agents. The author is not an engineer and uses this every day to run a small game studio with about twenty sessions.
+
+## What it is not (yet)
+
+This is the **minimal version**: decision cards, review cards, chat, and jobs. The fuller console the author uses has more (scheduling, usage across accounts, a mobile view); those parts are not in this release. A few extra tabs are visible but unfinished, and you can ignore them.
 ## 30-second install
 
 1. Install Python 3.10 or newer and Claude Code, then sign in to Claude Code.
@@ -62,8 +89,35 @@ This version bundles no third-party code. It can optionally use Pillow (MIT-CMU)
 
 # 中控台
 
-一個在本機執行的網頁，讓你在瀏覽器裡用決定卡、對話和派工，指揮好幾個 Claude Code 工作。
+**不用再守著一堆終端機。讓每個 Claude Code 把要問你的事排好隊，你在同一個地方回。**
 
+![決定卡：AI 問一個問題、給三個選項，你點一個](docs/decision-card.png)
+
+同時開兩個以上的 Claude Code，就會遇到同一件事：每一個都停在自己的終端機等你。你在視窗之間切來切去、往回捲找它到底問了什麼，進度就卡在你身上。
+
+中控台是一個在你自己電腦上跑的網頁，把所有在等你的事收進同一個收件匣。
+
+## 裝了能得到什麼
+
+- **一個收件匣，取代一堆終端機**：任何一個工作需要你回覆，都會出現在「待我處理」，旁邊有件數，不會淹沒在捲動紀錄裡。
+- **點一下就回完**：問題會變成一張短卡，附兩三個選項，選了它就繼續做。想補充可以打字或用語音留言。
+- **不用開檔案就能審**：文件和整組圖片會變成卡片，底下有「通過」和「要改」兩顆鈕；幾張圖裡挑一張也是點一下。
+- **在瀏覽器裡開工作**：選資料夾、選模型（預設建議最省的那個）、選權限（例如唯讀），然後看它說了什麼、做了什麼。頁面上看得到每件工作目前大約花了多少錢。
+- **多個專案同一個畫面**：每個專案一個分頁，各自有跟帶頭那個工作的對話。
+- **東西都留在你的電腦**：網頁只開在 127.0.0.1，不用跟我們註冊帳號，中間也沒有我們的伺服器；你的 Claude Code 跟 Anthropic 的連線方式跟原本一樣。
+- **中文或英文介面**，在「設定」裡切換。
+
+![審文件：右邊看內容，底下按通過或要改](docs/review-doc.png)
+
+## 適合誰
+
+- 你同時開兩個以上的 Claude Code，時間都花在視窗之間切換。
+- 你想讓 AI 做事、自己只做決定，不想讀終端機的輸出。
+- 你不是工程師，但想指揮寫程式的 AI。作者自己不是工程師，每天用這套帶二十個左右的工作經營一間小型遊戲工作室。
+
+## 這一版還沒有的
+
+這是**最小版**：決定卡、審核卡、對話、派工。作者自己用的完整版還有排程、跨帳號用量、手機版等等，這次沒有放進來。畫面上有幾個分頁還沒整理好，可以先不管。
 ## 30 秒安裝
 
 1. 安裝 Python 3.10 以上版本和 Claude Code，並登入 Claude Code。
