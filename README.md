@@ -20,6 +20,24 @@ The interface is in English or Traditional Chinese. It follows your browser's la
 - A paid Claude account, signed in to Claude Code on this computer.
 - Runs only on this computer, at 127.0.0.1. Nothing is exposed to the internet.
 
+## What computer do I need
+
+No graphics card is needed. The console is a small Python web page; the work is done by Claude Code, which runs on Anthropic's servers, so you need an internet connection.
+
+| | Minimum (estimate, not tested) | Developed and tested on |
+|---|---|---|
+| System | Windows 10 or 11, 64-bit | Windows 11 Home (build 26300) |
+| Processor | Any 4-core CPU from the last several years | AMD Ryzen 9 9950X (16 cores) |
+| Memory | 8 GB for 1 to 3 sessions; 16 GB for more | 64 GB |
+| Disk | About 3 MB for this folder, plus Python and Claude Code | SSD |
+| Graphics card | Not needed | Not used |
+| Browser | A current Chrome or Edge | Chrome |
+| Python | 3.10 or newer | 3.11.9 |
+
+How memory adds up: on the developer's machine, each running Claude Code session used about 140 MB on average and up to about 560 MB. Plan for roughly 0.5 GB per session you want open at the same time, on top of what Windows and your browser already use.
+
+The "Minimum" column is our estimate from those measurements. Nobody has run this on a low-end computer yet; if you do, please tell us what happened.
+
 ## What is in this version
 
 The minimal version has three parts:
@@ -59,6 +77,24 @@ This version bundles no third-party code. It can optionally use Pillow (MIT-CMU)
 - 目前只支援 Windows。
 - 需要付費的 Claude 帳號，並在這台電腦登入 Claude Code。
 - 只在這台電腦的 127.0.0.1 執行，不對網路公開。
+
+## 需要什麼樣的電腦
+
+不需要顯示卡。中控台本身只是一個很小的 Python 網頁；真正在做事的是 Claude Code，運算在 Anthropic 的伺服器上，所以要有網路。
+
+| | 最低需求（估計，沒有實測） | 開發與測試用的電腦 |
+|---|---|---|
+| 系統 | Windows 10 或 11，64 位元 | Windows 11 家用版（build 26300） |
+| 處理器 | 近幾年的四核心處理器即可 | AMD Ryzen 9 9950X（16 核心） |
+| 記憶體 | 同時開 1 到 3 個工作要 8 GB；更多要 16 GB | 64 GB |
+| 硬碟 | 這個資料夾約 3 MB，另加 Python 與 Claude Code | 固態硬碟 |
+| 顯示卡 | 不需要 | 沒用到 |
+| 瀏覽器 | 新版 Chrome 或 Edge | Chrome |
+| Python | 3.10 以上 | 3.11.9 |
+
+記憶體怎麼算：在開發者的電腦上，每個執行中的 Claude Code 工作平均用約 140 MB、最多約 560 MB。每多同時開一個工作，請多留大約 0.5 GB，再加上 Windows 和瀏覽器本來就會用的量。
+
+「最低需求」那一欄是我們照上面的量測推估的，還沒有人在低階電腦上跑過；你試了的話請告訴我們結果。
 
 ## 這一版有什麼
 
