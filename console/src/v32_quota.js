@@ -6,7 +6,7 @@
 const QT={d:null,at:'',busy:false};
 async function qtLoad(){
   if(QT.busy)return;QT.busy=true;
-  try{const r=await fetch('home.json?t='+Date.now(),{cache:'no-store'});if(r.ok){const d=await r.json();QT.d=d&&d.quota||null;QT.at=d&&d.generated_at||''}}
+  try{const r=await fetch('home.json?t='+Date.now(),{cache:'no-store'});if(r.ok){const d=await r.json();QT.d=d&&d.quota||null;QT.u=d&&d.usage||null;QT.at=d&&d.generated_at||''}}
   catch(e){/* 留著上一份；qtPane 會照資料時間標舊 */}
   finally{QT.busy=false}
   qtRepaint();

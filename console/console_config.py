@@ -16,10 +16,35 @@ import time
 HERE = os.path.dirname(os.path.abspath(__file__))
 CONFIG = os.environ.get("CONSOLE_CONFIG") or os.path.join(HERE, "console_config.json")
 
+DEV_DEFAULTS = os.path.join(HERE, "dev_defaults.json")
+
+
+def dev_get(key, default=None):
+    """console\\dev_defaults.json 的一個欄位（這個檔只在開發用電腦，不進公開包）。沒有這個檔、讀不懂或沒這欄就回 default。
+    12-09 不外流（總監裁決）：開發機專屬的位置與檔名不寫在程式裡。"""
+    try:
+        with open(DEV_DEFAULTS, encoding="utf-8-sig") as f:
+            d = json.load(f)
+    except (OSError, ValueError):
+        return default
+    return d.get(key, default) if isinstance(d, dict) else default
+
+
+def dev_root_or_none():
+    """開發用電腦的工作室根資料夾（dev_defaults.json 的 studio_root）；別台沒有就回 None。"""
+    v = dev_get("studio_root")
+    return v if isinstance(v, str) and v.strip() else None
+
+
+def dev_root():
+    """沒有設定時的工作室根資料夾：開發機照 dev_defaults.json（行為跟以前一樣），別台是家目錄底下的 Studio。"""
+    return dev_root_or_none() or os.path.join(os.path.expanduser("~"), "Studio")
+
+
 # 設定檔存在、但某個路徑欄位沒填時用的值；等同這台電腦現在的位置。
 TEMPLATES = {
-    # 12-10 OSS-2：工作頁模式（pane_backend.kind=jobs）沒填時放使用者家目錄底下；herdr、bridge 照舊
-    "studio_root": lambda: os.environ.get("STUDIO_ROOT") or (r"~\中控台工作室" if pane_backend() == "jobs" else r"D:\Studio"),
+    # 12-10 OSS-2：工作頁模式（pane_backend.kind=jobs）沒填時放使用者家目錄底下；herdr、橋樑照 dev_root（12-09）
+    "studio_root": lambda: os.environ.get("STUDIO_ROOT") or (r"~\中控台工作室" if pane_backend() == "jobs" else dev_root()),
     "site_root": lambda: r"~\Downloads\遠端下載",
     "tools_root": lambda: os.path.dirname(HERE),
     "secrets_dir": lambda: r"{tools_root}\secrets",
@@ -156,7 +181,7 @@ def site_root_problem(p, secrets_dirs=()):
     if any(ord(ch) < 32 for ch in p):
         return "含控制字元"
     if not re.match(r"^[A-Za-z]:[\\/]", p) or ":" in p[2:]:
-        return "不是完整的本機絕對路徑（要像 D:\\work\\webroot；不收相對路徑、只寫磁碟機、網路路徑、\\\\?\\ 開頭）：%s" % p[:160]
+        return "不是完整的本機絕對路徑（要像 E:\\工作室\\webroot；不收相對路徑、只寫磁碟機、網路路徑、\\\\?\\ 開頭）：%s" % p[:160]
     ap = os.path.normpath(p)
     if not os.path.isdir(ap):
         return "資料夾不存在或不是資料夾（不會自動建立）：%s" % ap[:160]
@@ -215,7 +240,7 @@ def director():
 
 
 def snap_prefix(projects_dir):
-    """快照裡專案資料夾的相對前綴：D:\\work\\projects → "D/work/projects/"。"""
+    """快照裡專案資料夾的相對前綴：E:\\工作室\\projects → "E/工作室/projects/"。"""
     drive, rest = os.path.splitdrive(os.path.normpath(projects_dir))
     return (drive.rstrip(":") + rest.replace("\\", "/")).strip("/") + "/"
 

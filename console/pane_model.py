@@ -1,10 +1,10 @@
 """換一格 AI 視窗的模型（開工清單 C12，工作單 17；本人 12-04 16:02 通過第二版示意）。
 
     python pane_model.py <格> <模型> [--by 誰按的]
-    例：python pane_model.py wM:pQ claude-sonnet-5-5 --by 總監
+    例：python pane_model.py w1:p1 claude-sonnet-5-5 --by 總監
 
 五步，全自動，失敗就停下並寫明卡在哪，不自動重試：
-  1 記下新模型：先把 roles.json 備份到 <工作室>\\backup\\（設定檔 paths.backup_dir），再把這一格的 model 改成新的
+  1 記下新模型：先把 roles.json 備份到工作室資料夾的 backup\\，再把這一格的 model 改成新的
   2 等這格做完手上的事：Herdr 與 roster.js 都讀到這格「閒著」連續兩次（隔 3 秒）才往下；工作中就一直等（最多 3 小時），不強切
   3 結束這格的 AI：對這格送兩次 Ctrl+C（herdr pane send-keys，只送按鍵、不送任何文字；本人 16:02 同意的例外，只限換模型、只在那格閒著時），
     等 claude 程式結束（最多 20 秒）
@@ -101,7 +101,7 @@ def pane_row(pane):
 
 def is_idle(pane):
     """兩個來源都說閒著才算：Herdr 的 agent_status 是 idle／done（沒偵測到 AI 時看不到就不算反對），
-    而且 Claude 自己的對話狀態（roster.js）是 idle。roster 的「shell」不算閒著（12-04 實測 wG:p9 在工作時也顯示 shell）。"""
+    而且 Claude 自己的對話狀態（roster.js）是 idle。roster 的「shell」不算閒著（12-04 實測：格子在工作時也可能顯示 shell）。"""
     row = pane_row(pane)
     hs = row.get("agent_status") if row.get("agent") else ""
     if hs and hs not in ("idle", "done"):
@@ -276,6 +276,14 @@ def _today_points(sid):
     return round(total, 1) if found else None
 
 
+def _effort(r):
+    """橋樑的 Claude 格：對話紀錄最後一筆回覆實際用的思考程度（12-09 總監交辦）；其他格或讀不到回 None。"""
+    if r.get("kind") != "claude" or not r.get("session"):
+        return None
+    import pane_quota
+    return pane_quota.effort_of(r["session"], r.get("config_dir") or None)
+
+
 def overview():
     """現在開著 AI 的每一格（roles.json 有登記的）：格、叫法、專案、負責什麼、帳號、模型、今天點數、現在狀態、能不能換；
     加上正在換／上一次換的進度。只讀。"""
@@ -287,7 +295,7 @@ def overview():
         why = {"shell": "PowerShell 格沒有模型", "codex": "Codex 格的模型在橋樑頁開格時指定（這裡的清單只有 Claude）"}
         rows = [{"pane": r["pane"], "label": r["label"], "project": names.get(r["project"], r["project"]), "identity": r["identity"],
                  "account": "", "model": r["model"], "state": r["state"], "points": None,
-                 "blocked": why.get(r.get("kind"), "")} for r in pane_backend.bridge_rows()]
+                 "effort": _effort(r), "blocked": why.get(r.get("kind"), "")} for r in pane_backend.bridge_rows()]
         rows.sort(key=lambda x: (x["project"], x["pane"]))
         try:
             job = pane_backend.bridge_switch_job()
@@ -336,7 +344,7 @@ RE_PANE = re.compile(r"w[0-9A-Za-z]+:p[0-9A-Za-z]+")
 
 def _boss_of(boss, proj, members, roles):
     """名冊（roles.json）的「上級」欄 → 同一組裡的哪一格；不在這一組回 None。
-    先比格號；格號舊了（換過格）再比職稱：「甲案主企劃 wA:p1」去掉專案名剩「主企劃」，比這一組誰的「負責什麼」以它開頭。"""
+    先比格號；格號舊了（換過格）再比職稱：「甲案主企劃 w1:p1」去掉專案名剩「主企劃」，比這一組誰的「負責什麼」以它開頭。"""
     boss = str(boss or "")
     for pid in RE_PANE.findall(boss):
         if pid in members:

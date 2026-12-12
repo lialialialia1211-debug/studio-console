@@ -50,6 +50,8 @@ OPT_MIN, OPT_MAX, OPT_LEN = 2, 4, 30
 DETAIL_LEN = 200   # 每題的詳細說明（detail，選填；本人 12-04 23:45）：超過只提醒、照送
 
 
+BODY_MAX = 6000   # --body-file 的上限（字）
+
 def load_questions(ap, a):
     try:
         with open(a.questions, encoding="utf-8-sig") as f:
@@ -122,6 +124,8 @@ def main():
     ap.add_argument("--title", default="")
     ap.add_argument("--note", default="")
     ap.add_argument("--no-pin", action="store_true")
+    ap.add_argument("--body-file", metavar="檔或-", help="只配 --doc：卡片上直接列出的短文字（UTF-8，空行分段，最多 %d 字；- 是從標準輸入讀）。"
+                    "手機上有這段就直接顯示、不用按了才載入（例：模型寫的幾個版本）" % BODY_MAX)
     ap.add_argument("--fullscreen", action="store_true", help="只配 --doc：可操作的頁面（試驗場等），手機上一打開就放到最大")
     ap.add_argument("--keep-ref", action="store_true", help="--ref 指到的舊項目還開著時不要自動撤回（預設會撤，因為新項目取代了它）")
     ap.add_argument("--close", metavar="項目id", help="撤回一個還沒回的項目")
@@ -152,6 +156,18 @@ def main():
     mode = modes[0] if modes else ("images" if a.images else None)
     if mode is None:
         ap.error("要給 --images、--doc、--pick、--ask 或 --close 其中一種")
+    body = ""
+    if a.body_file:
+        if mode != "doc":
+            ap.error("--body-file 只能跟 --doc 一起用")
+        if a.body_file == "-":
+            body = sys.stdin.buffer.read().decode("utf-8", "replace")
+        else:
+            with open(a.body_file, encoding="utf-8") as f:
+                body = f.read()
+        body = body.replace("\r\n", "\n").strip()
+        if len(body) > BODY_MAX:
+            ap.error("--body-file 有 %d 字，超過 %d 字；長的內容放文件本身" % (len(body), BODY_MAX))
     if a.fullscreen and mode != "doc":
         ap.error("--fullscreen 只能跟 --doc 一起用")
     if a.options and mode not in ("ask", "doc"):
@@ -260,6 +276,8 @@ def main():
         pin_text = "〔請看〕文件：%s" % item["title"]
         if a.fullscreen:
             item["interactive"] = True
+        if body:
+            item["body"] = body
         if a.options:  # 12-04（本人 19:42）：同一件事一張卡，看文件與選甲乙丙不拆開
             options = [" ".join(o.split()) for o in a.options if o.strip()]
             if len(options) < 2 or len(set(options)) != len(options):

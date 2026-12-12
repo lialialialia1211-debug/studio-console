@@ -77,7 +77,7 @@
   "usage_file": "",
   "usage_names": "",
   "bak_roots": [],
-  "_說明": "首頁總覽讀的個人檔案（pane_backend 是 jobs 時才看這裡）：archive_list＝封存專案清單（Markdown 表格，第一欄是專案名）；usage_file＝AI 用量檔；usage_names＝帳號暱稱。留空＝那一塊顯示沒有資料。bak_roots＝首頁「散落的備份檔」要掃的資料夾清單（可用 *，例：D:/work/*/src）；空清單＝各專案 work、中控台程式資料夾、使用者資料夾的 Tools。任何叫 secrets 的資料夾與 paths.secrets_dir 一律不掃。"
+  "_說明": "首頁總覽讀的個人檔案（pane_backend 是 jobs 時才看這裡）：archive_list＝封存專案清單（Markdown 表格，第一欄是專案名）；usage_file＝AI 用量檔；usage_names＝帳號暱稱。留空＝那一塊顯示沒有資料。bak_roots＝首頁「散落的備份檔」要掃的資料夾清單（可用 *，例：E:/工作室/projects/*/work）；空清單＝各專案 work、中控台程式資料夾、使用者資料夾的 Tools。任何叫 secrets 的資料夾與 paths.secrets_dir 一律不掃。"
  },
 
  "mods": {

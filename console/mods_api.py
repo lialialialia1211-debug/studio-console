@@ -64,9 +64,13 @@ def _send(h, obj, code=200, ctype="application/json; charset=utf-8"):
 
 
 def enabled():
-    """enabled.json：["shiplist", ...]。檔案不在、壞掉或不是清單都當空的。"""
+    """enabled.json：["shiplist", ...]。壞掉或不是清單都當空的。
+    12-09：檔案不在時改讀 enabled.example.json（公開包附的精簡範本；公開包不再附這台的 enabled.json）。兩個都不在＝空的。"""
+    p = os.path.join(MODS, "enabled.json")
+    if not os.path.isfile(p):
+        p = os.path.join(MODS, "enabled.example.json")
     try:
-        with open(os.path.join(MODS, "enabled.json"), encoding="utf-8") as f:
+        with open(p, encoding="utf-8-sig") as f:
             v = json.load(f)
     except (OSError, ValueError):
         return []

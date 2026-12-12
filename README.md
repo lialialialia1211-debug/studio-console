@@ -77,6 +77,15 @@ The minimal version has three parts:
 
 **No real person has yet tried installing this on a clean computer.** So far it has only been installed in simulated clean environments on the developer's own machine. Expect rough edges, and please report what breaks.
 
+## Changes since 2026-12-11
+
+- The AI window shows each account's 5-hour and 7-day usage bars again, at the top.
+- Document cards can carry their full text (`console_show.py --doc ... --body-file`, up to 6,000 characters), so you can read them on a phone without opening anything.
+- The home page shows GPUs, usage and the archive list only as your config file says. Sections you have not set up are hidden instead of showing the developer's defaults.
+- Each GPU in `gpus.list` can use `source`: the name of a file in your secrets folder. The address and login headers are read from that file at run time and never written into the config file. Requests that carry credentials go over https only and do not follow redirects.
+- With no config file, default folders no longer point at the developer's machine. Paths in example configs and code comments are now neutral examples.
+- Removed a few internal names and paths from comments and help text.
+
 ## License
 
 Apache License 2.0. See LICENSE and NOTICE. Copyright 2026 Solo Game Studio.
@@ -161,6 +170,15 @@ This version bundles no third-party code. It can optionally use Pillow (MIT-CMU)
 ## 現況
 
 **目前沒有真人在乾淨的電腦上試裝過。** 到現在只在開發者自己的電腦上，用模擬的乾淨環境裝過。可能還有不順的地方，壞了請回報。
+
+## 12-11 之後改了什麼
+
+- AI 視窗最上面放回每個帳號 5 小時和 7 天的用量條。
+- 文件卡可以直接帶全文（`console_show.py --doc … --body-file`，最多 6000 字），手機上不用點開就看得到。
+- 首頁的顯卡、用量、封存清單完全照設定檔顯示；沒設定的區塊整塊不出現，不會再顯示開發者電腦的預設值。
+- 顯卡清單（設定檔 `gpus.list`）每台可以用 `source` 指到 secrets 資料夾裡的一個檔：位址和登入資訊執行時才讀，不寫進設定檔；帶登入資訊的連線只走 https，也不跟著轉址。
+- 沒有設定檔時，預設資料夾不再指到開發者電腦的位置；範例設定和程式註解裡的路徑都換成中性的範例。
+- 拿掉幾處註解和說明文字裡的內部名稱與路徑。
 
 ## 授權
 

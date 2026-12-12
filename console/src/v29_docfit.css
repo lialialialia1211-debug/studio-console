@@ -31,3 +31,8 @@
 .doclazyrow{display:flex;gap:10px;flex-wrap:wrap;justify-content:center}
 .doclazyrow .btn{min-height:40px;padding:0 18px;display:inline-flex;align-items:center;text-decoration:none}
 .docwrap.doclazy.loading::before{display:none}   /* 還沒載，不顯示「載入中」 */
+/* 12-09 卡片自帶短文字（--body-file）：手機上直接列在卡片上 */
+.docwrap.docbody.loading::before{display:none}
+.docbodytxt{flex:1 1 auto;overflow-y:auto;-webkit-overflow-scrolling:touch;padding:10px 14px 14px}
+.docbodytxt p{margin:0 0 12px;white-space:pre-wrap;line-height:1.75;font-size:15px}
+.docbodytxt .doclazyrow{justify-content:flex-start}

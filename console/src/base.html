@@ -766,7 +766,7 @@ function openItem(id){   // 聊天裡的〔請看〕：還沒回的跳到待我�
 }
 
 // ---------- 一、待我處理：企劃送來的項目＋審圖台待審的項目，合成一條清單 ----------
-// 12-04：送件人照項目的 by，沒有就照專案設定的 lead（例：總監/成長＝成長與商業格），都沒有才是主企劃
+// 12-04：送件人照項目的 by，沒有就照專案設定的 lead（例：總監/甲案＝甲案格），都沒有才是主企劃
 const byOf=it=>String((it&&it.by)||(PROJ&&PROJ.lead)||'主企劃');
 function thumbOf(it){   // 清單列上的小縮圖：項目有圖就放第一張
   if(!it)return '';
@@ -982,7 +982,13 @@ function buildDoc(host,it,back){   // 文件也是審：下方「通過／要改
   wrap.appendChild(top);
   if(it.note||it.context||it.ref){const n=el('div','doctop');for(const r of ctxRows(it)){r.style.margin='0';n.appendChild(r)}if(it.note)n.appendChild(el('span','',it.note));wrap.appendChild(n)}
   const f=el('iframe');f.title=it.title;
-  if(isMobile()){
+  if(isMobile()&&it.body){
+    // 12-09（總監）：卡片自己帶短文字（例：本機模型的幾個版本）就直接列在卡片上，不用按了才載入；整頁仍可另開
+    f.hidden=true;wrap.classList.add('docbody');
+    const bx=el('div','docbodytxt');for(const p of String(it.body).split(/\n\s*\n/))if(p.trim())bx.appendChild(el('p','',p.trim()));
+    const nt=el('a','btn','看整頁');nt.href=urlOf(it.url);nt.target='_blank';nt.rel='noopener';const row=el('div','doclazyrow');row.appendChild(nt);bx.appendChild(row);
+    wrap.appendChild(bx);
+  }else if(isMobile()){
     // 12-09：手機上文件卡不自動載入內嵌頁（本人 iPhone 開 45 MB 的互動文件，Safari 整頁當掉、連卡片都回不了）。
     // 先出標題、說明、回覆；按「開啟文件」才載，或另開分頁。電腦版照舊。
     f.hidden=true;wrap.classList.add('doclazy','v29open');

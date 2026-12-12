@@ -173,7 +173,7 @@ def write_json(path, obj):
 
 
 def lead_name(project):
-    """這個專案的對話與待處理項目上，企劃這一方顯示的名字：projects.json 有 "lead" 就用它（例：總監/成長 = 成長與商業格），沒有就是「主企劃」。12-04"""
+    """這個專案的對話與待處理項目上，企劃這一方顯示的名字：projects.json 有 "lead" 就用它（例：總監/甲案 = 甲案格），沒有就是「主企劃」。12-04"""
     for p in read_projects():
         if isinstance(p, dict) and p.get("path") == project.replace("\\", "/").strip("/") and isinstance(p.get("lead"), str) and p["lead"].strip():
             return p["lead"].strip()

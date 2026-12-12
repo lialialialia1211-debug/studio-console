@@ -42,7 +42,7 @@ const RESTORE = path.join(HOME, 'Tools', 'herdr', 'restore');
 const LOG = path.join(__dirname, 'console_watchdog.log');
 const STATE = path.join(__dirname, 'console_watchdog.state.json');
 // 12-05 總監：「因記憶體被停、等本人說才重掛」每格一筆寫在這裡（含時間），重啟看門程式也記得；那格監看恢復訊號時才清掉。
-// 手動補記：node console_watchdog.js --memstop <格子>（例 w3:pZ），時間取那格監看最後一次訊號。
+// 手動補記：node console_watchdog.js --memstop <格子>（例 w1:p1），時間取那格監看最後一次訊號。
 const MEMSTOP = path.join(__dirname, 'console_watchdog.memstop.json');
 // 12-06：讀設定檔遇到換檔那一瞬間（拒絕存取、讀到半份）重試最多約 1 秒；檔案真的不在就回 null（＝沒有設定檔）
 function readConfig(file, tries = 10, waitMs = 100) {

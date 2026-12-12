@@ -176,6 +176,28 @@ def pane_limit(pane, now=None, session=None, config_dir=None):
     return out
 
 
+def effort_of(session, config_dir=None):
+    """這段 Claude 對話實際用的思考程度：對話紀錄檔尾最後一筆 type=assistant 的最上層 effort（例 "high"）。
+    只讀檔尾（TAIL）；找不到檔、檔尾沒有 assistant 或沒有這欄都回 None（頁面顯示「—」）。"""
+    try:
+        f = _file_of_session(session, config_dir)
+        if not f:
+            return None
+        for ln in reversed(_tail_lines(f)):
+            if '"assistant"' not in ln:
+                continue
+            try:
+                x = json.loads(ln)
+            except ValueError:
+                continue
+            if x.get("type") == "assistant":
+                e = x.get("effort")
+                return e if isinstance(e, str) and e and len(e) <= 20 else None
+    except OSError:
+        return None
+    return None
+
+
 def _codex_file(session, config_dir):
     """Codex 的對話紀錄：<CODEX_HOME>\\sessions\\年\\月\\日\\rollout-<時間>-<對話編號>.jsonl（橋樑從這裡找到編號，同一個檔）。"""
     if not re.fullmatch(r"[0-9a-fA-F-]{8,64}", session or "") or not config_dir:

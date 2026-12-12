@@ -13,7 +13,7 @@ files_web_server.py 不用改：mods_api.handle(h) 每個請求都會先問到�
   - 美術網址 403；_console_auth 不過 403。
   - 誰在問由 pane_remote.who 算（每個請求重算）：local＝本機直連；owner＝Cloudflare 登入、這次憑證驗過（observe、enforce 都算；off 沒有本人；本人 12-06 19:42）；
     其他都是 observe。外部（owner）看畫面要「外部看畫面」開關打開、專案不在「只看忙閒」清單，畫面先遮字；observe 只看清單的忙閒。
-    設計頁：總監文件 C8_終端進中控台_示意\安全設計.html（本人 12-06 15:36 通過）。
+    設計頁：開發機內部文件「終端進中控台 安全設計」（本人 12-06 15:36 通過）。
   - 外部送字要 owner＋「外部送字」開關；外部按鍵、信任、按核准卡要 owner＋「外部按鍵、信任、核准」開關；PowerShell 格外部只能看。
     換模型、改開關照舊只限本機直連。
   - POST 要同源、Content-Type 是 JSON。

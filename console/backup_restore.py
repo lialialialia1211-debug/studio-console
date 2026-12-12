@@ -6,7 +6,7 @@
       列出所有快照
   python backup_restore.py <快照> <路徑…>
       把檔案複製回原位置。<快照> 是資料夾名（20261204_1400）、日期開頭（20261204，取那天最新）或 latest。
-      <路徑> 可寫原路徑（D:\\work\\projects\\demo\\work\\a.md）或快照裡的相對路徑（D/work/projects/demo/work/a.md）；
+      <路徑> 可寫原路徑（E:\\工作室\\projects\\甲案\\work\\a.md）或快照裡的相對路徑（E/工作室/projects/甲案/work/a.md）；
       是資料夾就拿回底下全部的檔。原位置已有同名而且不一樣的檔，現在那份先改名成 <名>.還原前_<時間> 再放；一樣的就略過。
   python backup_restore.py <快照> --diff <專案或路徑>
       列出「那份快照有、現在沒有或不一樣」的檔。<專案> 可寫代號（例：demo）或中文名（例：示範專案）。
@@ -105,7 +105,7 @@ def cmd_restore(snap_dir, manifest, paths):
     for p in paths:
         rels = select(manifest, to_rel(p))
         if not rels:
-            sys.exit(f"快照裡沒有 {p}（快照裡的路徑寫法例：D/Studio/projects/idle/work/a.md）")
+            sys.exit(f"快照裡沒有 {p}（快照裡的路徑寫法例：D/MyStudio/projects/demo/work/a.md）")
         targets.extend(rels)
     for r in dict.fromkeys(targets):
         dst = to_abs(r)

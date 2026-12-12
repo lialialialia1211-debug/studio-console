@@ -24,7 +24,7 @@
 已結案的留在檔案裡（頁面只顯示最近 24 小時），沒有刪除功能。
 
 交辦清單（12-07 本人 03:33 同意示意；以下都是加的，上面的用法照舊）：
-    open 另外可加  --pane 格號（例 w3:p1E；誰在做，對到 AI 視窗）  --said-by 名字（不是本人直接交代時寫誰派的，例 總監）
+    open 另外可加  --pane 格號（例 w1:p1；誰在做，對到 AI 視窗）  --said-by 名字（不是本人直接交代時寫誰派的，例 總監）
                    --state scheduled 排定：要配 --start 時間（HH:MM 或 YYYY-MM-DD HH:MM）或 --after 前一件的 id；
                    開始前不提醒、不標紅，到了時間（或前一件結案）自動變進行中。
                    --after 的 id 在 tasks.json 和歸檔（全部月份）都找不到就報錯；前一件已歸檔的照歸檔判斷有沒有結案。
@@ -32,7 +32,7 @@
           找得到那則話就記下 said（時間、前 200 字）。
     update 另外可加 --pane、--start、--after、--result（見下）；每次 --note 都會多留一行進度（notes，最多 50 行），舊的不再被蓋掉。
     done（也可以寫 close）另外可加 --result 種類:值[ | 說明]，可重複。種類：提交、合併、檔案、網址、截圖。
-          例：--result 提交:856eaac --result "截圖:D:\\work\\...\\a.png | 實作截圖"
+          例：--result 提交:856eaac --result "截圖:<截圖路徑>\\a.png | 實作截圖"
           頁面上「標完成」至少要有一項結果；指令列照舊可以不帶（舊用法不壞），頁面會標「沒填結果」。
     verify <id> --note 驗了什麼 --evidence 證據路徑 [--by 名字]
                              回報已驗：畫面是灰色空心勾＋「某某回報已驗，未經本人確認」，不是綠勾、不算驗收；--by 標「自稱」。
@@ -1064,7 +1064,7 @@ def main_mine(argv):
     ap.add_argument("--pane", default=os.environ.get("HERDR_PANE_ID", ""))
     a = ap.parse_args(argv)
     if not a.pane or not PANE_RE.match(a.pane):
-        sys.exit("不知道是哪一格：加 --pane 格號（例 w3:p1E）")
+        sys.exit("不知道是哪一格：加 --pane 格號（例 w1:p1）")
     rows = mine(a.pane)
     if not rows:
         print("%s 手上沒有還沒結案的工作" % a.pane)
@@ -1188,7 +1188,7 @@ def main():
     for k in ("pane",):
         v = getattr(a, k, None)
         if v and not PANE_RE.match(v):
-            sys.exit("格號格式不對：%s（例 w3:p1E）" % v)
+            sys.exit("格號格式不對：%s（例 w1:p1）" % v)
     with L.DataLock(data):
         tasks = load(path)
         now = L.now_ts()

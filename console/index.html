@@ -1555,6 +1555,7 @@ html[data-theme] .v10pn .d.wait{background:#a98bf0}
 /* 盤點第 6 件（12-05）：讀不到最新狀態時，舊的列變淡 */
 .v22aw .v36stale{background:color-mix(in srgb,var(--no,#e0705f) 22%,var(--bg,#111));color:var(--text)}
 .v22aw.v36old .row,.v22aw.v36old .grp{opacity:.5}
+.v22aw .sel small.eff{display:block;color:var(--muted);font-size:calc(13px*var(--k,1));margin-top:2px}
 /* ================= v23（12-04 工作單 16）：系統提醒畫成灰色一行 ================= */
 .msg.sys.nudge{border-left-color:var(--line2);opacity:.8}
 .msg.sys.nudge .bubble{color:var(--faint)}
@@ -1639,6 +1640,11 @@ html[data-theme] .v10pn .d.wait{background:#a98bf0}
 .doclazyrow{display:flex;gap:10px;flex-wrap:wrap;justify-content:center}
 .doclazyrow .btn{min-height:40px;padding:0 18px;display:inline-flex;align-items:center;text-decoration:none}
 .docwrap.doclazy.loading::before{display:none}   /* 還沒載，不顯示「載入中」 */
+/* 12-09 卡片自帶短文字（--body-file）：手機上直接列在卡片上 */
+.docwrap.docbody.loading::before{display:none}
+.docbodytxt{flex:1 1 auto;overflow-y:auto;-webkit-overflow-scrolling:touch;padding:10px 14px 14px}
+.docbodytxt p{margin:0 0 12px;white-space:pre-wrap;line-height:1.75;font-size:calc(15px*var(--k,1))}
+.docbodytxt .doclazyrow{justify-content:flex-start}
 /* v31（12-04 23:3x 總監派）：宣告 console-fill 的模組頁撐滿分頁（特效試驗場）。沒宣告的模組頁不受影響 */
 .pane.on.v31fill{display:flex;flex-direction:column}
 .pane.v31fill>.v27mod{flex:1 1 0;height:auto;min-height:0}
@@ -2748,6 +2754,12 @@ html[lang=en] .v49p .nm small{min-width:0;overflow:hidden;text-overflow:ellipsis
 html[lang=en] .v49p .who{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 html[lang=en] .foot .field{flex:1;min-width:240px}
 html[lang=en] .foot .side .state{max-width:340px;text-align:right}
+/* v50（12-10）：AI 視窗上方各帳號用量 */
+.v50au{margin:10px 0 14px;padding:10px 14px;border:1px solid var(--line2,#2a313c);border-radius:10px}
+.v50h{font-weight:600;font-size:calc(14px*var(--k,1))}
+.v50none{color:var(--muted);font-size:calc(13px*var(--k,1));margin-top:6px}
+.v50g{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:0 24px}
+.v50a{margin:0 0 4px}
 </style>
 </head>
 <body>
@@ -3081,7 +3093,7 @@ function openItem(id){   // 聊天裡的〔請看〕：還沒回的跳到待我�
 }
 
 // ---------- 一、待我處理：企劃送來的項目＋審圖台待審的項目，合成一條清單 ----------
-// 12-04：送件人照項目的 by，沒有就照專案設定的 lead（例：總監/成長＝成長與商業格），都沒有才是主企劃
+// 12-04：送件人照項目的 by，沒有就照專案設定的 lead（例：總監/甲案＝甲案格），都沒有才是主企劃
 const byOf=it=>String((it&&it.by)||(PROJ&&PROJ.lead)||'主企劃');
 function thumbOf(it){   // 清單列上的小縮圖：項目有圖就放第一張
   if(!it)return '';
@@ -3297,7 +3309,13 @@ function buildDoc(host,it,back){   // 文件也是審：下方「通過／要改
   wrap.appendChild(top);
   if(it.note||it.context||it.ref){const n=el('div','doctop');for(const r of ctxRows(it)){r.style.margin='0';n.appendChild(r)}if(it.note)n.appendChild(el('span','',it.note));wrap.appendChild(n)}
   const f=el('iframe');f.title=it.title;
-  if(isMobile()){
+  if(isMobile()&&it.body){
+    // 12-09（總監）：卡片自己帶短文字（例：本機模型的幾個版本）就直接列在卡片上，不用按了才載入；整頁仍可另開
+    f.hidden=true;wrap.classList.add('docbody');
+    const bx=el('div','docbodytxt');for(const p of String(it.body).split(/\n\s*\n/))if(p.trim())bx.appendChild(el('p','',p.trim()));
+    const nt=el('a','btn','看整頁');nt.href=urlOf(it.url);nt.target='_blank';nt.rel='noopener';const row=el('div','doclazyrow');row.appendChild(nt);bx.appendChild(row);
+    wrap.appendChild(bx);
+  }else if(isMobile()){
     // 12-09：手機上文件卡不自動載入內嵌頁（本人 iPhone 開 45 MB 的互動文件，Safari 整頁當掉、連卡片都回不了）。
     // 先出標題、說明、回覆；按「開啟文件」才載，或另開分頁。電腦版照舊。
     f.hidden=true;wrap.classList.add('doclazy','v29open');
@@ -5616,13 +5634,13 @@ function homeRender(){
     if(doing.length>8)box.appendChild(el('small','v8faint','還有 '+(doing.length-8)+' 張進行中的工單沒列出'));
     main.appendChild(box)}
   // 封存
-  const A=d&&d.archive;
-  main.appendChild(el('h3','v8h3 gap','封存專案'+(A&&A.ok&&A.items?'（'+A.items.length+' 個）':'')));
+  const A=d&&d.archive,off=X=>!!X&&X.configured===false;   // 12-09：這台沒設定的區塊整區不顯示（別人的電腦不出現我們這台的東西）
+  if(!off(A)){main.appendChild(el('h3','v8h3 gap','封存專案'+(A&&A.ok&&A.items?'（'+A.items.length+' 個）':'')));
   if(!A||!A.ok||!Array.isArray(A.items)||!A.items.length)noData(main,lastTxt(A));
-  else{const w=el('div','v8arch');for(const a of A.items)w.appendChild(el('span',a.key?'key':'',a.name));main.appendChild(w)}
+  else{const w=el('div','v8arch');for(const a of A.items)w.appendChild(el('span',a.key?'key':'',a.name));main.appendChild(w)}}
   // 額度
-  const U=d&&d.usage,sq=el('section');sq.appendChild(el('h3','v8h3','USAGE'));side.appendChild(sq);
-  if(!U||!U.ok||!Array.isArray(U.accounts)||!U.accounts.length)noData(sq,lastTxt(U));
+  const U=d&&d.usage,sq=el('section');sq.appendChild(el('h3','v8h3','USAGE'));if(!off(U))side.appendChild(sq);
+  if(off(U)){}else if(!U||!U.ok||!Array.isArray(U.accounts)||!U.accounts.length)noData(sq,lastTxt(U));
   else{const now=Date.now()/1000;
     // 12-03 本人：簡單的用量監控，5h 與 7d 永遠各一列，字越少越好
     const short=s=>{if(!(s>0))return '';const m=Math.round(s/60);if(m<60)return m+'m';const h=Math.floor(m/60);if(h<48)return h+'h '+(m%60)+'m';return Math.floor(h/24)+'d '+(h%24)+'h'};
@@ -5670,8 +5688,8 @@ function homeRender(){
     if(M.kernel_gb>=8){const k=el('small','v8faint','kernel '+M.kernel_gb+' GB，該重開機了');k.style.display='block';sm.appendChild(k)}
     sm.appendChild(el('small','v8faint','updated '+fmtT(M.at)))}
   // 5090
-  const G=d&&d.gpus,sg=el('section');sg.appendChild(el('h3','v8h3',v8GpuTitle(G)));side.appendChild(sg);
-  if(!G||!G.ok||!Array.isArray(G.items))noData(sg,lastTxt(G));
+  const G=d&&d.gpus,sg=el('section');sg.appendChild(el('h3','v8h3',v8GpuTitle(G)));if(!off(G))side.appendChild(sg);
+  if(off(G)){}else if(!G||!G.ok||!Array.isArray(G.items))noData(sg,lastTxt(G));
   else for(const g of G.items){
     const c=el('div','v8gpu');const h=el('div','gh');h.appendChild(el('b','',g.name));h.appendChild(el('span',g.online?'on':'off',g.online?'● 在線':'● 離線'));c.appendChild(h);
     if(!g.online)c.appendChild(el('div','',g.error||'連不上'));
@@ -6714,7 +6732,7 @@ aDetail=function(all,list){
 };
 
 
-// ======================= v19（12-04 工作單 09）：掛在別的專案底下的子對話（第一個：總監底下的「成長與商業」） =======================
+// ======================= v19（12-04 工作單 09）：掛在別的專案底下的子對話（例：總監底下的子專案） =======================
 // projects.json 裡有 parent 的專案＝子對話：最上面的專案列不顯示；在 parent 那一頁的對話欄頂端有一顆鈕切過去，子對話那邊有「← 回 parent」。
 // 收發完全沿用一般專案那一套（/__console/<path>/…、console_watch、console_say），資料在 <parent>/<子資料夾>/控制台/data。
 const subOf=p=>PROJECTS.filter(x=>x.parent===p);
@@ -6741,7 +6759,7 @@ setInterval(()=>{if(PROJECTS.length)subPaint()},5000);
 
 
 // ======================= v36（12-05 盤點第 11 件，總監派）：子對話鈕顯示「待你處理」數 =======================
-// 原本子對話（例如總監底下的「成長與商業」）的待處理數只畫在被藏起來的專案鈕上，v19 的鈕只顯示新訊息數，
+// 原本子對話（例如總監底下的子專案）的待處理數只畫在被藏起來的專案鈕上，v19 的鈕只顯示新訊息數，
 // 所以子對話有事等本人時，畫面上看不到。這裡在 v19 的鈕上加「待 N」；讀不到（peek 失敗）時鈕上寫明數字停在上次。
 // 不改 v19_sub.js：包住 subPaint，畫完再補。
 const subPaint36=subPaint;
@@ -7039,6 +7057,7 @@ function awRow(x,max,job){
   sel.value=want||x.model;sel.disabled=!!x.blocked||mine;
   sel.onchange=()=>{AW.pick[x.pane]=sel.value;awRender()};
   const sw=el('div','sel');sw.append(sel);if(x.blocked)sw.append(el('small','blk',x.blocked));
+  sw.append(el('small','eff','思考程度：'+(x.effort||'—')));   // 12-09：對話紀錄最後一筆回覆實際用的（讀不到是「—」）
   const c=el('div','cost');c.append(x.points==null?el('span','faint','計算中'):String(Math.round(x.points))+' 點');
   const bar=el('div','bar'),i=el('i');i.style.width=Math.round(100*(x.points||0)/max)+'%';bar.append(i);c.append(bar);
   const s=AW_STATE[x.state]||['shell',x.state];
@@ -7467,7 +7486,7 @@ setTab=function(t,k){document.querySelectorAll('.pane.v31max').forEach(p=>{if(p.
 const QT={d:null,at:'',busy:false};
 async function qtLoad(){
   if(QT.busy)return;QT.busy=true;
-  try{const r=await fetch('home.json?t='+Date.now(),{cache:'no-store'});if(r.ok){const d=await r.json();QT.d=d&&d.quota||null;QT.at=d&&d.generated_at||''}}
+  try{const r=await fetch('home.json?t='+Date.now(),{cache:'no-store'});if(r.ok){const d=await r.json();QT.d=d&&d.quota||null;QT.u=d&&d.usage||null;QT.at=d&&d.generated_at||''}}
   catch(e){/* 留著上一份；qtPane 會照資料時間標舊 */}
   finally{QT.busy=false}
   qtRepaint();
@@ -9281,7 +9300,7 @@ async function colLoad(){
 setTimeout(colLoad,300);setInterval(colLoad,15000);
 
 // ======================= v47（12-07，本人 01:55 通過示意卡 i20261207_015520_298、_700 選「照這個做」；總監派）：快速戰鬥驗證 =======================
-// 快速戰鬥驗證面板（12-07）；指令以除錯面板介面約定「快速戰鬥驗證」一節為準。
+// 指令以專案的「除錯面板介面約定」裡「快速戰鬥驗證」一節為準（12-07）。
 // 除錯面板預設畫面改成四區（角色、裝備、屬性直接設定、怪物與場景）＋戰鬥即時列；原本的數值清單與指令收進「進階」（功能不刪）。
 // 只呼叫既有入口 __idleDebug：run(id,args)、liveStats()、options(kind)（後兩個遊戲端可能還沒有，先檢查是不是函式）。
 // 不寫伺服器、不寫檔：按鈕全部作用在 iframe 裡正在玩的那一局。遊戲回來的一切照 v40 的規矩當不可信輸入。
@@ -10139,6 +10158,37 @@ v49Paint();
 // 問不到或不是 jobs 就什麼都不做（herdr、橋樑畫面一個像素都不變）。
 (async()=>{try{const r=await fetch('/__jobs/info',{cache:'no-store'});if(!r.ok)return;const i=await r.json();
   if(i&&i.backend==='jobs')document.documentElement.classList.add('jobsmode')}catch(e){}})();
+
+// ======================= v50（12-10 總監派；本人 16:23「之前有顯示各帳號的用量 為什麼我去AI視窗看不到了」）：AI 視窗上方放回各帳號用量 =======================
+// 原本每個帳號 5h、7d 各一條的那塊在總覽右側，12-08 總覽瘦身後收進「帳號用量」摺疊列；AI 視窗每格只有一個數字（有 5 小時就只顯示 5 小時）。
+// 這裡在 AI 視窗「額度資料」那行下面畫同一套樣式（v11u）。資料：home.json 的 usage（qtLoad 每分鐘讀，存在 QT.u）。
+function awUsageBox(){
+  const U=QT.u,sec=el('div','v50au');sec.appendChild(el('div','v50h','各帳號用量'));
+  if(!U||!U.ok||!Array.isArray(U.accounts)||!U.accounts.length){sec.appendChild(el('div','v50none','帳號用量讀不到'));return sec}
+  const now=Date.now()/1000;
+  const short=s=>{if(!(s>0))return '';const m=Math.round(s/60);if(m<60)return m+'m';const h=Math.floor(m/60);if(h<48)return h+'h '+(m%60)+'m';return Math.floor(h/24)+'d '+(h%24)+'h'};
+  const grid=el('div','v50g');
+  for(const a of U.accounts){
+    const tb=el('div','v11u v50a');const head=el('div','h');head.appendChild(el('b','',a.name));
+    const n=Array.isArray(a.panes)?a.panes.length:0;const pc=el('span','',n+' 格');pc.title=n?a.panes.map(x=>x.pane+' '+x.label).join('\n'):'';head.appendChild(pc);tb.appendChild(head);
+    const age=a.updated?now-a.updated:null,stale=age==null||age>15*60;
+    if(stale)tb.appendChild(el('div','v35old',a.updated?fmtSec(a.updated)+' 的資料，之後沒更新':'這個帳號沒有資料時間'));
+    const row=(label,pct,reset)=>{
+      const has=typeof pct==='number',old=has&&reset&&reset<now,r=el('div','r'+(stale?' v35s':''));
+      r.appendChild(el('span','k',label));
+      const bar=el('div','bar'),i=el('i');const v=has&&!old?Math.max(0,Math.min(100,pct)):0;i.style.width=v+'%';if(v>=75)i.classList.add('hot');else if(v>=50)i.classList.add('warm');bar.appendChild(i);r.appendChild(bar);
+      r.appendChild(el('b','',!has?'n/a':old?'—':pct+'%'));
+      r.appendChild(el('small','',!has?'':old?'已重置':'↻ '+short(reset-now)));
+      r.title=!has?'這個帳號的系統沒有回報這一項':old?'重置時間已過，之後還沒有新的用量資料（不是 0%，是不知道）':label+' '+pct+'%・'+qtHM(reset*1000)+' 重置';
+      return r};
+    tb.appendChild(row('5h',a.five_pct,a.five_resets_at));
+    tb.appendChild(row('7d',a.week_pct,a.resets_at));
+    grid.appendChild(tb)}
+  sec.appendChild(grid);return sec}
+const awRender50=awRender;
+awRender=function(){awRender50();const r=document.querySelector('.v22aw');if(!r||!AW.d)return;
+  const old=r.querySelector('.v50au');if(old)old.remove();
+  const at=r.querySelector('.v32at')||r.querySelector('.sum');if(at)at.after(awUsageBox())};
 
 cfgApply();
 boot();

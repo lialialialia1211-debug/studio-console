@@ -1,0 +1,6 @@
+/* v50（12-10）：AI 視窗上方各帳號用量 */
+.v50au{margin:10px 0 14px;padding:10px 14px;border:1px solid var(--line2,#2a313c);border-radius:10px}
+.v50h{font-weight:600;font-size:14px}
+.v50none{color:var(--muted);font-size:13px;margin-top:6px}
+.v50g{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:0 24px}
+.v50a{margin:0 0 4px}

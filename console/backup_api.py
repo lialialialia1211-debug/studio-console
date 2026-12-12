@@ -22,7 +22,7 @@ from backup_restore import to_abs
 import console_config as _cfg  # noqa: E402  12-04 C3：沒有設定檔時照舊
 
 PROJECTS_DIR = _cfg.path("projects_dir", os.path.join(os.path.expanduser("~"), "中控台工作室", "projects"))
-PREFIX = "D/Studio/projects/" if not _cfg.present() else _cfg.snap_prefix(PROJECTS_DIR)
+PREFIX = _cfg.snap_prefix(PROJECTS_DIR)   # 12-09：沒有設定檔時也照算（開發機算出來跟以前寫死的一樣）
 FRESH = 600          # 秒：同一份快照的比對結果在這段時間內直接用
 DEPTH = 3            # 分組到專案底下第幾層資料夾
 # 打包或工具自己產生的資料夾：預設收在最下面（總監 12-04 指示：_work、desktop、試玩/版本 這類）

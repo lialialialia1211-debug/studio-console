@@ -71,3 +71,4 @@
 /* 盤點第 6 件（12-05）：讀不到最新狀態時，舊的列變淡 */
 .v22aw .v36stale{background:color-mix(in srgb,var(--no,#e0705f) 22%,var(--bg,#111));color:var(--text)}
 .v22aw.v36old .row,.v22aw.v36old .grp{opacity:.5}
+.v22aw .sel small.eff{display:block;color:var(--muted);font-size:12px;margin-top:2px}

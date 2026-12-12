@@ -177,13 +177,13 @@ function homeRender(){
     if(doing.length>8)box.appendChild(el('small','v8faint','還有 '+(doing.length-8)+' 張進行中的工單沒列出'));
     main.appendChild(box)}
   // 封存
-  const A=d&&d.archive;
-  main.appendChild(el('h3','v8h3 gap','封存專案'+(A&&A.ok&&A.items?'（'+A.items.length+' 個）':'')));
+  const A=d&&d.archive,off=X=>!!X&&X.configured===false;   // 12-09：這台沒設定的區塊整區不顯示（別人的電腦不出現我們這台的東西）
+  if(!off(A)){main.appendChild(el('h3','v8h3 gap','封存專案'+(A&&A.ok&&A.items?'（'+A.items.length+' 個）':'')));
   if(!A||!A.ok||!Array.isArray(A.items)||!A.items.length)noData(main,lastTxt(A));
-  else{const w=el('div','v8arch');for(const a of A.items)w.appendChild(el('span',a.key?'key':'',a.name));main.appendChild(w)}
+  else{const w=el('div','v8arch');for(const a of A.items)w.appendChild(el('span',a.key?'key':'',a.name));main.appendChild(w)}}
   // 額度
-  const U=d&&d.usage,sq=el('section');sq.appendChild(el('h3','v8h3','USAGE'));side.appendChild(sq);
-  if(!U||!U.ok||!Array.isArray(U.accounts)||!U.accounts.length)noData(sq,lastTxt(U));
+  const U=d&&d.usage,sq=el('section');sq.appendChild(el('h3','v8h3','USAGE'));if(!off(U))side.appendChild(sq);
+  if(off(U)){}else if(!U||!U.ok||!Array.isArray(U.accounts)||!U.accounts.length)noData(sq,lastTxt(U));
   else{const now=Date.now()/1000;
     // 12-03 本人：簡單的用量監控，5h 與 7d 永遠各一列，字越少越好
     const short=s=>{if(!(s>0))return '';const m=Math.round(s/60);if(m<60)return m+'m';const h=Math.floor(m/60);if(h<48)return h+'h '+(m%60)+'m';return Math.floor(h/24)+'d '+(h%24)+'h'};
@@ -231,8 +231,8 @@ function homeRender(){
     if(M.kernel_gb>=8){const k=el('small','v8faint','kernel '+M.kernel_gb+' GB，該重開機了');k.style.display='block';sm.appendChild(k)}
     sm.appendChild(el('small','v8faint','updated '+fmtT(M.at)))}
   // 5090
-  const G=d&&d.gpus,sg=el('section');sg.appendChild(el('h3','v8h3',v8GpuTitle(G)));side.appendChild(sg);
-  if(!G||!G.ok||!Array.isArray(G.items))noData(sg,lastTxt(G));
+  const G=d&&d.gpus,sg=el('section');sg.appendChild(el('h3','v8h3',v8GpuTitle(G)));if(!off(G))side.appendChild(sg);
+  if(off(G)){}else if(!G||!G.ok||!Array.isArray(G.items))noData(sg,lastTxt(G));
   else for(const g of G.items){
     const c=el('div','v8gpu');const h=el('div','gh');h.appendChild(el('b','',g.name));h.appendChild(el('span',g.online?'on':'off',g.online?'● 在線':'● 離線'));c.appendChild(h);
     if(!g.online)c.appendChild(el('div','',g.error||'連不上'));

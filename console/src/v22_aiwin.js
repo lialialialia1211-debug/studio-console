@@ -55,6 +55,7 @@ function awRow(x,max,job){
   sel.value=want||x.model;sel.disabled=!!x.blocked||mine;
   sel.onchange=()=>{AW.pick[x.pane]=sel.value;awRender()};
   const sw=el('div','sel');sw.append(sel);if(x.blocked)sw.append(el('small','blk',x.blocked));
+  sw.append(el('small','eff','思考程度：'+(x.effort||'—')));   // 12-09：對話紀錄最後一筆回覆實際用的（讀不到是「—」）
   const c=el('div','cost');c.append(x.points==null?el('span','faint','計算中'):String(Math.round(x.points))+' 點');
   const bar=el('div','bar'),i=el('i');i.style.width=Math.round(100*(x.points||0)/max)+'%';bar.append(i);c.append(bar);
   const s=AW_STATE[x.state]||['shell',x.state];

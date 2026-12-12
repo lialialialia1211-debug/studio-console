@@ -8,7 +8,7 @@
   python backup_snapshot.py --prune         現在照保留規則清舊快照（直接刪，不進資源回收筒；平常每次跑完快照、距上次滿 7 天會自己清）
 
 快照放在 backup_config.json 的 dest 底下，資料夾名 YYYYMMDD_HHMM。
-快照裡的路徑＝原路徑去掉冒號，例：D:\\work\\director\\a.md → <快照>\\D\\work\\director\\a.md。
+快照裡的路徑＝原路徑去掉冒號，例：E:\\工作室\\a.md → <快照>\\E\\工作室\\a.md。
 沒變的檔（大小與修改時間都跟上一份快照記的一樣）用硬連結指向上一份，不重複佔空間。
 每份快照附 manifest.tsv（相對路徑、大小、修改時間 ns），讀不到的檔記在 errors.txt。
 跑完寫 backup_state.json（在本程式旁邊）。

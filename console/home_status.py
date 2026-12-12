@@ -7,8 +7,10 @@
             分組，只列狀態不是 not running 的格子；顯示名、定位、顏色、對應的中控台資料夾在 console\\home_config.json。
             「等本人處理」＝該專案 控制台\\data\\items 裡還沒回的項目＋審圖台待審（與伺服器 peek 的 todo 同一套算法）。
   usage     claude_usage\\usage.json；名字用 claude_usage\\names.json 的暱稱，沒有就「帳號一／二／三」。不輸出信箱。
-  gpus      家裡 5090（127.0.0.1:8188）與 Mark5090（照 comfy_monitor\\mark5090.py：secrets 檔的位址與 Access 憑證，
-            值不印、不寫檔）；排隊的專案名照 comfy_monitor\\projects.json。連不上就 online=false。
+  gpus      console_config 的 gpus.list（名字用設定裡的字）；沒寫就這一區不顯示。每台寫 url，或寫 source＝secrets 資料夾裡的檔名
+            （位址與 Access 憑證執行時才從那個檔讀，值不進設定檔、不進 home.json；檔不在就顯示「沒有設定」）。
+            排隊的專案名照 comfy_monitor\\projects.json。連不上就 online=false。
+  （12-09）usage、archive、gpus 一律先看設定；沒設定就標 configured=false，首頁整區不顯示（別人的電腦不會出現我們這台的名稱）。
   archive   Desktop\\總監總覽\\封存專案清單.md 表格第一欄。
   duty      console\\home_duty.json（總監自己寫）。
   growth    console\\home_growth.json（總監自己寫：網站與社群的數字），原樣放進來（v9）。
@@ -21,7 +23,7 @@
 （找不到 roster.js）時：格子改讀各專案 控制台\data\jobs.json 的工作清單（一件工作算一格；專案清單用 home_config.json，
 沒有就用網站根目錄的 控制台\projects.json）；顯卡只看 console_config 的 gpus.list（空清單＝這一塊顯示沒有資料）；
 用量、封存等檔案不存在的區塊照舊標 ok=false。kind=herdr 且有 Herdr 時（這台）行為不變。
-工作室資料夾讀 console_config 的 paths.studio_root／projects_dir／backup_dir／archive_dir（沒寫時照 console_config 的預設；工作頁模式是家目錄的 中控台工作室）。
+工作室資料夾讀 console_config 的 paths.studio_root／projects_dir／backup_dir／archive_dir（沒寫時用開發機預設，再沒有就是家目錄的 Studio）。
 """
 import argparse
 import fnmatch
@@ -32,6 +34,7 @@ import re
 import subprocess
 import sys
 import time
+import urllib.parse
 import urllib.request
 from datetime import datetime, timedelta
 
@@ -51,7 +54,6 @@ NAMES = os.path.join(_HOME, "Tools", "claude_usage", "names.json")
 COMFY_PROJECTS = os.path.join(_HOME, "Tools", "comfy_monitor", "projects.json")
 import console_config as _cfg  # noqa: E402  12-04 C3：沒有設定檔時照舊
 import path_guard  # noqa: E402  12-07：路徑防護共用一支
-MARK_ENV = _cfg.secret_file("friend_comfyui.env", os.path.join(os.path.dirname(HERE), "secrets", "friend_comfyui.env"))  # same file mark5090.py reads
 HOME_COMFY = "http://127.0.0.1:8188"
 BACKEND = _cfg.pane_backend()   # herdr／jobs／bridge；沒有設定檔時是 herdr
 HOME_STATUS_BACKENDS = ("herdr", "jobs", "bridge")   # 啟動程式用這個常數認新版（舊版沒有，只會走 Herdr）
@@ -70,7 +72,8 @@ if JOBS:
     STUDIO = jobs_path("studio_root", _cfg.path("studio_root", os.path.join(_HOME, "中控台工作室")))
     PROJECTS_DIR = jobs_path("projects_dir", os.path.join(STUDIO, "projects"))
 else:
-    STUDIO = _cfg.path("studio_root", os.path.join(os.path.expanduser("~"), "中控台工作室"))   # 第二個值只在沒有設定檔時用；有設定檔時照 console_config 的預設
+    _dev_root = getattr(_cfg, "dev_root", None)   # 開發機的預設（只在開發機有的設定檔）；沒有就是家目錄的 Studio
+    STUDIO = _cfg.path("studio_root", _dev_root() if _dev_root else os.path.join(_HOME, "Studio"))
     PROJECTS_DIR = _cfg.path("projects_dir", os.path.join(STUDIO, "projects"))
 ARCHIVE = os.path.join(_HOME, "Desktop", "總監總覽", "封存專案清單.md")
 CN_NUM = "一二三四五六七八九十"
@@ -103,6 +106,8 @@ def section(fn, *args):
     try:
         out = fn(*args)
         out.setdefault("ok", True)
+    except NotConfigured as e:
+        out = {"ok": False, "configured": False, "error": err_text(e)}
     except Exception as e:  # noqa: BLE001 -- one broken source must not take the others down
         out = {"ok": False, "error": err_text(e)}
     out["at"] = at
@@ -208,17 +213,20 @@ def jobs_need(key, what):
     """工作頁模式要設定檔寫了 key 才讀這一塊（這幾塊讀的是這台電腦的資料與規則，開源最小版不帶）；沒寫就丟 ValueError，頁面寫讀不到。"""
     if JOBS and not _cfg.get(key):
         raise ValueError("工作頁模式沒有設定 %s，不看%s" % (key, what))
+class NotConfigured(ValueError):
+    """這一塊在這台沒有設定：首頁整區不顯示（section 標 configured=false），不是「讀不到」。"""
 
 
 def home_file(key, herdr_default):
-    """首頁讀的個人檔案（封存清單、用量）：這台（herdr）照舊用 herdr_default；jobs 模式只讀 console_config 的 home.<key>，
-    沒設定就丟 ValueError，這一塊顯示沒有資料（不去讀家目錄裡這台電腦的檔；架構格 12-04 回報）。"""
-    if use_herdr():
-        return herdr_default
+    """首頁讀的個人檔案（封存清單、用量）：一律先看 console_config 的 home.<key>。
+    沒設定時，只有 Herdr 模式而且舊位置真的有這個檔（這台原本的擺法）才用 herdr_default；否則丟 NotConfigured，首頁不顯示這一區。
+    （12-09 總監：裝到別人的電腦、即使也是 Herdr 模式，也不讀家目錄裡我們這台的檔、不顯示我們這台的名稱。）"""
     v = _cfg.get("home." + key)
-    if not v:
-        raise ValueError("沒有設定 home.%s" % key)
-    return os.path.expanduser(str(v))
+    if v:
+        return os.path.expanduser(str(v))
+    if use_herdr() and os.path.isfile(herdr_default):
+        return herdr_default
+    raise NotConfigured("沒有設定 home.%s" % key)
 
 
 def use_herdr():
@@ -395,7 +403,9 @@ def get_projects():
 # ---------------- usage ----------------
 
 def usage_names():
-    names = (load_json(NAMES, {}) or {}) if use_herdr() else (load_json(os.path.expanduser(_cfg.get("home.usage_names") or ""), {}) or {})
+    p = _cfg.get("home.usage_names")
+    names = load_json(os.path.expanduser(str(p)), {}) if p else (load_json(NAMES, {}) if use_herdr() else {})
+    names = names or {}
     if isinstance(names, list):  # [{"email","name"}] also accepted
         names = {str(x.get("email", "")).lower(): x.get("name") for x in names if isinstance(x, dict)}
     return {str(k).lower(): v for k, v in names.items()} if isinstance(names, dict) else {}
@@ -484,7 +494,7 @@ def get_quota():
     return {"accounts": accounts, "accounts_error": err, "panes": panes}
 
 
-# ---------------- 5090 ----------------
+# ---------------- 顯卡 ----------------
 
 def comfy_names():
     d = load_json(COMFY_PROJECTS, {}) or {}
@@ -492,7 +502,7 @@ def comfy_names():
 
 
 def project_of(nodes, names):
-    """mark5090.project_of without the window lookup: first SaveImage-like filename_prefix folder."""
+    """comfy_monitor project_of without the window lookup: first SaveImage-like filename_prefix folder."""
     for node in (nodes or {}).values():
         prefix = ((node or {}).get("inputs") or {}).get("filename_prefix")
         if not isinstance(prefix, str) or not prefix:
@@ -505,9 +515,19 @@ def project_of(nodes, names):
     return "未標記"
 
 
+class _NoRedirect(urllib.request.HTTPRedirectHandler):
+    """帶存取憑證的請求不跟轉址（12-11 安全檢查：轉到別的主機會把 CF-Access 標頭一起帶過去）；遇到轉址當成連不上。"""
+    def redirect_request(self, *a, **k):
+        return None
+
+
+_NO_REDIRECT = urllib.request.build_opener(_NoRedirect)
+
+
 def http_json(base, path, headers, timeout):
     req = urllib.request.Request(base + path, headers=headers)
-    with urllib.request.urlopen(req, timeout=timeout) as r:
+    secret = any(str(k).lower().startswith("cf-access-") for k in (headers or {}))
+    with (_NO_REDIRECT.open(req, timeout=timeout) if secret else urllib.request.urlopen(req, timeout=timeout)) as r:
         return json.loads(r.read().decode("utf-8"))
 
 
@@ -586,32 +606,61 @@ def one_gpu(name, base, headers, timeout):
     return g
 
 
-def mark_conf():
-    env = {}
-    try:
-        with open(MARK_ENV, encoding="utf-8") as f:
-            for line in f:
-                line = line.strip()
-                if line and not line.startswith("#") and "=" in line:
-                    k, v = line.split("=", 1)
-                    env[k.strip()] = v.strip()
-    except OSError:
-        pass
-    headers = {"User-Agent": "Mark5090-monitor",
-               "CF-Access-Client-Id": env.get("CF_ACCESS_CLIENT_ID", ""),
-               "CF-Access-Client-Secret": env.get("CF_ACCESS_CLIENT_SECRET", "")}
-    return env.get("FRIEND_COMFY_BASE", "").rstrip("/"), headers
-
-
 def get_gpus():
-    if not use_herdr():   # 不是這台的做法：只看設定檔 gpus.list，空的就這一塊沒有資料
-        lst = [g for g in (_cfg.get("gpus.list", []) or []) if isinstance(g, dict) and g.get("url")]
-        if not lst:   # 還沒設定不是錯誤：明講「沒有設定顯卡」（首頁照舊顯示沒有資料，產圖分頁照這句顯示）
-            return {"ok": False, "configured": False, "error": "沒有設定顯卡", "items": []}
-        return {"items": [one_gpu(clean_name(g.get("name") or g["url"], 40), str(g["url"]).rstrip("/"), {"User-Agent": "home-status"}, 5) for g in lst]}
-    base, headers = mark_conf()
-    return {"items": [one_gpu("家裡 5090", HOME_COMFY, {"User-Agent": "home-status"}, 5),
-                      one_gpu("Mark5090", base, headers, 10)]}
+    """一律照設定檔 gpus.list（名字用設定裡的字），各種模式都一樣；沒設定＝首頁這一區不顯示（產圖分頁照「沒有設定顯卡」這句顯示）。
+    12-09：原本 Herdr 模式寫死這台的兩張卡，裝到別人的電腦也會顯示；拿掉。
+    12-11 總監：要存取憑證的那一張在 gpus.list 寫 source（secrets 資料夾裡的檔名），見 gpu_source。"""
+    lst = [g for g in (_cfg.get("gpus.list") or []) if isinstance(g, dict) and (g.get("url") or g.get("source"))]
+    if not lst:
+        return {"ok": False, "configured": False, "error": "沒有設定顯卡", "items": []}
+    items = []
+    for g in lst:
+        name = clean_name(g.get("name") or g.get("url") or "顯卡", 40)   # 只有 source 時不拿位址當名字（位址是金鑰檔裡的值）
+        if not g.get("source"):
+            items.append(one_gpu(name, str(g["url"]).rstrip("/"), {"User-Agent": "home-status"}, 5))
+            continue
+        if g.get("url"):   # 12-11 安全檢查：憑證只送到同一個 secrets 檔裡的位址，設定檔不能另指位址
+            items.append({"name": name, "online": False, "error": "source 和 url 只能寫一個"})
+            continue
+        try:
+            base, headers = gpu_source(g["source"])
+        except ValueError as e:
+            items.append({"name": name, "online": False, "error": str(e)})
+            continue
+        if base is None:   # secrets 檔不在：照「沒有設定」顯示，不是錯誤
+            items.append({"name": name, "online": False, "configured": False, "error": "沒有設定"})
+            continue
+        if len(headers) > 1 and urllib.parse.urlsplit(base).scheme.lower() != "https":   # 有憑證時只走 https（位址不寫進輸出）
+            items.append({"name": name, "online": False, "error": "有存取憑證時位址要用 https"})
+            continue
+        items.append(one_gpu(name, base.rstrip("/"), headers, 10))
+    return {"items": items}
+
+
+GPU_SOURCE_HEADERS = {"CF_ACCESS_CLIENT_ID": "CF-Access-Client-Id", "CF_ACCESS_CLIENT_SECRET": "CF-Access-Client-Secret"}
+
+
+def gpu_source(src):
+    """gpus.list 某一台的 source：secrets 資料夾裡的檔名（只收檔名，不收路徑）。執行時才讀，回 (位址, 標頭)；檔不在回 (None, None)。
+    檔的格式是 KEY=VALUE 一行一個：位址取第一個名字是 URL 或以 _BASE 結尾的鍵；CF_ACCESS_CLIENT_ID／SECRET 有就帶成 Cloudflare Access 標頭。
+    值只放在記憶體裡送請求，不印、不寫檔、不進 home.json（12-11 總監：設定檔與公開倉庫都不出現位址、憑證的值）。"""
+    name = str(src or "").strip()
+    if not name or name in (".", "..") or os.path.basename(name) != name or re.search(r"[\\/:]", name):
+        raise ValueError("source 只收 secrets 資料夾裡的檔名")
+    p = _cfg.secret_file(name, os.path.join(os.path.dirname(HERE), "secrets", name))
+    if not os.path.isfile(p):
+        return None, None
+    env = {}
+    with open(p, encoding="utf-8-sig") as f:
+        for line in f:
+            line = line.strip()
+            if line and not line.startswith("#") and "=" in line:
+                k, v = line.split("=", 1)
+                env[k.strip()] = v.strip().strip('"').strip("'")
+    base = next((v for k, v in env.items() if v and (k.upper() == "URL" or k.upper().endswith("_BASE"))), "")
+    headers = {"User-Agent": "home-status"}
+    headers.update({h: env[k] for k, h in GPU_SOURCE_HEADERS.items() if env.get(k)})
+    return base, headers
 
 
 # ---------------- this machine (本人 12-03: 本機顯存與記憶體狀況掛在總監總覽) ----------------
@@ -1229,7 +1278,7 @@ def get_backup():
     return out
 
 
-# ---------------- 落選區（工作單 05；規則 <工作室>\rules\落選素材規則.md） ----------------
+# ---------------- 落選區（工作單 05；規則在工作室資料夾的落選素材規則） ----------------
 
 def get_rejected():
     """各專案幾批、幾個檔、多大；下次清除日（下個月 1 號；今天是 1 號而且還沒清就是今天）與到時會清掉的批次。只讀，不刪。"""
@@ -1391,7 +1440,10 @@ def get_cost():
         raise ValueError("jobs 模式不算各專案用量")   # 這支要讀這台 Herdr 各格的對話紀錄
     else:
         sys.path.insert(0, os.path.join(os.path.dirname(os.path.dirname(HERE)), "claude_usage"))
-        from usage_by_project import today
+        try:
+            from usage_by_project import today
+        except ImportError:
+            raise NotConfigured("這台沒有 claude_usage")
         d = today()
     # 12-03 本人：這一塊只列中控台上在顧的專案（總監＋設定檔 projects），其他的不顯示；占比用留下來的重算
     keep = {"總監"} | {p.get("key") for p in (load_json(CONFIG, {}) or {}).get("projects", [])}

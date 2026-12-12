@@ -8,6 +8,7 @@
 #   全部放在這個資料夾裡（資料預設在 .\資料\，--data 可改）；不寫系統資料夾與登錄檔、不用系統管理員、可以重跑（已有的不覆蓋）。
 # 12-10 OSS-2（程式格二派）：--backend jobs＝工作頁模式（pane_backend.kind=jobs），不建 .venv、不裝 pywinpty／pyte，不靠 Herdr 與橋樑；
 #   沒給時照舊是 bridge。
+# 12-09（架構格）：加 --herdr 時設定檔寫 pane_backend.kind=herdr，不建橋樑的 .venv、不裝套件（給已經在用 Herdr 的電腦；見 console\herdr_addon）。
 # 規矩：只讀狀態不讀內容——登入狀態只看「有沒有登入」，不印帳號、信箱；金鑰只看檔案在不在，不讀值。
 import json, os, shutil, subprocess, sys
 try:   # 12-10 雙語：黑底視窗跟網頁同一份字典；中文時什麼都不做
@@ -153,7 +154,7 @@ def config_path(console_dir):
 
 def build_config(console_dir, answers, github_ok, linear_ok):
     """照 console_config.example.json 產生設定內容（保留它的欄位、順序與 _說明），只換掉值。
-    這台電腦的值（本人的名字、工作室路徑、對外網址、顯卡、三個帳號）一律不帶到別台。"""
+    這台電腦的值（本人的名字、工作室資料夾、對外網址、顯卡、三個帳號）一律不帶到別台。"""
     with open(os.path.join(console_dir, "console_config.example.json"), encoding="utf-8-sig") as f:
         cfg = json.load(f)
     cfg["owner"]["name"] = answers["owner"]
@@ -181,7 +182,7 @@ def build_config(console_dir, answers, github_ok, linear_ok):
         pb["bridge_key_file"] = ""
         pb.setdefault("watch_roles", {})
         return cfg
-    pb["kind"] = "bridge"  # 12-05 總監：公開包預設橋樑
+    pb["kind"] = "herdr" if answers.get("herdr") else "bridge"  # 12-05 總監：公開包預設橋樑；12-09 --herdr＝這台已經在用 Herdr，格子照 Herdr 開（不建 .venv、不裝橋樑套件）
     pb["bridge_url"] = "http://127.0.0.1:%d" % answers["bridge_port"]
     pb["bridge_home"] = answers["bridge_home"]
     pb["bridge_key_file"] = os.path.join(answers["bridge_home"], "state", "view.key")
@@ -204,7 +205,8 @@ def answers_from_args(argv):
             "port": int(arg("--port")) if (arg("--port") or "").isdigit() else None,
             "backend": arg("--backend") or default_backend(),
             "bridge_home": os.path.join(base, "橋樑"),
-            "bridge_port": int(arg("--bridge-port")) if (arg("--bridge-port") or "").isdigit() else 8890}
+            "bridge_port": int(arg("--bridge-port")) if (arg("--bridge-port") or "").isdigit() else 8890,
+            "herdr": "--herdr" in argv}
 
 
 def default_backend():
@@ -264,10 +266,20 @@ COLORS = ["#5b9bf0", "#e68aa8", "#5fbf8a", "#b48ef0", "#e0905f"]
 BAD_NAME = set('<>:"/\\|?*')
 
 
+def _dev_studio_root():
+    """開發機的工作室資料夾：console\\dev_defaults.json 的 studio_root（只在開發機，不進公開包；12-09 不外流）。別台回空字串。"""
+    try:
+        with open(os.path.join(HERE, "console", "dev_defaults.json"), encoding="utf-8-sig") as f:
+            v = json.load(f).get("studio_root")
+        return v if isinstance(v, str) else ""
+    except (OSError, ValueError, AttributeError):
+        return ""
+
+
 def forbidden_roots():
     """開發用的電腦上真資料所在的位置：網站根目錄絕不能落在這些底下（總監 12-04 硬限制）。"""
-    roots = [os.path.join(os.path.expanduser("~"), "Downloads", "遠端下載"), "D:\\Studio"]
-    return [r for r in roots if os.path.isdir(r)]  # 只在真的有這些資料夾的電腦（開發機）上擋；別台沒有就不影響
+    roots = [os.path.join(os.path.expanduser("~"), "Downloads", "遠端下載"), _dev_studio_root()]
+    return [r for r in roots if r and os.path.isdir(r)]  # 只在真的有這些資料夾的電腦（開發機）上擋；別台沒有就不影響
 
 
 def _inside(path, root):
@@ -524,8 +536,9 @@ def main():
         cfg = build_config(console_dir, ans, gh, ln)
         print("設定檔：%s" % path)
         print("  名字：%s；工作室資料夾：%s；網站資料夾：%s" % (ans["owner"], ans["studio_root"], ans["site_root"]))
-        print("  GitHub：%s；Linear：%s；開工作：用本機的 Claude Code（不靠 Herdr；%s）" % ("開" if gh else "關", "開" if ln else "關",
-              "工作頁模式" if ans["backend"] == "jobs" else "橋樑"))
+        print("  GitHub：%s；Linear：%s；開工作：%s" % ("開" if gh else "關", "開" if ln else "關",
+              "用本機的 Claude Code（不靠 Herdr；工作頁模式）" if ans.get("backend") == "jobs" else
+              "照這台的 Herdr 開格子（--herdr；另照 console\\herdr_addon 的說明裝附加包）" if ans.get("herdr") else "用本機的 Claude Code（不靠 Herdr；橋樑）"))
         if not write:
             print("  （這是預覽；確認後加 --write-config 才會寫入。可用 --owner、--studio-root、--site-root、--email、--port 改上面的值）")
             site_root, director, names = ans["site_root"], "總監", project_names(sys.argv)

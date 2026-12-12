@@ -5,7 +5,7 @@
 另外補 milestones.json、recall.json（總監那筆）讓頁面讀得到、不出 404 紅字（G4、G5）。
 
 只在設定檔明寫了 paths.site_root（或環境變數 CONSOLE_ROOT）是完整路徑時才動手；
-落在開發用電腦真資料的位置（~\\Downloads\\遠端下載、D:\\Studio，這兩個資料夾存在時）一律不寫。
+落在開發用電腦真資料的位置（~\\Downloads\\遠端下載、dev_defaults.json 記的工作室資料夾，存在時）一律不寫。
 """
 import json
 import os
@@ -20,8 +20,8 @@ WELCOME = "這裡是專案控制台。左邊直接打字跟我說話；右邊是
 
 
 def _forbidden():
-    roots = [os.path.join(os.path.expanduser("~"), "Downloads", "遠端下載"), "D:\\Studio"]
-    return [r for r in roots if os.path.isdir(r)]
+    roots = [os.path.join(os.path.expanduser("~"), "Downloads", "遠端下載"), _cfg.dev_root_or_none() or ""]   # 12-09：開發機的位置讀 dev_defaults.json
+    return [r for r in roots if r and os.path.isdir(r)]
 
 
 def _inside(path, root):
