@@ -50,7 +50,8 @@ def _handle(h):
             with open(os.path.join(HERE, "setup.html"), "rb") as f:
                 jobs_api._send(h, f.read(), ctype="text/html; charset=utf-8")
         elif action == "status":
-            jobs_api._send(h, dict(_status(one("fresh") == "1"), console=hasattr(h, "_console_auth"), access=jobs_api.access_mode(h), off=jobs_api.off_msg() if jobs_api.actions_off() else ""))  # console：掛在中控台裡
+            jobs_api._send(h, dict(_status(one("fresh") == "1"), console=hasattr(h, "_console_auth"), access=jobs_api.access_mode(h), off=jobs_api.off_msg() if jobs_api.actions_off() else "",
+                                       codex_used=jobs_api.backend() in ("bridge", "herdr")))  # 12-14 總監：工作頁模式還沒接 Codex，設定頁標「即將支援」、不給連接鈕  # console：掛在中控台裡
         elif action == "folders":
             jobs_api._send(h, {"folders": jobs_core.folders()})
         elif action == "login":
@@ -122,7 +123,8 @@ def _wizard(h, action, one):
             items = _wstate(one("fresh") == "1")
             roles, saved = wizard_core.load_roles()
             send(h, {"writable": ok, "why": why, "folders_ok": wizard_core.folders_writable()[0], "items": items, "folders": jobs_core.folders(), "roles": roles, "roles_saved": saved,
-                     "allow_full": wizard_core.allow_full(), "bridge_url": str(wizard_core._cfg("pane_backend.bridge_url", "http://127.0.0.1:8890")), "codex_ok": any(i["id"] == "codex" and i["st"] == "on" for i in items), "accounts": wizard_core.account_plan(),
+                     "allow_full": wizard_core.allow_full(), "bridge_url": str(wizard_core._cfg("pane_backend.bridge_url", "http://127.0.0.1:8890")), "codex_ok": any(i["id"] == "codex" and i["st"] == "on" for i in items),
+                     "codex_used": jobs_api.backend() in ("bridge", "herdr"), "accounts": wizard_core.account_plan(),
                      "sys_templates": [t for t in wizard_core.templates_for([]) if t.get("kind") != "精靈試傳"],
                      "talk_template": wizard_core.talk_text("{task}", "{name}")})
         elif action == "check":

@@ -6,7 +6,7 @@
 const QT={d:null,at:'',busy:false};
 async function qtLoad(){
   if(QT.busy)return;QT.busy=true;
-  try{const r=await fetch('home.json?t='+Date.now(),{cache:'no-store'});if(r.ok){const d=await r.json();QT.d=d&&d.quota||null;QT.u=d&&d.usage||null;QT.at=d&&d.generated_at||''}}
+  try{const d=await homeGet();QT.d=d&&d.quota||null;QT.u=d&&d.usage||null;QT.at=d&&d.generated_at||''}   // 12-14：三處共用一次讀取（v52_netslim.js）
   catch(e){/* 留著上一份；qtPane 會照資料時間標舊 */}
   finally{QT.busy=false}
   qtRepaint();
@@ -86,15 +86,6 @@ const homeRender32=homeRender;
 homeRender=function(){homeRender32();const root=document.querySelector('#pane-home .v8home');if(!root||!HOME.d)return;
   if(HOME.d.quota)QT.d=HOME.d.quota;   // 首頁資料比較新就用首頁的
   const outs=[];
-  for(const card of root.querySelectorAll('.v8pcard')){const ps=card.querySelector('.panes');if(!ps)continue;
-    const items=(HOME.d.projects&&HOME.d.projects.items||[]).find(p=>p.name===(card.querySelector('.nm span')||{}).textContent);
-    const cl=[];
-    for(const s of [...ps.children]){const pane=(s.title||'').split('：')[0];if(!pane||!s.title)continue;
-      const x=items&&(items.panes||[]).find(v=>v.pane===pane);const q=qtPane(pane,x&&x.account);cl.push({pane,account:x&&x.account});
-      if(QT.open){s.appendChild(qtChip(q,true));const w2=qtWas(q);if(w2)s.appendChild(w2)}
-      if(q.out){s.classList.add('v32out');ps.prepend(s)}}
-    if(cl.length){const r=el('div','v32cs');r.appendChild(qtSum(cl));const t=qtTg();r.appendChild(t);
-      r.onclick=e=>{e.stopPropagation();qtToggle()};ps.after(r)}}
   // 最上面一條：所有開著的格子（含總監、產圖工作室這些不在專案卡上的）裡額度用完的
   const BP=HOME.d.panes&&HOME.d.panes.by_project||{};
   for(const [proj,list] of Object.entries(BP))for(const x of list||[]){const q=qtPane(x.pane,x.account);if(q.out)outs.push({pane:x.pane,label:x.label,acc:x.account,q,proj})}

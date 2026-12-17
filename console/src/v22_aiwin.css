@@ -72,3 +72,7 @@
 .v22aw .v36stale{background:color-mix(in srgb,var(--no,#e0705f) 22%,var(--bg,#111));color:var(--text)}
 .v22aw.v36old .row,.v22aw.v36old .grp{opacity:.5}
 .v22aw .sel small.eff{display:block;color:var(--muted);font-size:12px;margin-top:2px}
+/* 12-14：自己填型號（任選模型第一層） */
+.v22aw .sel .awcustrow{display:flex;gap:6px;margin-top:6px;align-items:center}
+.v22aw .sel .awcustrow input{flex:1;min-width:0;font:inherit;font-size:13px;padding:5px 8px;border:1px solid var(--line2);border-radius:8px;background:var(--bg);color:var(--text)}
+.v22aw .sel .awcustrow .btn{white-space:nowrap}

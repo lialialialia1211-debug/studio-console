@@ -87,8 +87,26 @@ function colComment(c){
   if(u){const a=el('a','',c.cut?'到原站看全文':'到原站看這則');a.href=u;a.target='_blank';a.rel='noopener noreferrer';m.appendChild(a)}
   if(m.childNodes.length)w.appendChild(m);
   return w}
+// 12-14：清單用瘦身資料；點開（詳細區、待我處理的展開）時向 detail 要這一件的完整內容（說明、全部留言、網址、作者與審查人），
+// 拿到後合併再畫。讀不到（例如別的頁面看本人直接對接的專案，伺服器回 403）就照瘦身資料畫，1 分鐘後才再試
+const COL_DET={};
+function colFull(x,it){
+  const k=it.key+'|'+colObj(x),c=COL_DET[k];
+  if(c&&c.x&&c.upd===x.updated)return Object.assign({},x,c.x);
+  if(!(c&&(c.busy||(c.err&&Date.now()-c.at<60000)))){
+    COL_DET[k]={busy:true,x:c&&c.x,upd:c&&c.upd};
+    fetch('/__mods/collab/api/detail?project='+encodeURIComponent(S.p)+'&item='+encodeURIComponent(it.key)+'&obj='+encodeURIComponent(colObj(x)),{cache:'no-store'})
+      .then(r=>r.ok?r.json():Promise.reject(r.status)).then(j=>{if(!j||typeof j!=='object'||j.error)throw 'bad';COL_DET[k]={x:j,upd:x.updated};colRerender()})
+      .catch(st=>{COL_DET[k]={err:true,priv:st===403,at:Date.now(),x:c&&c.x,upd:c&&c.upd};if(st===403)colRerender()})}
+  return c&&c.x?Object.assign({},x,c.x):x}
 function colDetail(x,it){
+  x=colFull(x,it);
   const d=el('div','v46open'),isPR=x.n!=null;
+  if((COL_DET[it.key+'|'+colObj(x)]||{}).priv){   // 本人直接對接的專案：別的頁面只拿得到件數與狀態（伺服器 403）
+    const pv=el('div','v8faint','作者、說明與留言原文只在「'+(it.name||it.key)+'」自己的頁面顯示，下面只有件數與狀態。');
+    const pj=PROJECTS.find(p=>p.path===it.console);
+    if(pj){const a=el('button','mini','到那個專案頁看');a.type='button';a.onclick=e=>{e.stopPropagation();switchProject(pj.path)};pv.appendChild(document.createTextNode(' '));pv.appendChild(a)}
+    d.appendChild(pv)}
   const to=isPR?[...(x.to||[]),...(x.reviewers||[]).map(r=>r+'（審查）')].filter(Boolean):(x.who?[x.who]:[]);
   const fl=el('div','f');
   for(const [k,v] of [['建立',(x.by||'不明')+'，'+fmtT(x.created)],['最後更新',fmtT(x.updated)],[isPR?'指定與審查':'指定給',to.length?to.join('、'):'沒指定人'],['跟我們的關係',(colOff(x)?'跟我們無關（不送主企劃、不算新意見）：':x.ours_mode==='unknown'?'判斷不了（照舊送主企劃）：':'有關：')+((x.ours_why||[]).join('、')||'（舊資料，沒有判斷）')],
@@ -159,6 +177,13 @@ function colTopRow(x,it,names){
   r.appendChild(wl);
   if(COL.open.has(id))r.appendChild(colDetail(x,it));
   return r}
+// 12-17 總監大掃除：「程式」分頁（主線、分支、檢查結果）不再佔選單，從這裡的連結進
+function colCode(){
+  const m=(typeof MD==='object'&&MD.list||[]).find(x=>x.name==='code');if(!m)return null;
+  const ps=PROJECTS.filter(p=>!p.readonly&&(m.projects.includes('*')||m.projects.includes(p.path)));if(!ps.length)return null;
+  const w=el('div','v46hint v46code','看程式（主線、分支與檢查結果）：');
+  ps.forEach((p,i)=>{if(i)w.append('、');const a=el('a','',p.name||p.path);a.href='#p='+encodeURIComponent(p.path)+'&t=mod_code';a.onclick=e=>{if(e.ctrlKey||e.metaKey)return;e.preventDefault();jpGo({p:p.path,t:'mod_code'})};w.appendChild(a)});
+  return w}
 // 總覽最上面：協作區
 function colTop(names){
   const sec=el('section','v46top');sec.setAttribute('aria-label','協作');
@@ -186,6 +211,7 @@ function colTop(names){
     if(on){const l=el('div','list');for(const [x,it] of sp.rest)l.appendChild(colTopRow(x,it,names));g.appendChild(l)}
     sec.appendChild(g)}
   for(const it of colItems())for(const h of colHints(it))sec.appendChild(el('div','v46hint',pn(it)+h));
+  const cl=colCode();if(cl)sec.appendChild(cl);
   return sec}
 // 掛到總覽：協作區放最上面；有 collab 資料的專案，下方 home.json 的舊清單不再列（都在協作區與收納區裡）
 const homeRender46=homeRender;
@@ -227,28 +253,44 @@ function colTodo(){
     const v=el('button','mini',COL.open.has(id)?'收起來':'看全文');v.type='button';v.onclick=()=>{COL.open.has(id)?COL.open.delete(id):COL.open.add(id);colTodo()};bt.appendChild(v);
     if(fl.length){const b=el('button','mini','重送');b.type='button';b.onclick=()=>colPost(it.console,'resend',[colObj(x)],b);bt.appendChild(b)}
     c.appendChild(bt);
-    if(COL.open.has(id)){const d=el('div','v46open');for(const k of ext.length?ext:(x.comments||[]).filter(k=>k.role!=='bot').slice(-3))d.appendChild(colComment(k));
-      const u=colHttps(x.url);if(u){const a=el('a','',x.n!=null?'到 GitHub 看這個 PR':'到 Linear 看這張工單');a.href=u;a.target='_blank';a.rel='noopener noreferrer';d.appendChild(a)}c.appendChild(d)}
+    if(COL.open.has(id)){const d=el('div','v46open'),fx=colFull(x,it),fe=(fx.comments||[]).filter(k=>k.new);for(const k of fe.length?fe:(fx.comments||[]).filter(k=>k.role!=='bot').slice(-3))d.appendChild(colComment(k));
+      const u=colHttps(fx.url);if(u){const a=el('a','',x.n!=null?'到 GitHub 看這個 PR':'到 Linear 看這張工單');a.href=u;a.target='_blank';a.rel='noopener noreferrer';d.appendChild(a)}c.appendChild(d)}
     box.appendChild(c)}
   const lh=list.querySelector('.lh');if(lh&&lh.nextSibling)list.insertBefore(box,lh.nextSibling);else list.appendChild(box)}
 const renderTodo46=renderTodo;
 renderTodo=function(){renderTodo46.apply(this,arguments);try{colTodo()}catch(e){}};
-function colRerender(){if(S.tab==='home')homeRender();if(S.tab==='todo')colTodo()}
+function colRerender(){if(S.tab==='home')homeRender();if(S.tab==='todo'){const had=!!$('colTodo');colTodo();if(had&&!$('colTodo'))renderTodo()}}   // 12-14：協作卡全消失時整份重畫，「目前沒有要你處理的事」才會寫回
 // 資料經 collab 模組的 API 讀（/__mods/collab/api/data）：沒裝模組的電腦一次都不問（/__mods/list?all=1 看有沒有），
 // 還沒產生過資料時 API 回 none——頁面不會因為檔案不在而在主控台出紅字。
 let COL_ON=null;
+// 12-14 效能第一階段（本人 12:24「提升整個中控台的效能」；總監派）：這份資料每次約 800 KB，原本不管在哪都每 15 秒整包抓。
+// 改成只在看得到的時候抓：視窗在前景，而且在總覽分頁，或這個專案的待我處理有協作卡；最多 60 秒一次（來源本身 45～60 秒才查一次外部），
+// 切專案、切分頁或切回這個視窗時立刻補抓
+function colSeen(){
+  if(document.hidden||!S.p)return false;
+  if(typeof isMobile==='function'&&isMobile()&&$('app')&&$('app').dataset.m==='chat')return false;
+  if(S.tab==='home')return true;
+  if(S.tab==='todo')return !COL.okAt||colItems().some(x=>x.console===S.p);
+  return false}
+function colTick(force){
+  if(!colSeen())return;
+  const age=Date.now()-(COL.tryAt||0);
+  if(force){if(COL.busy)COL.again=true;else colLoad();return}   // 切專案、切分頁、切回視窗：立刻補；正在抓的那次可能是舊的，抓完再補一次
+  if(age>=60000)colLoad()}
 async function colLoad(){
-  if(COL.busy||!S.p)return;COL.busy=true;
+  if(COL.busy||!S.p)return;COL.busy=true;COL.tryAt=Date.now();
   try{
     if(COL_ON===null){const r=await fetch('/__mods/list?all=1',{cache:'no-store'});const l=r.ok?await r.json():[];COL_ON=Array.isArray(l)&&l.some(m=>m&&m.name==='collab')}
     if(!COL_ON)return;
-    const r=await fetch('/__mods/collab/api/data?project='+encodeURIComponent(S.p),{cache:'no-store'});
+    const r=await fetch('/__mods/collab/api/data?slim=1&project='+encodeURIComponent(S.p),{cache:'no-store'});   // 12-14：瘦身版約 49 KB（原本 822 KB）；點開一件時再用 colFull 補完整內容
     if(r.status===404){COL.d=null;COL.err='none'}   // 這個專案沒開模組（照舊畫面）
     else{if(!r.ok)throw new Error('http '+r.status);const d=await r.json();
       if(d&&d.none){COL.d=null;COL.err='none'}
       else{if(!d||typeof d!=='object'||!Array.isArray(d.items))throw new Error('bad');COL.d=d;COL.okAt=Date.now();COL.err=''}}}
   catch(e){COL.err=String(e&&e.message||e)}
-  finally{COL.busy=false}
+  finally{COL.busy=false;if(COL.again){COL.again=false;setTimeout(colLoad,0)}}
   const sig=JSON.stringify([COL.err,COL.d&&COL.d.items])+(S.tab==='home'?Math.floor(Date.now()/15000):'');
   if(sig!==COL.sig){COL.sig=sig;colRerender()}}
-setTimeout(colLoad,300);setInterval(colLoad,15000);
+setTimeout(colLoad,300);setInterval(()=>colTick(false),5000);
+document.addEventListener('visibilitychange',()=>{if(!document.hidden)colTick(true)});
+{let lastTab='';setInterval(()=>{const k=S.tab+'|'+S.p+'|'+(($('app')||{}).dataset||{}).m;if(k!==lastTab){lastTab=k;colTick(true)}},500)}

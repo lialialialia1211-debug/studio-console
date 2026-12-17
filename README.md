@@ -13,7 +13,7 @@ Console is a web page that runs on your own computer and puts everything that is
 - **One inbox instead of many terminals.** Anything a session needs from you shows up under "For You", with a count. Nothing gets lost in scrollback.
 - **Answer in one click.** A question arrives as a short card with two or three options. Pick one and the session carries on. Add a comment if you want, by typing or by voice.
 - **Review work without opening files.** Documents and image sets arrive as cards with **Approve** and **Needs changes** buttons. Choosing between several images is one click too.
-- **Start a job from the browser.** Pick a folder, a model (the cheapest one is the default suggestion) and a permission level such as read-only, then watch what the session says and does. The page shows roughly what each job has cost so far.
+- **Start a job from the browser.** Pick a folder, a model (Fable, Opus, Sonnet or Haiku, or type another model name; the cheapest is the default) and a permission level such as read-only, then watch what the session says and does. The page shows roughly what each job has cost so far.
 - **Several projects, one screen.** Each project has its own tab and its own chat with the session that leads it.
 - **It stays on your machine.** The page is served at 127.0.0.1 only. There is no account to create with us and no server of ours in the middle; your Claude Code talks to Anthropic exactly as it already does.
 - **English or Traditional Chinese**, switchable in Settings.
@@ -28,7 +28,10 @@ Console is a web page that runs on your own computer and puts everything that is
 
 ## What it is not (yet)
 
-This is the **minimal version**: decision cards, review cards, chat, and jobs. The fuller console the author uses has more (scheduling, usage across accounts, a mobile view); those parts are not in this release. A few extra tabs are visible but unfinished, and you can ignore them.
+This is the **minimal version**: decision cards, review cards, chat, and jobs. The fuller console the author uses has more (such as duties that wake a session at set times); those parts are not in this release. The page itself works on a phone: at phone width the layout rearranges and long sections fold away. A few extra tabs are visible but unfinished, and you can ignore them.
+
+Only Claude Code does the work for now. Codex CLI and Gemini CLI are not supported yet; Codex is the next one planned. The setup page marks Codex as "coming soon".
+
 ## 30-second install
 
 1. Install Python 3.10 or newer and Claude Code, then sign in to Claude Code.
@@ -56,7 +59,7 @@ No graphics card is needed. The console is a small Python web page; the work is 
 | System | Windows 10 or 11, 64-bit | Windows 11 Home (build 26300) |
 | Processor | Any 4-core CPU from the last several years | AMD Ryzen 9 9950X (16 cores) |
 | Memory | 8 GB for 1 to 3 sessions; 16 GB for more | 64 GB |
-| Disk | About 3 MB for this folder, plus Python and Claude Code | SSD |
+| Disk | About 4 MB for this folder, plus Python and Claude Code | SSD |
 | Graphics card | Not needed | Not used |
 | Browser | A current Chrome or Edge | Chrome |
 | Python | 3.10 or newer | 3.11.9 |
@@ -67,9 +70,10 @@ The "Minimum" column is our estimate from those measurements. Nobody has run thi
 
 ## What is in this version
 
-The minimal version has three parts:
+The minimal version has four parts:
 
 - **Decision cards.** Questions that need your answer show up as short cards.
+- **Review cards.** Documents and image sets arrive with **Approve** and **Needs changes** buttons.
 - **Chat.** Talk to each project's lead session.
 - **Task assignment.** Hand work to Claude Code sessions and watch their progress, using the jobs page.
 
@@ -111,7 +115,7 @@ This version bundles no third-party code. It can optionally use Pillow (MIT-CMU)
 - **一個收件匣，取代一堆終端機**：任何一個工作需要你回覆，都會出現在「待我處理」，旁邊有件數，不會淹沒在捲動紀錄裡。
 - **點一下就回完**：問題會變成一張短卡，附兩三個選項，選了它就繼續做。想補充可以打字或用語音留言。
 - **不用開檔案就能審**：文件和整組圖片會變成卡片，底下有「通過」和「要改」兩顆鈕；幾張圖裡挑一張也是點一下。
-- **在瀏覽器裡開工作**：選資料夾、選模型（預設建議最省的那個）、選權限（例如唯讀），然後看它說了什麼、做了什麼。頁面上看得到每件工作目前大約花了多少錢。
+- **在瀏覽器裡開工作**：選資料夾、選模型（Fable、Opus、Sonnet、Haiku，也可以自己填型號；預設是最省的那個）、選權限（例如唯讀），然後看它說了什麼、做了什麼。頁面上看得到每件工作目前大約花了多少錢。
 - **多個專案同一個畫面**：每個專案一個分頁，各自有跟帶頭那個工作的對話。
 - **東西都留在你的電腦**：網頁只開在 127.0.0.1，不用跟我們註冊帳號，中間也沒有我們的伺服器；你的 Claude Code 跟 Anthropic 的連線方式跟原本一樣。
 - **中文或英文介面**，在「設定」裡切換。
@@ -126,7 +130,10 @@ This version bundles no third-party code. It can optionally use Pillow (MIT-CMU)
 
 ## 這一版還沒有的
 
-這是**最小版**：決定卡、審核卡、對話、派工。作者自己用的完整版還有排程、跨帳號用量、手機版等等，這次沒有放進來。畫面上有幾個分頁還沒整理好，可以先不管。
+這是**最小版**：決定卡、審核卡、對話、派工。作者自己用的完整版還有定時叫醒工作的排程等等，這次沒有放進來。網頁本身可以在手機上用：手機寬度時版面會重排、長的區塊可以收起來。畫面上有幾個分頁還沒整理好，可以先不管。
+
+目前只能用 Claude Code 做事，還不支援 Codex CLI 和 Gemini CLI；Codex 是下一個要接的。設定頁上的 Codex 會標「即將支援」。
+
 ## 30 秒安裝
 
 1. 安裝 Python 3.10 以上版本和 Claude Code，並登入 Claude Code。
@@ -134,6 +141,10 @@ This version bundles no third-party code. It can optionally use Pillow (MIT-CMU)
 3. 啟動：`python start.py`
 
 瀏覽器會開出中控台。之後要停掉，打 `python start.py --stop`。要看全部選項，打 `python start.py --help`。
+
+想用點兩下的方式？照 `先讀我.txt` 一步一步做（English: `README_FIRST.txt`）。
+
+介面有繁體中文和英文，預設跟著瀏覽器的語言，隨時可以在「設定 → 語言」換。安裝和啟動時視窗裡的訊息也跟著同一個選擇（還沒選之前跟著 Windows 的顯示語言）。
 
 ## 需求
 
@@ -150,7 +161,7 @@ This version bundles no third-party code. It can optionally use Pillow (MIT-CMU)
 | 系統 | Windows 10 或 11，64 位元 | Windows 11 家用版（build 26300） |
 | 處理器 | 近幾年的四核心處理器即可 | AMD Ryzen 9 9950X（16 核心） |
 | 記憶體 | 同時開 1 到 3 個工作要 8 GB；更多要 16 GB | 64 GB |
-| 硬碟 | 這個資料夾約 3 MB，另加 Python 與 Claude Code | 固態硬碟 |
+| 硬碟 | 這個資料夾約 4 MB，另加 Python 與 Claude Code | 固態硬碟 |
 | 顯示卡 | 不需要 | 沒用到 |
 | 瀏覽器 | 新版 Chrome 或 Edge | Chrome |
 | Python | 3.10 以上 | 3.11.9 |
@@ -161,9 +172,10 @@ This version bundles no third-party code. It can optionally use Pillow (MIT-CMU)
 
 ## 這一版有什麼
 
-最小版只有三件事：
+最小版有四件事：
 
 - **決定卡**：要你回答的問題，用短卡片出現。
+- **審核卡**：文件和整組圖片，底下有「通過」和「要改」兩顆鈕。
 - **對話**：跟每個專案帶頭的那個工作講話。
 - **派工**：把工作交給 Claude Code，在工作頁看進度。
 

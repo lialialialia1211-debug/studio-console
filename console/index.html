@@ -159,31 +159,8 @@ button{cursor:pointer}
 .rvbar input,.tool input{flex:1;min-width:120px;max-width:320px}
 .rvsum{color:var(--muted);font-size:calc(13px*var(--k,1))}
 .rvsum b{color:var(--text)}
-.rcard{background:var(--panel);border:1px solid var(--line);border-radius:var(--radius);padding:14px 16px;margin-bottom:14px}
-.rcard h3{margin:0;font-size:calc(17px*var(--k,1));overflow-wrap:anywhere}
-.rmeta{color:var(--muted);font-size:calc(13px*var(--k,1));margin:2px 0 8px}
-.rst{display:inline-block;border:1px solid var(--line2);border-radius:4px;padding:0 6px;margin-right:6px;color:var(--text)}
-.rnote{white-space:pre-wrap;color:#c3c8d1;margin:0 0 10px;overflow-wrap:anywhere}
-.rzn{white-space:pre-wrap;color:#f0d6a4;margin:0 0 10px;overflow-wrap:anywhere}
-.rimgs{display:grid;grid-template-columns:repeat(auto-fill,minmax(250px,1fr));gap:12px}
-.rimg{border:1px solid var(--line);border-radius:8px;overflow:hidden;background:var(--panel2);display:flex;flex-direction:column;min-width:0}
-.rimg.done{border-color:#2f6b4b}
-.rth{background:#090a0d;height:190px;display:flex;align-items:center;justify-content:center;cursor:zoom-in;position:relative;border:0;padding:0;width:100%}
-.rth img{max-width:100%;max-height:100%;display:block}
-.rth .play{position:absolute;right:8px;bottom:8px;background:#000a;border-radius:6px;padding:2px 8px;font-size:calc(13px*var(--k,1))}
-.rlab{padding:6px 10px 0;font-size:calc(13px*var(--k,1));overflow-wrap:anywhere}
-.rlab small{color:var(--muted)}
-.rctl{padding:8px 10px 10px;display:flex;flex-direction:column;gap:6px}
-.rok{align-self:flex-start}
-.rok.on{background:var(--ok-bg);border-color:var(--ok);color:#b8f0d1;font-weight:700}
-.stale{color:var(--boss);font-size:calc(13px*var(--k,1))}
-.rctl textarea,.rcard>textarea,.rvsend textarea{width:100%;background:var(--bg);border:1px solid var(--line2);border-radius:8px;padding:8px 10px;outline:none;resize:vertical;font-size:calc(16px*var(--k,1))}
 .sv{font-size:calc(13px*var(--k,1));color:var(--faint);min-height:1em}
 .sv.pend{color:var(--boss)} .sv.err{color:var(--no)}
-.rcard label,.rvsend label{display:block;font-size:calc(13px*var(--k,1));color:var(--muted);margin:10px 0 4px}
-.rvsend{background:var(--panel);border:1px solid var(--line2);border-radius:var(--radius);padding:6px 16px 14px;max-width:900px}
-.rvsend .rowx{display:flex;gap:12px;align-items:center;margin-top:10px}
-.rvsend .rowx .state{flex:1}
 
 /* 資產庫、紀錄 */
 .tool{display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin-bottom:8px}
@@ -241,9 +218,6 @@ button{cursor:pointer}
   .card .pic img{max-height:46vh}
   .foot{flex-direction:column;align-items:stretch}
   .foot .side{flex-direction:row;align-items:center;justify-content:space-between}
-  .rimgs{display:flex;overflow-x:auto;scroll-snap-type:x mandatory;gap:10px;padding-bottom:6px}
-  .rimg{flex:0 0 84%;scroll-snap-align:center}
-  .rth{height:230px}
   .docs{grid-template-columns:minmax(0,1fr);grid-template-rows:auto minmax(0,1fr)}
   .docs nav{flex-direction:row;overflow-x:auto;border-right:0;border-bottom:1px solid var(--line);padding:8px}
   .docs nav button{white-space:nowrap;border-color:var(--line2);min-height:44px}
@@ -509,7 +483,7 @@ input[type=range]::-moz-range-thumb{width:20px;height:20px;border-radius:50%;bac
 .bubble.clamp{max-height:15em;overflow:hidden;-webkit-mask-image:linear-gradient(#000 70%,transparent);mask-image:linear-gradient(#000 70%,transparent)}
 .more{align-self:flex-start;background:none;border:0;color:var(--lead);padding:2px 0;font-size:calc(13px*var(--k,1))}
 .msg.boss .more{align-self:flex-end}
-.quote{border-left:3px solid var(--line2);padding:2px 8px;margin:0 0 6px;color:var(--muted);font-size:calc(13px*var(--k,1));cursor:pointer;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:100%;display:block;background:none;border-top:0;border-right:0;border-bottom:0;text-align:left;width:100%}
+.quote{border-left:3px solid var(--line2);padding:2px 8px;margin:0 0 6px;color:var(--muted);font-size:calc(13px*var(--k,1));cursor:pointer;white-space:normal;overflow:hidden;overflow-wrap:anywhere;word-break:break-word;max-width:100%;display:block;background:none;border-top:0;border-right:0;border-bottom:0;text-align:left;width:100%}
 .mimgs{display:flex;gap:6px;flex-wrap:wrap;margin-top:6px}
 .mimgs button{background:#090a0d;border:1px solid var(--line);border-radius:6px;padding:0;overflow:hidden;cursor:zoom-in;height:120px}
 .mimgs img{height:120px;max-width:220px;display:block;object-fit:cover}
@@ -518,7 +492,10 @@ input[type=range]::-moz-range-thumb{width:20px;height:20px;border-radius:50%;bac
 .cextra:empty{display:none}
 .cextra+.composer{border-top:0}
 .creply{display:flex;gap:8px;align-items:center;color:var(--muted);font-size:calc(13px*var(--k,1))}
-.creply span{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.creply span{flex:1;min-width:0;overflow:hidden;white-space:normal;overflow-wrap:anywhere;word-break:break-word;display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;line-clamp:2}
+/* 12-14 本人 12:25「點選你的留言用 回覆 文字會超出框框外」：引用一律在框內換行（長網址、路徑也斷），最多兩行加省略；泡泡不超過訊息欄寬 */
+.quote>span{display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;line-clamp:2;overflow:hidden}
+.msg .bubble{max-width:100%;min-width:0;box-sizing:border-box}
 .cfiles{display:flex;gap:8px;flex-wrap:wrap}
 .cfile{position:relative}
 .cfile img{height:64px;width:64px;object-fit:cover;border-radius:6px;border:1px solid var(--line2);display:block}
@@ -1007,25 +984,6 @@ body{font-size:calc(14.5px*var(--k,1));line-height:1.65}
 .v8home{padding:18px clamp(20px,2.6vw,36px) 40px;display:grid;grid-template-columns:minmax(0,1fr) 340px;gap:4px 28px;align-content:start}
 .v8hhead{grid-column:1/-1;display:flex;flex-wrap:wrap;gap:4px 14px;font-size:calc(13px*var(--k,1));color:var(--faint);margin-bottom:12px}
 .v8hmain,.v8hside{min-width:0}
-.v8pcard{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:2px 16px;align-items:center;width:100%;text-align:left;font:inherit;color:inherit;background:var(--panel);border:1px solid var(--line);border-radius:var(--radius);padding:14px 18px;margin-bottom:10px;transition:border-color .15s,background .15s}
-.v8pcard.go{cursor:pointer}
-.v8pcard.go:hover,.v8pcard.go:focus-visible{border-color:var(--line2);background:var(--raise);outline:0}
-.v8pcard .nm{display:flex;align-items:center;gap:9px;font-size:calc(16px*var(--k,1));font-weight:700;min-width:0;flex-wrap:wrap}
-.v8pcard .nm i{flex:none;width:10px;height:10px;border-radius:50%;background:var(--c)}
-.v8pcard .nm small{font-size:calc(13px*var(--k,1));font-weight:500;color:var(--muted);border:1px solid var(--line2);border-radius:9px;padding:0 8px}
-.v8pcard .st{grid-column:1;font-size:calc(13px*var(--k,1));color:var(--muted);min-width:0;overflow-wrap:anywhere}
-.v8pcard .st:empty{display:none}
-.v8pcard .gol{grid-row:1/3;grid-column:2;display:flex;align-items:center;gap:10px;color:var(--faint);font-size:calc(13px*var(--k,1));white-space:nowrap}
-.v8pcard .v8n{position:static;display:inline-block;min-width:19px;height:19px;line-height:19px;padding:0 6px;border-radius:10px;text-align:center;font-style:normal;font-size:calc(13px*var(--k,1));font-weight:700;background:var(--boss);color:#1d1606}
-.v8pcard .v8n.zero{background:var(--raise);color:var(--faint)}
-.v8pcard .panes{grid-column:1/3;display:flex;flex-wrap:wrap;gap:6px 14px;margin-top:8px;padding-top:9px;border-top:1px solid var(--line);font-size:calc(13px*var(--k,1));color:var(--muted)}
-.v8pcard .panes span{display:flex;align-items:center;gap:6px}
-.v8pcard .d{width:7px;height:7px;border-radius:50%;background:var(--faint)}
-.v8pcard .d.busy{background:var(--ok)}
-.v8pcard .d.sh{background:transparent;border:1px solid var(--faint)}
-.v8arch{display:flex;flex-wrap:wrap;gap:6px 8px}
-.v8arch span{font-size:calc(13px*var(--k,1));color:var(--muted);background:var(--panel);border-radius:12px;padding:2px 11px}
-.v8arch .key{color:var(--boss)}
 .v8hside section{margin-bottom:26px}
 .v8q{margin-bottom:12px}
 .v8q .l{display:flex;justify-content:space-between;gap:8px;font-size:calc(13px*var(--k,1))}
@@ -1075,8 +1033,6 @@ body{font-size:calc(14.5px*var(--k,1));line-height:1.65}
 
 @media (max-width:899px){
   .v8home{padding:14px 12px 30px;gap:4px}
-  .v8pcard{padding:12px 14px}
-  .v8pcard .nm{font-size:calc(15px*var(--k,1))}
   .tabs .v8wide{display:none!important}
   #pane-play.on{overflow:auto}
   .v8play{display:block;height:auto}
@@ -1088,7 +1044,6 @@ body{font-size:calc(14.5px*var(--k,1));line-height:1.65}
 .v11u .v35old{color:var(--warn,#e3ad55);font-size:calc(13px*var(--k,1));margin:-1px 0 2px}
 .v11u .r.v35s .bar,.v11u .r.v35s b{opacity:.45}
 /* 盤點第 7 件（12-05）：首頁卡片的等指示紫點 */
-.v8pcard .d.wait{background:#a98bf0}
 /* 盤點第 9 件（12-05）：試玩有新版的提示 */
 .v8play .ver .v36new{flex-basis:100%;order:9;color:var(--warn,#e3ad55);font-size:calc(13px*var(--k,1))}
 .v8play .ver .v36new button{margin-left:8px;padding:2px 10px;border-radius:6px;border:1px solid currentColor;background:transparent;color:inherit;cursor:pointer}
@@ -1153,11 +1108,6 @@ body{font-size:calc(14.5px*var(--k,1));line-height:1.65}
 .v9mss li.ok i{background:var(--ok);border-color:var(--ok);color:#0f1a14}
 .v9faint{color:var(--faint);font-size:calc(13px*var(--k,1));margin-top:6px}
 /* 首頁專案卡 */
-.v8pcard .v9pms{grid-column:1/3;margin-top:8px;min-width:0}
-.v9pms .t{display:flex;flex-wrap:wrap;align-items:baseline;gap:2px 8px;font-size:calc(13px*var(--k,1));color:var(--muted);margin-bottom:4px;min-width:0}
-.v9pms .lb{color:var(--faint)}
-.v9pms .nm{color:var(--text);font-weight:700;min-width:0;overflow-wrap:anywhere}
-.v9pms .pc{margin-left:auto}
 /* 網站與社群 */
 .v9grow .v9gh{margin:12px 0 4px;font-size:calc(13px*var(--k,1));font-weight:700;color:var(--text)}
 .v9grow .v8h3+.v9gh{margin-top:0}
@@ -1221,15 +1171,6 @@ body.v10ro .composer{display:none!important}
 .v11u .bar i.warm{background:#e3ad55}
 .v11u .bar i.hot{background:#e0625a}
 .v11u.v11pc .r{grid-template-columns:46px 1fr 40px 98px}
-.v12since{margin:0 0 18px}
-.v12since .row{border:1px solid var(--line2,#2a313c);border-radius:10px;padding:10px 14px;margin:8px 0;background:var(--panel,#161b22)}
-.v12since .row.go{cursor:pointer}.v12since .row.go:hover{border-color:#e3ad55}
-.v12since .row b{font-weight:600;margin-right:12px}
-.v12since .bits{display:inline-flex;gap:8px;flex-wrap:wrap;vertical-align:middle}
-.v12since em{font-style:normal;font-size:calc(13px*var(--k,1));padding:1px 9px;border-radius:999px;background:#232a34;color:var(--text)}
-.v12since em.w{background:#e3ad55;color:#1a1408;font-weight:600}.v12since em.dim{color:var(--muted);background:none;padding-left:0}
-.v12since .note{margin-top:6px;font-size:calc(14px*var(--k,1));color:var(--muted)}.v12since .note a{color:#e3ad55}
-.v12since .none{color:var(--muted);padding:6px 0}
 .v8play .fb.fbt .h{display:flex;gap:8px;align-items:baseline;flex-wrap:wrap}
 .v8play .fb.fbt .h i{font-style:normal;color:#e3ad55;font-variant-numeric:tabular-nums;font-weight:600}
 .v8play .fb.fbt .h small{color:var(--faint);font-size:calc(13px*var(--k,1));margin-left:auto}
@@ -1556,6 +1497,10 @@ html[data-theme] .v10pn .d.wait{background:#a98bf0}
 .v22aw .v36stale{background:color-mix(in srgb,var(--no,#e0705f) 22%,var(--bg,#111));color:var(--text)}
 .v22aw.v36old .row,.v22aw.v36old .grp{opacity:.5}
 .v22aw .sel small.eff{display:block;color:var(--muted);font-size:calc(13px*var(--k,1));margin-top:2px}
+/* 12-14：自己填型號（任選模型第一層） */
+.v22aw .sel .awcustrow{display:flex;gap:6px;margin-top:6px;align-items:center}
+.v22aw .sel .awcustrow input{flex:1;min-width:0;font:inherit;font-size:calc(13px*var(--k,1));padding:5px 8px;border:1px solid var(--line2);border-radius:8px;background:var(--bg);color:var(--text)}
+.v22aw .sel .awcustrow .btn{white-space:nowrap}
 /* ================= v23（12-04 工作單 16）：系統提醒畫成灰色一行 ================= */
 .msg.sys.nudge{border-left-color:var(--line2);opacity:.8}
 .msg.sys.nudge .bubble{color:var(--faint)}
@@ -1670,8 +1615,6 @@ html[data-theme] .v10pn .d.wait{background:#a98bf0}
 .v10pn .c .v32q{display:block;margin-left:14px}
 .v10pn .c.v32out{border-color:var(--no)}
 /* 首頁專案卡 */
-.v8pcard .panes>span .v32q{display:block;margin-left:14px;font-size:calc(13px*var(--k,1))}
-.v8pcard .panes>span.v32out{color:var(--text)}
 .v32top{border:1px solid var(--no);border-radius:var(--radius);background:var(--no-bg);padding:10px 14px;margin:0 0 14px}
 .v32top>b{display:block;color:var(--no);font-size:calc(14px*var(--k,1));margin-bottom:4px}
 .v32top .r{display:flex;flex-wrap:wrap;gap:4px 10px;align-items:baseline;font-size:calc(13.5px*var(--k,1));padding:2px 0}
@@ -1697,10 +1640,6 @@ html[data-theme] .v10pn .d.wait{background:#a98bf0}
 .v10pn .lb{cursor:pointer}
 .v32tg{margin-left:auto;background:none;border:1px solid var(--line);color:var(--muted);border-radius:6px;padding:2px 8px;font:inherit;font-size:calc(13px*var(--k,1));cursor:pointer;white-space:nowrap;flex:none}
 .v32tg:hover{color:var(--text)}
-.v8pcard .v32cs{display:flex;align-items:center;gap:8px;margin-top:6px;font-size:calc(13px*var(--k,1));cursor:pointer;min-width:0}
-.v8pcard .v32cs .v32sum{flex:1 1 auto;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
-.v8pcard .v32cs .v32q{font-size:calc(13px*var(--k,1))}
-.v8pcard .v32cs .v32tg{font-size:calc(13px*var(--k,1));padding:1px 7px}
 @media (max-width:899px){
   .v10pn.v32s .lb::after{content:none}
   .v10pn.v32s{flex-wrap:nowrap}
@@ -1812,26 +1751,13 @@ html[data-theme] .v28hero{display:block;grid-column:1/-1;padding:6px 0 22px}
 .v28lnk{border:0;background:none;color:var(--link);font:inherit;font-size:calc(15px*var(--k,1));cursor:pointer;padding:0}
 html[data-theme] .v8hhead{color:var(--faint)}
 html[data-theme] .v8h3{color:var(--text);font-size:calc(20px*var(--k,1));font-weight:800;letter-spacing:.04em;margin:6px 0 12px}
-html[data-theme] .v8hside .v8h3,html[data-theme] .v12since .v8h3{font-size:calc(13px*var(--k,1));font-weight:600;color:var(--faint);letter-spacing:.06em}
-html[data-theme] .v12since .row{background:var(--panel);border:0;border-radius:var(--radius);box-shadow:var(--shadow);padding:12px 18px}
-html[data-theme] .v12since .row.go:hover{border-color:transparent;background:var(--raise)}
-html[data-theme] .v12since em{background:var(--raise);color:var(--text)}
-html[data-theme] .v12since em.w{background:var(--boss-bg);color:var(--boss)}
-html[data-theme] .v12since .note a{color:var(--link)}
-html[data-theme] .v8pcard{background:var(--panel);border:0;border-radius:var(--radius);box-shadow:var(--shadow);padding:16px 20px}
-html[data-theme] .v8pcard.go:hover,html[data-theme] .v8pcard.go:focus-visible{background:var(--panel);box-shadow:var(--shadow),0 0 0 2px var(--blue)}
-html[data-theme] .v8pcard .gol{color:var(--link)}
-html[data-theme] .v8pcard .v8n{background:var(--boss-bg);color:var(--boss);border-radius:8px;min-width:0;padding:0 8px}
-html[data-theme] .v8pcard .v8n.zero{background:var(--raise);color:var(--faint)}
-html[data-theme] .v8pcard .panes{border-top:1px solid var(--line)}
+html[data-theme] .v8hside .v8h3{font-size:calc(13px*var(--k,1));font-weight:600;color:var(--faint);letter-spacing:.06em}
 html[data-theme] .v8none{background:var(--panel);border:0;border-radius:var(--radius);box-shadow:var(--shadow)}
 html[data-theme] .v8gpu{background:var(--panel);border:0;border-radius:var(--radius);box-shadow:var(--shadow)}
 html[data-theme] .v8bad{color:var(--no)}
 html[data-theme] .v8q .bar{background:var(--raise)}
 html[data-theme] .v8q .bar i{background:var(--blue)}
 html[data-theme] .v8q .bar i.hot{background:var(--boss)}
-html[data-theme] .v8arch span{background:var(--panel)}
-html[data-theme] .v8arch .key{color:var(--boss)}
 html[data-theme] .v11u .bar{background:var(--raise)}
 html[data-theme] .v11u .bar i{background:var(--blue)}
 html[data-theme] .v11u .bar i.warm{background:var(--boss)}
@@ -1999,9 +1925,6 @@ html[data-layout=apple][data-theme=light] .alqc .k em{--al-wait:#9A3F00}
 .alqc .s{font-size:calc(13px*var(--k,1));color:var(--muted);display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
 /* 各段標題與卡片 */
 html[data-layout=apple] .v8hmain .v8h3{font-size:calc(22px*var(--k,1));font-weight:800;letter-spacing:.04em;color:var(--title);margin:28px 0 12px}
-html[data-layout=apple] .v8pcard{border-radius:var(--al-radius);box-shadow:var(--shadow);padding:18px 20px;margin-bottom:12px;transition:transform .3s}
-html[data-layout=apple] .v8pcard.go:hover{transform:translateY(-3px)}
-html[data-layout=apple] .v12since .row{border-radius:12px}
 html[data-layout=apple] .v8hside section{background:var(--panel);border:1px solid var(--line);border-radius:var(--al-radius);box-shadow:var(--shadow);padding:16px 18px;margin-bottom:16px}
 html[data-layout=apple] .v8hside .v8h3{margin-top:0}
 html[data-layout=apple] .v8hside{padding-top:2px}
@@ -2059,9 +1982,8 @@ html[data-layout=apple] .stage:has(#pane-home.on) .v10pn{display:none}
   .altb td{padding:0;border:0}
   .altb td.a{grid-column:1/-1;font-size:calc(13px*var(--k,1))}
 }
-@media (prefers-reduced-motion:reduce){.alqc,html[data-layout=apple] .v8pcard{transition:none}}
+@media (prefers-reduced-motion:reduce){.alqc{transition:none}}
 /* 淺色下兩處原本（v28）對比只有 4.4、4.26 的字，蘋果風裡加深 */
-html[data-layout=apple][data-theme=light] .v8pcard .v8n.zero{color:var(--muted)}
 html[data-layout=apple][data-theme=light] .v8gpu .on{color:#1E6B2B}
 /* 12-05 合併：各格狀態表接 v32 額度（預設一排摘要，展開才有表） */
 .alpanes .alqsum{display:flex;align-items:center;gap:10px;margin:0 0 12px;cursor:pointer;min-width:0;font-size:calc(14px*var(--k,1))}
@@ -2071,21 +1993,6 @@ html[data-layout=apple][data-theme=light] .v8gpu .on{color:#1E6B2B}
 .alpanes .altb tr.v32out td.l{color:var(--no)}
 /* 盤點第 7 件（12-05）：各格狀態表的等指示 */
 .alchip.wait{background:rgba(169,139,240,.18);color:#8f6fe0}
-/* v34（12-05）：開發者待辦——頂端「＋記一筆」與彈出的小框 */
-.top .mini.dtnote{border-color:var(--boss,#e3ad55);color:var(--boss,#e3ad55);background:var(--boss-bg,#2f2717);font-weight:700;white-space:nowrap}
-.dtp{position:fixed;right:12px;width:min(460px,calc(100vw - 24px));background:var(--raise,#1f242d);border:1px solid var(--line2,#2a313c);border-radius:12px;padding:12px;z-index:70;box-shadow:0 12px 32px rgba(0,0,0,.5)}
-.dtp .dth{color:var(--muted);font-size:calc(13px*var(--k,1));margin-bottom:8px}
-.dtp .dtr{display:flex;gap:8px;align-items:center}
-.dtp input{flex:1;min-width:0;min-height:44px;border-radius:10px;border:1px solid var(--line2,#2a313c);background:var(--panel,#141820);color:var(--text);font:inherit;font-size:calc(16px*var(--k,1));padding:0 12px}
-.dtp .mic12{margin:0;height:44px}
-.dtp .dts{min-height:44px;min-width:56px}
-.dtp .dtm{color:var(--muted);font-size:calc(13px*var(--k,1));min-height:1em;margin-top:6px}
-.dtp .dtm:empty{display:none}
-@media (max-width:899px){
-  html[data-layout=apple] .top #dtNote{flex:none;min-height:44px;padding:0 8px}
-}
-html[data-theme] .dtp{background:var(--raise);border-color:var(--line2)}
-html[data-theme] .dtp input{background:var(--panel);border-color:var(--line2);color:var(--text)}
 /* v35（12-05，本人 01:52 iPhone 回報、總監派）：手機鍵盤與試玩。電腦寬度一條都不生效。 */
 @media (max-width:899px){
   /* 畫面與蓋滿可視區的各層都跟著可視區的位移與高度（同一份 --vvt／--vvh，由 base 的 vvSync 算）。
@@ -2101,21 +2008,17 @@ html[data-theme] .dtp input{background:var(--panel);border-color:var(--line2);co
   body.pfson .dock15{display:none!important}
   /* 鍵盤開著時，對話上方「某案 主企劃」那一列也收起（跟底部列一樣），讓輸入框上面多看得到一則；頂端專案列留著，知道在哪個案 */
   body.kb #v8who{display:none!important}
-  /* 「原本的」版面頂端兩排：鍵盤開著時第二排（說明／離線／記一筆／設定）收起，只留專案列（總監 12-05 補改）。蘋果風只有一排，不動 */
+  /* 「原本的」版面頂端兩排：鍵盤開著時第二排（說明／離線／設定）收起，只留專案列（總監 12-05 補改）。蘋果風只有一排，不動 */
   html:not([data-layout=apple]) body.kb .top>:not(.projs):not(.projsel){display:none!important}
-  /* 蘋果風頂端一行：專案列可左右滑（不再被「離線」蓋住），目前專案自動捲進來；離線提示與記一筆照留 */
+  /* 蘋果風頂端一行：專案列可左右滑（不再被「離線」蓋住），目前專案自動捲進來；離線提示照留 */
   html[data-layout=apple] .projs{overflow-x:auto;overflow-y:hidden;scrollbar-width:none;flex-wrap:nowrap}
   html[data-layout=apple] .projs::-webkit-scrollbar{display:none}
   html[data-layout=apple] .projs .proj{flex:none}
-  html[data-layout=apple] #dtNote{flex:none}
   /* 離線提示在這一行只留文字（底色已是警示色），省下的寬度讓較長的專案名整顆放得下 */
   html[data-layout=apple] #monBtn .mdot{display:none}
   html[data-layout=apple] #monBtn{padding:0 10px}
-  html[data-layout=apple] #dtNote{padding:0 8px}
   /* 畫面診斷（設定裡一行，預設收起） */
   .v35bar{position:fixed;left:0;right:0;z-index:2147483000;pointer-events:none;background:rgba(0,0,0,.82);color:#9fe0a8;font:11px/1.35 ui-monospace,Consolas,monospace;padding:2px 6px;white-space:normal}
-  /* 記一筆在手機：打字走最下面的輸入列，面板裡那一格（唯讀的鏡像）收起，畫面上只有一個輸入框 */
-  body.dk15on #dtP .dtr{display:none}
   .v35diag{font:13px/1.6 ui-monospace,Consolas,monospace;color:var(--muted);white-space:pre-wrap;margin-top:6px}
 }
 .pfsbar{display:none}
@@ -2136,8 +2039,6 @@ html[data-theme] .dtp input{background:var(--panel);border-color:var(--line2);co
   .ask.txt>.foot{position:static;background:none;padding:8px 0 16px;margin-top:0}
 }
 /* v37（12-05，開工清單 P6）：主線檢查沒過或跑不起來，首頁專案卡上一條紅標。沒有這種情況時不出現，畫面不變 */
-.v8pcard .v37gate{display:block;margin-top:6px;padding:3px 8px;border-radius:6px;background:var(--no-bg,#381d1a);color:var(--no,#e0705f);font-size:calc(13px*var(--k,1));line-height:1.5;word-break:break-word}
-html[data-theme] .v8pcard .v37gate{color:var(--no-ink,var(--no));border-radius:8px}
 /* v37（12-05）：試玩旁邊的數值欄。只有有數值表的專案才會有 .v37row，其他專案一條都不生效 */
 .v8play .v37row{display:flex;flex:1;min-height:0;position:relative}
 .v8play .v37row>.frame{flex:1;min-width:0}
@@ -2322,7 +2223,6 @@ html[data-theme] .v8pcard .v37gate{color:var(--no-ink,var(--no));border-radius:8
 .cfwarn{padding:6px 16px;background:#5a1e1e;color:#ffd9d9;font-size:calc(13px*var(--k,1));line-height:1.5;border-bottom:1px solid #8a3434}
 .cfwarn[hidden]{display:none}
 /* v45（12-06）：頂列「便利貼」與輸入框（電腦從頂列掉下來、手機從下面滑出） */
-html[data-sticky] #dtNote{display:none!important}
 .top .mini.stnote{border-color:#e0b400;color:#3a2d00;background:#FFD43B;font-weight:700;white-space:nowrap}
 .stdim{position:fixed;inset:0;background:rgba(0,0,0,.45);z-index:69}
 .stp{position:fixed;right:12px;width:min(480px,calc(100vw - 24px));background:var(--raise,#1f242d);border:1px solid var(--line2,#2a313c);border-radius:14px;padding:10px 12px 12px;z-index:70;box-shadow:0 12px 32px rgba(0,0,0,.5)}
@@ -2351,12 +2251,12 @@ html[data-theme] .stp{background:var(--raise);border-color:var(--line2)}
 html[data-theme] .stp .sta{background:var(--panel);border-color:var(--line2);color:var(--text)}
 /* v46（12-06，本人 23:02 選示意版本 A、總監派）：手機頂列收放。
    只在手機寬度（頁面的手機判斷是 899px）且版面是「蘋果風」時生效；電腦寬度、「原本的」版面一條都不生效。
-   頂列右邊「N 個離線」「便利貼」（沒掛便利貼模組時是「＋記一筆」）「⋯」（還有「＋ 開新案」）收成一顆「⋯」，其餘整排給專案；點「⋯」從下面滑出抽屜。 */
+   頂列右邊「N 個離線」「便利貼」「⋯」（還有「＋ 開新案」）收成一顆「⋯」，其餘整排給專案；點「⋯」從下面滑出抽屜。 */
 #tfBtn,#tfSheet,#tfScrim,#tfTip{display:none}
 @media (max-width:899px){
   html[data-layout=apple]{--tf-fade:28px;--tf-btn:44px;--tf-badge:18px;--tf-row:52px;--tf-ic:30px;--tf-name:6.2em}
   /* 收進抽屜的：原本頂列右邊那幾顆 */
-  html[data-layout=apple] .top #monBtn,html[data-layout=apple] .top #dtNote,html[data-layout=apple] .top #stNote,html[data-layout=apple] .top #alMenu,html[data-layout=apple] .top #newProj{display:none!important}
+  html[data-layout=apple] .top #monBtn,html[data-layout=apple] .top #stNote,html[data-layout=apple] .top #alMenu,html[data-layout=apple] .top #newProj{display:none!important}
   html[data-layout=apple] .top.alopen::after{display:none}
   html[data-layout=apple] .top.alopen #helpLink,html[data-layout=apple] .top.alopen #cfg,html[data-layout=apple] .top.alopen #conn{display:none!important}
   /* 專案列：整排、可左右滑、右緣漸淡（最後一顆捲到底時不被淡掉） */
@@ -2638,11 +2538,6 @@ body.v49on .tabs .tab.v49off{display:none}
 body.v49home #v9ms,body.v49home #v10pn{display:none!important}
 
 /* 交辦：來源切換 */
-.v49src{display:flex;align-items:center;gap:6px;padding:10px 16px 6px;flex-wrap:wrap}
-.v49src button{background:none;border:1px solid var(--line2);border-radius:20px;padding:3px 12px;color:var(--muted);font-size:calc(13.5px*var(--k,1))}
-.v49src button.on{color:var(--text);border-color:var(--boss);background:var(--boss-bg);font-weight:700}
-.v49src button i{font-style:normal;margin-left:6px;color:var(--boss)}
-.v49src small{color:var(--faint);font-size:calc(13px*var(--k,1));margin-left:6px}
 
 /* 備份分頁最上面的檔案整理 */
 .v49tidy{padding:14px 20px 0;max-width:760px}
@@ -2697,7 +2592,7 @@ body.v49home #v9ms,body.v49home #v10pn{display:none!important}
 .v49row[open]>summary .chev{transform:rotate(90deg)}
 .v49row .chev{display:inline-block;transition:transform .15s}
 .v49in{padding:4px 16px 14px}
-.v49in>section,.v49in>.v8pcard,.v49in>.v13card{margin:8px 0}
+.v49in>section,.v49in>.v13card{margin:8px 0}
 .v49foot{padding:4px 2px;color:var(--faint);font-size:calc(13px*var(--k,1))}
 
 /* ---------- 手機（第二步）：頂上分頁收掉，最下面一排照 iPhone 分頁列；外觀沿用 12-05 定的骨架，只換按鈕 ---------- */
@@ -2821,7 +2716,7 @@ const TYPE={images:'審圖',doc:'文件',ask:'決定題',pick:'選圖',board:'�
 const PANES=['todo','data','log'];
 let PROJECTS=[],PROJ=null,gen=0,S=fresh('');
 function fresh(p){return {p,chatOff:0,feedOff:0,sig:'',v:'',items:[],pinned:null,tab:'todo',loaded:false,lastDay:'',
-  docs:[],docUrl:'',bossNodes:[],read:null,feed:[],assets:null,assetsV:null,docsV:null,hist:null,me:'',auth:'',
+  docs:[],docUrl:'',bossNodes:[],read:null,assets:null,assetsV:null,docsV:null,hist:null,me:'',auth:'',
   sel:null,mOpen:false,reviewDone:{},dataMode:'docs',logMode:'done',doneSel:null,doneOpen:false,hasNotes:false,hasBoard:false}}
 const api=a=>'/__console/'+enc(S.p)+'/'+a;
 // 12-07 總監：本人直接對接的專案，原話只給它自己的頁面（伺服器 console\quote_gate.py 判斷）。讀資料時在網址帶 cp＝目前專案，
@@ -2896,7 +2791,6 @@ async function boot(){
 }
 function switchProject(path){
   if(path===S.p)return;
-  rFlush();                         // 上一個專案還沒存的審圖勾選先送出去
   gen++;stop();
   const tab=S.tab||'todo',dm=S.dataMode,lm=S.logMode;
   S=fresh(path);PROJ=PROJECTS.find(p=>p.path===path);
@@ -2962,10 +2856,8 @@ function apply(d){
   const box0=$('msgs'),near0=box0.scrollHeight-box0.scrollTop-box0.clientHeight<160,first=!S.loaded;
   S.me=d.me;S.auth=d.auth;S.v=d.v;S.hasNotes=!!d.has_notes;S.hasBoard=!!d.has_board;
   if(d.chat_reset){$('msgs').textContent='';S.lastDay='';S.bossNodes=[];S.hist=null}
-  if(d.feed_reset)S.feed=[];
   S.chatOff=d.chat_next;S.feedOff=d.feed_next;
   if(d.chat.length)addChat(d.chat);
-  if(d.feed.length||d.feed_reset)S.feed.push(...d.feed);
   S.read=d.read||null;receipts();
   setStatus(d.status);
   S.reviewDone=d.review_done||{};
@@ -2975,7 +2867,7 @@ function apply(d){
     const pin=byId(S.pinned);
     if(pin&&isOpen(pin)&&(first?!isMobile():S.pinned!==was)){   // 企劃送來新項目：自動打開那一項
       // 12-04 本人：正在看一份東西時，新項目進來不可以把畫面換走。只有第一次載入、或手上沒開任何一項時才自動選；其餘只提示
-      const busy=!first&&S.sel&&S.sel!=='i:'+pin.id&&(S.sel==='full'||entries().some(e=>e.key===S.sel));
+      const busy=!first&&S.sel&&S.sel!=='i:'+pin.id&&entries().some(e=>e.key===S.sel);
       if(first||!busy)S.sel='i:'+pin.id;
       if(!first)toast('新的待處理：'+String(pin.title||'').slice(0,40),true);
     }
@@ -3092,7 +2984,7 @@ function openItem(id){   // 聊天裡的〔請看〕：還沒回的跳到待我�
   else{S.logMode='done';S.doneSel='i:'+id;S.doneOpen=true;if(isMobile())setMode('log');else setTab('log')}
 }
 
-// ---------- 一、待我處理：企劃送來的項目＋審圖台待審的項目，合成一條清單 ----------
+// ---------- 一、待我處理：企劃送來的項目（12-17 總監：審圖台不再併進來，也沒有「完整審圖台」；審圖台本身不受影響） ----------
 // 12-04：送件人照項目的 by，沒有就照專案設定的 lead（例：總監/甲案＝甲案格），都沒有才是主企劃
 const byOf=it=>String((it&&it.by)||(PROJ&&PROJ.lead)||'主企劃');
 function thumbOf(it){   // 清單列上的小縮圖：項目有圖就放第一張
@@ -3103,8 +2995,6 @@ function thumbOf(it){   // 清單列上的小縮圖：項目有圖就放第一�
 }
 function entries(){
   const out=S.items.filter(isOpen).map(i=>({key:'i:'+i.id,kind:i.type,title:i.title,at:i.created,from:byOf(i)+'送來',item:i,thumb:thumbOf(i)}));
-  for(const b of boardPending())out.push({key:'b:'+b.id,kind:'board',title:b.title||b.id,at:bTime(b),from:'審圖台',b,
-    thumb:(b.images&&b.images[0])?R.burl+b.images[0].thumb+'?v='+b.images[0].mtime:''});
   return out.sort((a,b)=>String(b.at).localeCompare(String(a.at)));
 }
 function entryBtn(e,on,click,extra){
@@ -3116,35 +3006,6 @@ function entryBtn(e,on,click,extra){
   b.onclick=click;return b;
 }
 function mBack(fn){const b=el('button','btn mback','← 回清單');b.onclick=fn;return b}
-function renderTodo(){
-  const pane=$('pane-todo');
-  if(!pane.dataset.built){pane.dataset.built='1';pane.innerHTML='<div class="split" id="tSplit"><aside class="tlist" id="tList"></aside><div class="tdetail" id="tDetail"></div></div>';$('tDetail').dataset.id=''}
-  const es=entries();
-  $('todoN').textContent=es.length?es.length:'';$('mTodoN').textContent=es.length?es.length:'';
-  if(S.sel!=='full'&&!es.some(e=>e.key===S.sel)){S.sel=(!isMobile()&&es[0])?es[0].key:null;if(!S.sel)S.mOpen=false}
-  const list=$('tList');list.textContent='';
-  const lh=el('div','lh');lh.appendChild(el('b','','待我處理'+(es.length?'（'+es.length+'）':'')));
-  if(R.data){const f=el('button','mini','完整審圖台');f.title='原本的審圖台整頁（含進度矩陣、逐格動畫、總回覆），在這一頁裡開';f.onclick=()=>{S.sel='full';S.mOpen=true;renderTodo()};lh.appendChild(f)}
-  list.appendChild(lh);
-  if(!es.length)list.appendChild(emptyBox('目前沒有要你處理的事','主企劃送東西來時，這裡會自動打開。'));
-  for(const e of es)list.appendChild(entryBtn(e,e.key===S.sel,()=>{S.sel=e.key;S.mOpen=true;renderTodo()}));
-  $('tSplit').classList.toggle('open',S.mOpen&&!!S.sel);
-  const host=$('tDetail'),back=()=>{S.mOpen=false;S.sel=isMobile()?null:S.sel;renderTodo()};
-  if(!S.sel){
-    host.dataset.id='';host.className='tdetail';host.textContent='';
-    host.appendChild(es.length?emptyBox('點左邊的一項開始處理'):emptyBox('目前沒有要你處理的事','主企劃送東西來時，這裡會自動打開。'));
-    return;
-  }
-  const cur=S.sel==='full'?null:es.find(e=>e.key===S.sel);
-  if(host.dataset.id!==S.sel){
-    host.textContent='';host.dataset.id=S.sel;
-    host.className='tdetail'+((S.sel==='full'||cur.kind==='doc')?' flush':'');
-    if(S.sel==='full')host._ui=buildFull(host,back);
-    else if(cur.kind==='board')host._ui=buildBoard(host,cur.b.id,back);
-    else host._ui=build(host,cur.item,back);
-  }
-  host._ui(cur&&(cur.item||cur.b));
-}
 function ctxRows(it){   // 一行背景＋相關項目（沒有就不顯示）
   const out=[];
   if(it.context)out.push(el('p','ctx',it.context));
@@ -3338,79 +3199,20 @@ function buildDoc(host,it,back){   // 文件也是審：下方「通過／要改
   foot.appendChild(note);foot.appendChild(pass);foot.appendChild(fix);foot.appendChild(say);wrap.appendChild(foot);
   return cur=>{if(cur)keep(note,cur.comment||'')};
 }
-function buildFull(host,back){
-  const w=el('div','docwrap'),bar=el('div','doctop');
-  bar.appendChild(mBack(back));bar.appendChild(el('h2','','完整審圖台'));
-  const x=el('button','mini','關閉');x.onclick=()=>{S.sel=null;S.mOpen=false;renderTodo();boardLoad()};bar.appendChild(x);
-  w.appendChild(bar);const f=el('iframe');f.src=R.burl;f.title='完整審圖台';w.appendChild(f);host.appendChild(w);
-  return ()=>{};
-}
-
-// ---------- 審圖台項目：直接讀寫該專案既有審圖台的資料（/__review/ 端點，格式不變） ----------
-const R={proj:null,data:null,sig:'',fb:{items:{}},pend:{},seq:0,inflight:false,failing:false,timer:0,api:'',burl:'',sending:false};
-const RK=(id,label)=>id+'\u0001'+(label==null?'':label);
+// ---------- 審圖台：只讀，給「紀錄 → 已處理」顯示以前送出過的審圖（12-17 起待我處理不再有審圖台） ----------
+const R={proj:null,data:null,sig:'',fb:{items:{}},api:'',burl:''};
 const curVer=im=>im.full+'|'+im.mtime;
 const rItems=()=>(R.data&&Array.isArray(R.data.items))?R.data.items:[];
 const rItem=id=>rItems().find(i=>i.id===id);
 function rReset(){
-  clearTimeout(R.timer);
   const dir=(PROJ&&PROJ.board)||'審圖台';
-  Object.assign(R,{proj:S.p,data:null,sig:'',fb:{items:{}},pend:{},failing:false,api:'/__review/'+enc(S.p)+'/'+enc(dir),burl:PURL()+enc(dir)+'/'});
+  Object.assign(R,{proj:S.p,data:null,sig:'',fb:{items:{}},api:'/__review/'+enc(S.p)+'/'+enc(dir),burl:PURL()+enc(dir)+'/'});
 }
 function rSrvImg(id,label){const it=R.fb.items&&R.fb.items[id];return (it&&it.images&&it.images[label])||{}}
-function rSrvItem(id){return (R.fb.items&&R.fb.items[id])||{}}
 function rEff(id,im){
-  const s=rSrvImg(id,im.label),p=R.pend[RK(id,im.label)]||{};
-  const ok=('ok' in p)?p.ok:!!s.ok,ver=('ver' in p)?p.ver:(s.ver||''),note=('note' in p)?p.note:(s.note||'');
-  return {ok,note,stale:ok&&ver!==curVer(im),fresh:ok&&ver===curVer(im)};
+  const s=rSrvImg(id,im.label);
+  return {note:s.note||'',fresh:!!s.ok&&(s.ver||'')===curVer(im)};
 }
-function rItemNote(id){const p=R.pend[RK(id,null)]||{};return ('note' in p)?p.note:(rSrvItem(id).note||'')}
-function bTime(b){const m=Math.max(0,...(b.images||[]).map(im=>+im.mtime||0));return m?isoOf(m):String(b.updated||'')}
-function bDone(b){   // 本人在控制台送出過、之後圖沒換、也沒再改 -> 不再列在待我處理
-  const d=S.reviewDone[b.id];if(!d)return false;
-  const t=Date.parse(d.at);if(!t)return false;
-  if((b.images||[]).some(im=>(+im.mtime||0)*1000>t+1000))return false;
-  const f=rSrvItem(b.id),ts=[f.updated,...Object.values(f.images||{}).map(x=>x.updated)].filter(Boolean).map(x=>Date.parse(x)||0);
-  if(ts.some(x=>x>t+1000))return false;
-  return !Object.keys(R.pend).some(k=>k.startsWith(b.id+'\u0001'));
-}
-function boardPending(){return rItems().filter(i=>(!i.status||i.status==='待審'||i.status==='主企劃審核通過')&&!bDone(i))}
-function rQueue(patch){
-  const k=RK(patch.id,patch.label);
-  R.pend[k]=Object.assign(R.pend[k]||{},patch,{_s:++R.seq});
-  clearTimeout(R.timer);R.timer=setTimeout(rFlush,700);
-  refreshBoard();
-}
-async function rFlush(){
-  clearTimeout(R.timer);
-  if(R.inflight||!R.api)return;
-  const keys=Object.keys(R.pend);if(!keys.length)return;
-  R.inflight=true;
-  const url=R.api+'/feedback',snap=keys.map(k=>[k,R.pend[k]._s]),pendRef=R.pend;
-  const patches=keys.map(k=>{const c=Object.assign({},R.pend[k]);delete c._s;if(c.label==null)delete c.label;return c});
-  try{
-    const r=await fetch(url,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({patches}),keepalive:true});
-    if(!r.ok)throw new Error('HTTP '+r.status);
-    const j=await r.json();
-    for(const [k,s] of snap)if(pendRef[k]&&pendRef[k]._s===s)delete pendRef[k];
-    if(pendRef===R.pend){R.fb=j;R.failing=false}
-  }catch(e){if(pendRef===R.pend){R.failing=true;R.timer=setTimeout(rFlush,5000)}}
-  R.inflight=false;
-  if(pendRef===R.pend){if(!R.failing&&Object.keys(R.pend).length)R.timer=setTimeout(rFlush,300);refreshBoard()}
-  else if(Object.keys(R.pend).length)R.timer=setTimeout(rFlush,300);   // 中途換了專案：新專案排隊中的照常送
-}
-async function rSaveAll(){
-  for(let i=0;i<6;i++){
-    const t0=Date.now();
-    while(R.inflight&&Date.now()-t0<20000)await new Promise(r=>setTimeout(r,120));
-    if(!Object.keys(R.pend).length)return true;
-    await rFlush();
-    if(R.failing)return false;
-  }
-  return !Object.keys(R.pend).length;
-}
-addEventListener('beforeunload',e=>{if(Object.keys(R.pend).length){rFlush();e.preventDefault();e.returnValue=''}});
-setInterval(()=>{if(S.loaded&&S.tab==='todo'&&S.sel!=='full'&&!document.hidden)boardLoad()},10000);
 async function boardLoad(){
   const g=gen;
   if(!S.loaded||!((PROJ&&PROJ.board)||S.hasBoard))return;
@@ -3420,92 +3222,11 @@ async function boardLoad(){
     const txt=await r.text();
     const f=await fetch(R.api+'/feedback?t='+Date.now(),{cache:'no-store'});
     if(g!==gen)return;
-    if(f.ok){const j=await f.json();if(g!==gen)return;if(!R.inflight)R.fb=j}
+    if(f.ok){const j=await f.json();if(g!==gen)return;R.fb=j}
     if(txt!==R.sig){R.sig=txt;R.data=JSON.parse(txt)}
-    renderTodo();if(S.tab==='log'&&S.logMode==='done')renderLog();
+    if(S.tab==='log'&&S.logMode==='done')renderLog();
   }catch(e){}
 }
-function rCount(items){
-  let tot=0,ok=0,nt=0,un=0;
-  for(const it of items)for(const im of (it.images||[])){const s=rEff(it.id,im);tot++;if(s.fresh)ok++;const hn=s.note.trim()!=='';if(hn)nt++;if(!s.fresh&&!hn)un++}
-  return {tot,ok,nt,un};
-}
-function rIndicator(e,key,updated){
-  const base=e.className.replace(/ (pend|err)/g,'');
-  if(R.pend[key]){e.className=base+(R.failing?' err':' pend');e.textContent=R.failing?'未儲存，重試中':'儲存中…'}
-  else{e.className=base;e.textContent=updated?'已儲存 '+hm(updated):''}
-}
-function buildBoard(host,id,back){
-  const i=rItem(id);
-  host.appendChild(mBack(back));
-  const box=el('div');host.appendChild(box);
-  const imgs=(i.images||[]).map((im,j)=>`<div class="rimg" data-j="${j}">
-<button class="rth" title="點一下放大"><img loading="lazy" src="${esc(R.burl+im.thumb)}?v=${esc(im.mtime)}" alt="">${im.video?'<span class="play">影片</span>':im.anim?'<span class="play">動畫</span>':''}</button>
-<div class="rlab">${esc(im.label)} <small>${im.w?`${im.w}×${im.h}`:''}</small></div>
-<div class="rctl"><button class="btn rok">沒問題</button><span class="stale" hidden>圖已更新，請重審</span>
-<textarea class="rn" rows="2" placeholder="這張要怎麼改？（沒問題可留空）" aria-label="這張的備註"></textarea><span class="sv"></span></div></div>`).join('');
-  box.innerHTML=`<div class="item-head"><span class="tag proj">${esc((PROJ&&PROJ.name)||S.p)}</span><span class="tag board">審圖</span><h2>${esc(i.title||i.id)}</h2><span class="when">來自審圖台</span></div>
-<div class="rmeta">${i.status?`<span class="rst">${esc(stTxt(i.status))}</span>`:''}${esc(i.category||'')}${i.character?' ・ '+esc(i.character):''}${i.updated?' ・ '+esc(i.updated):''}</div>
-${i.lead_note?`<div class="rnote">${esc(i.lead_note)}</div>`:''}${i.zhi_note?`<div class="rzn">${esc(OWNER)}：${esc(i.zhi_note)}</div>`:''}
-<div class="rimgs">${imgs||'<div class="rmeta">尚無圖</div>'}</div>
-<div class="rvsend" style="margin-top:16px">
-<label>這一項的整體備註</label><textarea class="in" rows="2" placeholder="整體意見" aria-label="這一項的整體備註"></textarea><span class="sv isv"></span>
-<label>送出時附帶的話（可不填）</label><textarea class="msg2" rows="2" aria-label="送出時附帶的話"></textarea>
-<div class="rowx"><span class="state bst">勾選與備註會自動存檔；按「送出」才通知主企劃</span><button class="btn primary bsend">送出給主企劃</button></div></div>`;
-  box.addEventListener('click',e=>{
-    const it=rItem(id);if(!it)return;
-    const row=e.target.closest('.rimg');
-    if(row){const j=+row.dataset.j,im=it.images[j];
-      if(e.target.closest('.rok')){rQueue({id,label:im.label,ok:!rEff(id,im).fresh,ver:curVer(im)});return}
-      if(e.target.closest('.rth'))lbOpen(it.images.map(x=>{const vid=typeof x.video==='string'?x.video:(/\.(mp4|webm)$/i.test(x.full||'')?x.full:'');
-        return {src:R.burl+(vid||x.full)+'?v='+x.mtime,video:!!vid,cap:(it.title||it.id)+'｜'+x.label+(x.anim?'（逐格動畫請按「完整審圖台」看）':'')}}),j);
-      return}
-    if(e.target.closest('.bsend'))bSubmit(id,box);
-  });
-  box.addEventListener('input',e=>{
-    const ta=e.target,it=rItem(id);if(!it||!ta.matches('textarea'))return;
-    if(ta.classList.contains('rn'))rQueue({id,label:it.images[+ta.closest('.rimg').dataset.j].label,note:ta.value});
-    else if(ta.classList.contains('in'))rQueue({id,note:ta.value});
-  });
-  host._bid=id;host._box=box;
-  refreshBoard(true);
-  return ()=>refreshBoard();
-}
-function refreshBoard(force){   // 只補狀態，不打斷正在打的字
-  const host=$('tDetail');if(!host||!host._box||host.dataset.id!=='b:'+host._bid)return;
-  const id=host._bid,it=rItem(id),box=host._box;if(!it)return;
-  box.querySelectorAll('.rimg').forEach(row=>{
-    const im=it.images[+row.dataset.j];if(!im)return;
-    const s=rEff(id,im),key=RK(id,im.label);
-    row.querySelector('.rok').classList.toggle('on',s.fresh);row.classList.toggle('done',s.fresh);
-    row.querySelector('.stale').hidden=!s.stale;
-    const ta=row.querySelector('.rn');
-    if(force||(document.activeElement!==ta&&!(R.pend[key]&&'note' in R.pend[key])))if(ta.value!==s.note)ta.value=s.note;
-    rIndicator(row.querySelector('.sv'),key,rSrvImg(id,im.label).updated);
-  });
-  const key=RK(id,null),ta=box.querySelector('textarea.in'),v=rItemNote(id);
-  if(force||(document.activeElement!==ta&&!(R.pend[key]&&'note' in R.pend[key])))if(ta.value!==v)ta.value=v;
-  rIndicator(box.querySelector('.isv'),key,rSrvItem(id).updated);
-}
-async function bSubmit(id,box){
-  if(R.sending)return;
-  const st=box.querySelector('.bst'),btn=box.querySelector('.bsend'),g=gen,it=rItem(id);
-  R.sending=true;btn.disabled=true;st.className='state bst';st.textContent='存檔中…';
-  try{
-    if(!await rSaveAll())throw new Error('勾選與備註還沒存檔成功，所以沒有送出，請再按一次');
-    st.textContent='送出中…';
-    const msg=box.querySelector('.msg2').value.trim();
-    const r=await fetch(R.api+'/submit',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({message:msg})});
-    const j=await r.json().catch(()=>null);
-    if(!r.ok||!j||!j.ok)throw new Error('伺服器回應 '+r.status+(j&&j.error?'：'+j.error:''));
-    const c=rCount([it]),title=it.title||it.id,note=rItemNote(id).trim();
-    const text='〔審圖送出〕'+title+'：'+c.ok+' 張沒問題'+(c.nt?'、'+c.nt+' 張有備註':'')+(c.un?'、'+c.un+' 張未審':'')
-      +(note?'。整體備註：'+note:'')+(msg?'。附帶的話：'+msg:'')+'（紀錄檔 '+j.file+'）';
-    if(g===gen&&await post('say',{text,kind:'review',items:[{id,title,file:j.file}]}))toast('已送出，這一項移到「紀錄」的已處理',true);
-  }catch(e){st.className='state bst err';st.textContent='送出失敗：'+e.message}
-  R.sending=false;btn.disabled=false;
-}
-
 // ---------- 二、資料：純查閱（固定文件＋資產庫） ----------
 async function loadDocs(){
   const g=gen,out=[];
@@ -3755,7 +3476,7 @@ async function aPost(a,body){   // 本人對資產的動作：寫回 assets.json
   const r=await post('asset',Object.assign({id:a.id},body));
   if(r){toast('已記下，主企劃會收到',true);S.assets=null;loadAssets()}
 }
-// ---------- 三、紀錄：已處理的項目、本人與企劃的對話（搜尋／依日期）、各格對話 ----------
+// ---------- 三、紀錄：已處理的項目、本人與企劃的對話（搜尋／依日期） ----------
 let histQ='',histDay='';
 function doneEntries(){
   const out=S.items.filter(i=>!isOpen(i)).map(i=>({key:'i:'+i.id,kind:i.type,title:i.title,closed:i.status==='closed',
@@ -3768,7 +3489,7 @@ function renderLog(){
   if(!p.dataset.built){
     p.dataset.built='1';p.textContent='';S.logDrawn='';
     const w=el('div','dwrap'),tool=el('div','tool');
-    for(const [v,t] of [['done','已處理的項目'],['chat',OWNER+' 與企劃的對話'],['feed','各格對話']]){
+    for(const [v,t] of [['done','已處理的項目'],['chat',OWNER+' 與企劃的對話']]){
       const b=el('button','chipb',t);b.dataset.v=v;b.onclick=()=>{S.logMode=v;renderLog()};tool.appendChild(b)}
     const q=el('input');q.placeholder='搜尋對話內容';q.id='lgQ';q.setAttribute('aria-label','搜尋對話');q.value=histQ;
     const d=el('select');d.id='lgDay';d.setAttribute('aria-label','日期');
@@ -3889,25 +3610,23 @@ async function loadHist(){   // 整份對話紀錄（聊天欄只留最近的，
 }
 function drawLog(){
   const box=$('lgBody');if(!box||S.logMode==='done')return;box.textContent='';box.className='dbody';
-  const chat=S.logMode==='chat';
-  const src=chat?(S.hist||[]):S.feed;
+  const src=S.hist||[];
   const days=[...new Set(src.map(m=>(m.at||'').slice(0,10)).filter(Boolean))].sort().reverse();
   const sel=$('lgDay');
-  if(sel.dataset.k!==days.join()+chat){sel.dataset.k=days.join()+chat;sel.textContent='';const o=el('option','','全部日期');o.value='';sel.appendChild(o);
+  if(sel.dataset.k!==days.join()){sel.dataset.k=days.join();sel.textContent='';const o=el('option','','全部日期');o.value='';sel.appendChild(o);
     for(const d of days){const x=el('option','',d);x.value=d;sel.appendChild(x)}
     if(!days.includes(histDay))histDay='';sel.value=histDay}
   const q=histQ.trim().toLowerCase();
-  const list=src.filter(m=>(!histDay||(m.at||'').slice(0,10)===histDay)&&(!q||((m.text||'')+(m.src||'')+(m.dst||'')+(m.who||'')).toLowerCase().includes(q)));
-  $('lgSum').textContent=(chat&&!S.hist)?'讀取中…':'共 '+src.length+' 則'+((q||histDay)?'，符合 '+list.length+' 則':'');
-  if(!src.length){box.appendChild(emptyBox(chat?'還沒有對話':'還沒有各格對話',chat?'':'各工作視窗之間的訊息會依時間列在這裡（只能看）。'));return}
+  const list=src.filter(m=>(!histDay||(m.at||'').slice(0,10)===histDay)&&(!q||((m.text||'')+(m.who||'')).toLowerCase().includes(q)));
+  $('lgSum').textContent=!S.hist?'讀取中…':'共 '+src.length+' 則'+((q||histDay)?'，符合 '+list.length+' 則':'');
+  if(!src.length){box.appendChild(emptyBox('還沒有對話'));return}
   if(!list.length){box.appendChild(emptyBox('沒有符合的紀錄'));return}
   const shown=list.slice(-600);
   if(shown.length<list.length)box.appendChild(el('div','sec','只顯示最後 600 則，請用搜尋或日期縮小範圍'));
   for(const m of shown){
     const r=el('div','feedline');
     r.appendChild(el('time','',md(m.at)+' '+hm(m.at)));
-    if(chat){const boss=m.from==='boss';r.appendChild(el('div','who'+(boss?' boss':''),boss?OWNER+(m.auth==='local'?'（本機）':''):(m.who||'主企劃')))}
-    else r.appendChild(el('div','who',(m.src||'?')+' → '+(m.dst||'?')));
+    const boss=m.from==='boss';r.appendChild(el('div','who'+(boss?' boss':''),boss?OWNER+(m.auth==='local'?'（本機）':''):(m.who||'主企劃')));
     r.appendChild(el('div','tx',m.text));
     box.appendChild(r);
   }
@@ -4375,7 +4094,7 @@ function msgNode(m){
     const go=()=>openItem(m.item);b.onclick=go;b.onkeydown=e=>{if(e.key==='Enter')go()};
     w.appendChild(b);return w;
   }
-  if(m.reply){const q=el('button','quote',(m.reply.who||'')+'：'+(m.reply.text||''));q.title='跳到被回覆的那一則';
+  if(m.reply){const q=el('button','quote');q.appendChild(el('span','',(m.reply.who||'')+'：'+(m.reply.text||'')));q.title='跳到被回覆的那一則';
     q.onclick=()=>{const t=$('msgs').querySelector('.msg[data-id="'+CSS.escape(m.reply.id)+'"]');if(t){t.scrollIntoView({block:'center'});t.classList.add('flash');setTimeout(()=>t.classList.remove('flash'),1600)}else toast('那一則在更早的訊息裡，請到「紀錄」搜尋')};b.appendChild(q)}
   if(m.text)b.appendChild(linkify(m.text));
   if(m.data&&m.data.op==='send_to_lead'&&typeof m.data.detail==='string'){  // 模組交辦：完整指令收合，預設不展開（總監 12-05）
@@ -4421,14 +4140,12 @@ function addChat(lines){
 }
 
 
-// ======================= v5：待我處理——篩選、排序、未送出、改答案、總回覆 =======================
-const T={type:'',old:false,dirty:{},want:null,gsync:null,doneType:'',doneDay:''};
+// ======================= v5：待我處理——篩選、排序、未送出、改答案 =======================
+const T={type:'',old:false,dirty:{},want:null,doneType:'',doneDay:''};
 const TKIND={review:['images','board'],doc:['doc'],ask:['ask'],pick:['pick']};
 function unsent(e){
   if(T.dirty[e.key])return true;
   if(e.kind==='images'){const it=e.item;return !!(it.overall||it.images.some(im=>im.ok!=null||im.note))}
-  if(e.kind==='board'){const f=rSrvItem(e.b.id);
-    return !!(f.note||Object.values(f.images||{}).some(x=>x.ok||x.note)||Object.keys(R.pend).some(k=>k.startsWith(e.b.id+'\u0001')))}
   return false;
 }
 function todoView(all){let es=T.type?all.filter(e=>TKIND[T.type].includes(e.kind)):all.slice();if(T.old)es.reverse();return es}
@@ -4443,10 +4160,9 @@ function renderTodo(){
     const old=byId(S.sel.slice(2)),nk=old&&old.replaced_by?'i:'+old.replaced_by:'';
     if(nk&&es.some(e=>e.key===nk)){S.sel=nk;toast('這一項已更新成新版',true)}
   }
-  if(S.sel!=='full'&&!es.some(e=>e.key===S.sel)){S.sel=(!isMobile()&&es[0])?es[0].key:null;if(!S.sel)S.mOpen=false}
+  if(!es.some(e=>e.key===S.sel)){S.sel=(!isMobile()&&es[0])?es[0].key:null;if(!S.sel)S.mOpen=false}
   list.textContent='';
   const lh=el('div','lh');lh.appendChild(el('b','','待我處理'+(all.length?'（'+all.length+'）':'')));
-  if(R.data){const f=el('button','mini','完整審圖台');f.title='原本的審圖台整頁（含進度矩陣、逐格動畫），在這一頁裡開';f.onclick=()=>{S.sel='full';S.mOpen=true;renderTodo()};lh.appendChild(f)}
   list.appendChild(lh);
   if(!S.loaded){list.appendChild(el('div','loading-box','讀取中…'));host.dataset.id='';host.className='tdetail';host.textContent='';host.appendChild(el('div','loading-box','讀取中…'));return}
   if(all.length>1){
@@ -4469,25 +4185,23 @@ function renderTodo(){
   const back=()=>{S.mOpen=false;S.sel=isMobile()?null:S.sel;renderTodo()};
   if(!S.sel){
     badges();
-    host.dataset.id='';host.className='tdetail';host.textContent='';T.gsync=null;
+    host.dataset.id='';host.className='tdetail';host.textContent='';
     host.appendChild(all.length?emptyBox('點左邊的一項開始處理','也可以用鍵盤 ↑ ↓ 切換。'):emptyBox('都處理完了','回過的項目在「紀錄」的已處理裡，可以回去看或改答案。'));
     return;
   }
-  const cur=S.sel==='full'?null:es.find(e=>e.key===S.sel);
+  const cur=es.find(e=>e.key===S.sel);
   if(host.dataset.id!==S.sel){
-    host.textContent='';host.dataset.id=S.sel;T.gsync=null;
-    host.className='tdetail'+((S.sel==='full'||cur.kind==='doc')?' flush':'');
-    if(S.sel==='full')host._ui=buildFull(host,back);
-    else if(cur.kind==='board')host._ui=buildBoard(host,cur.b.id,back);
-    else host._ui=build(host,cur.item,back);
+    host.textContent='';host.dataset.id=S.sel;
+    host.className='tdetail'+(cur.kind==='doc'?' flush':'');
+    host._ui=build(host,cur.item,back);
     host.scrollTop=0;
   }
-  host._ui(cur&&(cur.item||cur.b));
+  host._ui(cur.item);
   badges();
 }
 // 已經動過但還沒送出：看目前畫面上有沒有選取或打了字
 function dirtyCheck(){
-  const host=$('tDetail');if(!host)return;const key=host.dataset.id;if(!key||key==='full'||key.startsWith('b:'))return;
+  const host=$('tDetail');if(!host)return;const key=host.dataset.id;if(!key)return;
   const d=!!host.querySelector('.card.on,.ocard.on')||[...host.querySelectorAll('input,textarea')].some(i=>i.value.trim()&&i.value.trim()!==(i.dataset.saved||''));
   if(d!==!!T.dirty[key]){if(d)T.dirty[key]=true;else delete T.dirty[key];renderTodo()}
 }
@@ -4502,25 +4216,7 @@ document.addEventListener('click',e=>{
   e.stopImmediatePropagation();e.preventDefault();
   confirmBox('還有 '+n+' 張沒表態','沒按「可以」或「不行」的圖會記成「未表態」。要直接送出嗎？','直接送出').then(y=>{if(y){b._ok=true;b.click();b._ok=false}});
 },true);
-// 審圖台項目的處理畫面加「總回覆」
-const buildBoard0=buildBoard;
-buildBoard=function(host,id,back){
-  const ui=buildBoard0(host,id,back),send=host._box.querySelector('.rvsend');
-  const lab=el('label','','給主企劃的總回覆（整個審圖台共用的一格，不只這一項）'),ta=el('textarea','gen'),sv=el('span','sv');
-  ta.rows=2;ta.placeholder='例如：這一批整體偏暗';ta.setAttribute('aria-label','總回覆');
-  const second=send.querySelectorAll('label')[1];send.insertBefore(lab,second);send.insertBefore(ta,second);send.insertBefore(sv,second);
-  ta.addEventListener('input',e=>{e.stopPropagation();rQueue({id:'__general__',note:ta.value})});
-  const sync=force=>{if(!ta.isConnected)return;const key=RK('__general__',null),v=rItemNote('__general__');
-    if(force||(document.activeElement!==ta&&!(R.pend[key]&&'note' in R.pend[key])))if(ta.value!==v)ta.value=v;
-    rIndicator(sv,key,rSrvItem('__general__').updated)};
-  sync(true);T.gsync=sync;
-  return x=>{ui(x);sync()};
-};
-const refreshBoard0=refreshBoard;
-refreshBoard=function(f){refreshBoard0(f);if(T.gsync)T.gsync()};
 // 改答案：已處理的項目重新打開，下一次送出會標〔更正〕，前一次的答案留著
-const bDone0=bDone;
-bDone=function(b){const d=S.reviewDone[b.id];if(d&&d.reopened)return false;return bDone0(b)};
 function ansText(it,h){
   if(it.type==='images'){const im=h.images||[];return '可以：'+(im.map((x,i)=>x.ok===true?i+1:0).filter(Boolean).join('、')||'（無）')+'　不行：'+(im.map((x,i)=>x.ok===false?i+1:0).filter(Boolean).join('、')||'（無）')+'　整體留言：'+(h.overall||'（無）')}
   if(it.type==='pick')return '選了：'+((h.choice_labels||[]).join('、')||'都不選')+'　整體留言：'+(h.overall||'（無）');
@@ -4534,7 +4230,7 @@ viewDone=function(host,e){
   const w=host.querySelector('.ro');if(!w)return;
   const again=fn=>{const b=el('button','btn','改答案');b.title='重新打開這一項；再送出時主企劃會收到一則〔更正〕';b.style.marginTop='14px';
     b.onclick=async()=>{b.classList.add('busy');const r=await fn();b.classList.remove('busy');if(r){toast('已重新打開，回到「待我處理」改完再送出',true);setTab('todo');if(isMobile())setMode('todo')}};w.appendChild(b)};
-  if(e.kind==='board'){if(rItem(e.id))again(()=>{T.want='b:'+e.id;return post('board',{id:e.id,action:'reopen'})});return}
+  if(e.kind==='board')return;   // 12-17：審圖台不在待我處理，重新打開會沒地方回，只能看
   const it=e.item;
   for(const h of (it.history||[]).slice().reverse()){const d=el('div','hist');d.appendChild(el('b','','更正前的答案（'+md(h.answered_at)+' '+hm(h.answered_at)+'）'));d.appendChild(document.createTextNode(ansText(it,h)));w.appendChild(d)}
   if(!e.closed)again(()=>{T.want='i:'+it.id;return post('reply',{item:it.id,action:'reopen'})});
@@ -5237,20 +4933,33 @@ const monAuto=m=>m.auto===true||!!(m.data&&typeof m.data==='object'&&m.data.task
 async function monLoad(p){
   const base='/'+enc(p.path)+'/'+enc(CONSOLE)+'/data/',o={tasks:[],alive:null,unans:[],err:false};
   const get=async(n,h)=>{try{return await fetch(base+n+'?t='+Date.now(),{cache:'no-store',headers:h||{}})}catch(e){o.err=true;return null}};
-  const [rt,ra,rc]=await Promise.all([get('tasks.json'),get('alive.json'),get('chat.jsonl',{Range:'bytes=-131072'})]);
+  // 12-14 效能第一階段：對話原本每 30 秒重抓每個專案最後 128 KB，改成只接著上次讀到的位置往後讀（沒新東西時伺服器回 416、0 位元組）。
+  // 第一次、或檔案變短（被改寫）時才照舊讀最後 128 KB。tasks.json、alive.json 改成「沒變就不重抓」，見 v52_netslim.js
+  const T=MON.tail||(MON.tail={}),tl=T[p.path];
+  const [rt,ra,rc]=await Promise.all([get('tasks.json'),get('alive.json'),get('chat.jsonl',{Range:tl?'bytes='+tl.size+'-':'bytes=-131072'})]);
   // 12-05 盤點第 2 件：tasks.json 讀失敗（不是 404＝沒有這個檔）要標 err，不能當成「沒有任務」
   if(rt&&rt.ok){try{const a=await rt.json();if(Array.isArray(a))o.tasks=a.filter(t=>t&&typeof t==='object'&&t.title&&t.state!=='todo').map(t=>Object.assign({},t,{state:MON_STATES.includes(t.state)?t.state:'doing'}));else o.err=true}catch(e){o.err=true}}
   else if(rt&&rt.status!==404)o.err=true;
   if(o.tasks.some(t=>t.private))o.priv=true;
   if(ra&&ra.ok){try{const j=await ra.json();if(j&&j.at)o.alive=monT(j.at);if(j&&typeof j.pane==='string')o.alivePane=j.pane;if(j&&j.watchdog&&j.watchdog.gave_up)o.gaveUp=j.watchdog}catch(e){}}   // 12-05：看門程式提醒滿三次會在 alive.json 加 watchdog 欄
-  if(rc&&rc.ok){try{
-    let txt=new TextDecoder('utf-8').decode(await rc.arrayBuffer());
-    if(rc.status===206){const i=txt.indexOf('\n');txt=i<0?'':txt.slice(i+1)}   // 尾巴的第一行可能是斷的
-    let pend=[];
+  const total=r=>{const m=/\/(\d+)\s*$/.exec((r&&r.headers.get('Content-Range'))||'');return m?+m[1]:null};
+  if(rc&&rc.status===416&&tl){const n=total(rc);
+    if(n===tl.size){o.last=tl.last;o.unans=tl.pend.slice()}   // 沒有新的一則：沿用上次整理好的
+    else{delete T[p.path];return monLoad(p)}}                   // 檔案變短或讀不出長度：從尾巴重讀
+  else if(rc&&rc.ok){try{
+    const buf=new Uint8Array(await rc.arrayBuffer());
+    const cont=!!(tl&&rc.status===206&&/^bytes\s+(\d+)-/.exec(rc.headers.get('Content-Range')||'')&&+(/^bytes\s+(\d+)-/.exec(rc.headers.get('Content-Range'))[1])===tl.size);
+    let cut=buf.lastIndexOf(10);if(cut<0)cut=cont?-1:buf.length-1;   // 只吃到最後一個換行，寫到一半的那行下次再讀
+    let txt=new TextDecoder('utf-8').decode(buf.subarray(0,cut+1));
+    const start=rc.status===206?+((/^bytes\s+(\d+)-/.exec(rc.headers.get('Content-Range')||'')||[0,NaN])[1]):0;
+    if(start!==0&&!cont){const i=txt.indexOf('\n');txt=i<0?'':txt.slice(i+1)}   // 尾巴的第一行可能是斷的；從檔頭讀起（檔案不到 128 KB）時第一行是完整的，不丟（12-16：新專案第一則沒算進監看）
+    let pend=cont?tl.pend.slice():[],last=cont?tl.last:undefined;
     for(const ln of txt.split('\n')){if(!ln.trim())continue;let m;try{m=JSON.parse(ln)}catch(e){continue}
-      if(m.from==='lead'){pend=[];o.last=m}else if(m.from==='boss'&&!monAuto(m))pend.push(m)}
-    o.unans=pend;if(o.last&&o.last.private||pend.some(m=>m.private))o.priv=true;
-  }catch(e){}}
+      if(m.from==='lead'){pend=[];last=m}else if(m.from==='boss'&&!monAuto(m))pend.push(m)}
+    o.last=last;o.unans=pend;
+    if(isFinite(start))T[p.path]={size:start+cut+1,last,pend:pend.slice()};else delete T[p.path];
+  }catch(e){delete T[p.path]}}
+  if(o.last&&o.last.private||o.unans.some(m=>m.private))o.priv=true;
   return o;
 }
 async function monRefresh(){
@@ -5527,8 +5236,8 @@ const SINCE=(()=>{let v=0;try{v=+localStorage.getItem('v12seen')||0}catch(e){}co
 {const mark=()=>{try{localStorage.setItem('v12seen',String(Date.now()))}catch(e){}};addEventListener('pagehide',mark);document.addEventListener('visibilitychange',()=>{if(document.hidden)mark()})}
 async function homeLoad(){
   if(HOME.busy)return;HOME.busy=true;
-  try{const r=await fetch('home.json?t='+Date.now(),{cache:'no-store'});if(!r.ok)throw new Error('http '+r.status);
-    const d=await r.json();if(!d||typeof d!=='object')throw new Error('bad');HOME.d=d;HOME.okAt=Date.now();HOME.err=''}
+  // 12-14：總覽、格子狀態、帳號用量三處共用一次讀取（v52_netslim.js 的 homeGet）
+  try{const d=await homeGet();if(!d||typeof d!=='object')throw new Error('bad');HOME.d=d;HOME.okAt=Date.now();HOME.err=''}
   catch(e){HOME.err=String(e&&e.message||e)}
   finally{HOME.busy=false}
   if(S.tab==='home')homeRender();
@@ -5551,57 +5260,6 @@ function homeRender(){
   }
   root.appendChild(head);
   const main=el('div','v8hmain'),side=el('div','v8hside');root.appendChild(main);root.appendChild(side);
-  // 從你離開到現在（開工清單 A3）：跟上次開著這一頁的時間比，純程式整理
-  const SN=d&&d.since;
-  if(SN&&SN.ok&&Array.isArray(SN.items)){
-    const since=SINCE.from/1000,box=el('section','v12since');
-    box.appendChild(el('h3','v8h3','從你上次離開到現在'+(SINCE.first?'（第一次用，先看最近 24 小時）':'（'+fmtT(new Date(SINCE.from).toISOString())+' 之後）')));
-    let any=false;
-    for(const p of SN.items){
-      const b=(p.builds||[]).filter(x=>x.t>since),a=(p.assets||[]).filter(x=>x.t>since),c=(p.commits||[]).filter(t=>t>since);
-      const pj=(d.projects&&d.projects.items||[]).find(x=>x.key===p.key),w=pj&&pj.waiting||0;
-      if(!b.length&&!a.length&&!c.length&&!w)continue;any=true;
-      const target=PROJECTS.find(x=>x.path===p.console),row=el('div','row'+(target?' go':''));
-      if(target){row.tabIndex=0;row.setAttribute('role','button');row.onclick=e=>{if(e.target.tagName!=='A')switchProject(target.path)}}
-      row.appendChild(el('b','',p.name));
-      const bits=el('span','bits');
-      if(w)bits.appendChild(el('em','w',w+' 件等你'));
-      if(b.length)bits.appendChild(el('em','',b.length+' 個新版可以玩'));
-      if(a.length)bits.appendChild(el('em','',a.length+' 張新圖'));
-      if(c.length)bits.appendChild(el('em','dim',c.length+' 筆修改'));
-      row.appendChild(bits);
-      if(b.length){const last=b[b.length-1],l=el('div','note');const lk=el('a','','玩最新這一版');lk.href=last.url;lk.target='_blank';lk.rel='noopener';l.appendChild(lk);if(last.note)l.appendChild(document.createTextNode('　'+last.note));row.appendChild(l)}
-      box.appendChild(row);
-    }
-    // 12-05 盤點第 3 件：專案清單讀不到時，等你件數是「不知道」，不是 0；不可以寫「沒有事情等你」
-    const PW=d&&d.projects,pwOk=!!(PW&&PW.ok&&Array.isArray(PW.items));
-    if(!pwOk)box.appendChild(el('div','none','等你處理的件數讀不到（'+lastTxt(PW)+'），先到各專案的待我處理看'));
-    else if(!any)box.appendChild(el('div','none','沒有新東西，也沒有事情等你'));
-    main.appendChild(box);
-  }
-  // 進行中的專案
-  const P=d&&d.projects;
-  main.appendChild(el('h3','v8h3','進行中的專案（點進去就是那一案的頁面）'));
-  if(!P||!P.ok||!Array.isArray(P.items))noData(main,lastTxt(P));
-  else if(P.panes_error){const n=el('div','v8none','各格狀態讀不到，等你件數照常');n.appendChild(el('small','',P.panes_error+'・'+lastTxt(P)));main.appendChild(n)}
-  else for(const p of P.items){
-    const target=PROJECTS.find(x=>x.path===p.console);
-    const c=el('div','v8pcard'+(target?' go':''));c.style.setProperty('--c',p.color||'#737d8d');
-    if(target){c.tabIndex=0;c.setAttribute('role','button');c.onkeydown=e=>{if(e.key==='Enter')switchProject(target.path)}}
-    const nm=el('div','nm');nm.appendChild(el('i'));nm.appendChild(el('span','',p.name||p.key));if(p.role)nm.appendChild(el('small','',p.role));c.appendChild(nm);
-    c.appendChild(el('div','st',p.status||(p.console?'':'沒有接中控台')));
-    const go=el('div','gol');
-    if(p.waiting!=null){const n=el('em','n v8n',String(p.waiting));n.title='等你處理 '+p.waiting+' 件';if(!p.waiting)n.classList.add('zero');go.appendChild(n)}
-    if(target)go.appendChild(el('span','','進入 →'));c.appendChild(go);
-    const ps=el('div','panes');
-    if(!p.panes||!p.panes.length)ps.appendChild(el('span','v8faint','沒有開著的格子'));
-    for(const x of p.panes||[]){const s=el('span');s.title=x.pane+'：'+({busy:'工作中',idle:'閒著',shell:'待命，掛著背景程式',waiting:'等指示（等本人回覆或核准，那格停著）',error:'上一輪沒正常結束'}[x.state]||x.state)+(x.idle_min!=null?'；'+x.idle_min+' 分鐘沒動':'')+(x.reported_at?'；最後回報 '+Math.max(0,Math.round((Date.now()/1000-x.reported_at)/60))+' 分鐘前':'')+(x.account?'；帳號 '+x.account:'')+(x.model?'；'+x.model:'');
-      s.appendChild(el('i','d '+(x.state==='busy'?'busy':x.state==='shell'?'sh':x.state==='waiting'?'wait':'')));s.appendChild(document.createTextNode(x.label));ps.appendChild(s)}
-    c.appendChild(ps);
-    if(target)c.onclick=()=>switchProject(target.path);
-    main.appendChild(c);
-  }
-  if(P&&P.ok){const n=(P.items||[]).reduce((a,p)=>a+(p.panes||[]).length,0);main.appendChild(el('div','v8foot',P.backend==='jobs'?'開著的工作 '+n+' 件。':'卡片上共 '+n+' 格開著；全部開著的格子 '+(P.running_total??'?')+' 格（含產圖工作室、總監'+((P.unlisted||[]).length?'、沒登記專案的格子':'')+'）。'))}  // 工作單 20：jobs 模式不寫這台 Herdr 的格子組成
   // GitHub 與 Linear 的狀態（開工清單 B6，只讀）
   const X=d&&d.external;
   if(X&&X.ok&&Array.isArray(X.items))for(const it of X.items){
@@ -5633,11 +5291,7 @@ function homeRender(){
     if(list.childElementCount)box.appendChild(list);
     if(doing.length>8)box.appendChild(el('small','v8faint','還有 '+(doing.length-8)+' 張進行中的工單沒列出'));
     main.appendChild(box)}
-  // 封存
-  const A=d&&d.archive,off=X=>!!X&&X.configured===false;   // 12-09：這台沒設定的區塊整區不顯示（別人的電腦不出現我們這台的東西）
-  if(!off(A)){main.appendChild(el('h3','v8h3 gap','封存專案'+(A&&A.ok&&A.items?'（'+A.items.length+' 個）':'')));
-  if(!A||!A.ok||!Array.isArray(A.items)||!A.items.length)noData(main,lastTxt(A));
-  else{const w=el('div','v8arch');for(const a of A.items)w.appendChild(el('span',a.key?'key':'',a.name));main.appendChild(w)}}
+  const off=X=>!!X&&X.configured===false;   // 12-09：這台沒設定的區塊整區不顯示（別人的電腦不出現我們這台的東西）
   // 額度
   const U=d&&d.usage,sq=el('section');sq.appendChild(el('h3','v8h3','USAGE'));if(!off(U))side.appendChild(sq);
   if(off(U)){}else if(!U||!U.ok||!Array.isArray(U.accounts)||!U.accounts.length)noData(sq,lastTxt(U));
@@ -6062,23 +5716,19 @@ homeRender=function(){
     // 資料夾名是外來資料：伺服器已去掉控制字元並限長（label），送出的句子再用「」包起來
     // 12-07 重測：設定的掃描範圍被整份不採用（或有幾個被擋）時，這裡寫一句看得到的提示（文字是伺服器清過的）
     for(const w of T.baks_warn||[]){const c=el('div','v13t hot');c.appendChild(el('b','','散落備份的掃描範圍有問題'));c.appendChild(el('div','',w));sec.appendChild(c)}
-    if((T.baks||[]).length){const B=T.baks,tot=T.baks_total||{groups:B.length,n:B.reduce((s,g)=>s+g.n,0),mb:Math.round(B.reduce((s,g)=>s+g.mb,0)*10)/10};
-      sec.appendChild(el('div','v13sub','散落的備份檔：'+tot.groups+' 組、'+tot.n+' 個、'+tot.mb+' MB（超過 7 天沒動）'));
-      sec.appendChild(el('div','v13s','這些是 AI 改檔前自動留的舊副本，超過 7 天沒動；同意＝搬進備份區，不是刪除'));
-      const all=el('div','v13t');btns(all,'b|全部|'+tot.groups+'|'+tot.n,'全部','全部同意，收進備份區','〔整理〕同意收備份檔：全部（'+tot.groups+' 組，'+tot.n+' 個，'+tot.mb+' MB）');sec.appendChild(all);
-      const top=B.slice().sort((a,b)=>b.mb-a.mb).slice(0,5);
-      // 12-05 本人看不懂原本「N 個在 完整路徑（0.1 MB）」：先講是什麼、再講在哪；完整路徑與檔名例子收在點開後
-      const md=s=>{const t=Date.parse(s||'');if(!isFinite(t))return '';const d=new Date(t);return (d.getMonth()+1)+'-'+String(d.getDate()).padStart(2,'0')};
-      const size=g=>g.kb!=null?(g.kb>=1024?(Math.round(g.kb/102.4)/10)+' MB':g.kb+' KB'):(g.mb>0?g.mb+' MB':'不到 0.1 MB');
-      for(const g of top){const lb=g.label||g.dir;const c=el('div','v13t');
-        const who=g.code?(PJ[g.code]||g.code):(g.place||'');const kinds=(g.kinds&&g.kinds.length?g.kinds:['.bak']).join('、');
-        const a=md(g.oldest),z=md(g.newest||g.oldest),when=a?(z&&z!==a?a+' 到 '+z:a)+' 留下的':'';
-        const where=g.rel?'在 '+(g.code?'':(g.place?g.place+'的 ':''))+g.rel+' 資料夾':(g.place?'在'+g.place+'最上層':'在 '+lb);
-        c.appendChild(el('b','',(who?who+'：':'')+g.n+' 個舊的存檔副本（檔名帶 '+kinds+(when?'，'+when:'')+'），'+where+'，共 '+size(g)));
-        const dt=el('details','v13s');dt.appendChild(el('summary','','完整位置與檔名'));dt.appendChild(el('div','',lb));
-        dt.appendChild(el('div','','例如 '+(g.sample||[]).join('、')));c.appendChild(dt);
-        btns(c,'b|'+g.dir+'|'+g.n,lb,'同意，收進備份區','〔整理〕同意收備份檔：「'+lb+'」（'+g.n+' 個）');sec.appendChild(c)}
-      if(B.length>5){const rest=B.filter(g=>!top.includes(g));sec.appendChild(el('div','v13s','另外 '+rest.length+' 組，共 '+Math.round(rest.reduce((s,g)=>s+g.mb,0)*10)/10+' MB'))}}
+    // 12-14 本人卡 i20261214_172451_041 選「不用問我」：各專案 work 底下 AI 改檔前留的 .bak 每天快照後自動清（bak_clean.py），
+    // 這裡只寫一行結果，不再列一組一顆同意鈕、不算進數字。結果檔：總監 控制台\data\bak_clean.json
+    {const BC=window.BKCLEAN;
+      if(!BC||Date.now()-BC.t>600000){window.BKCLEAN={t:Date.now(),d:BC&&BC.d};
+        fetch('/'+enc('總監')+'/'+enc(CONSOLE)+'/data/bak_clean.json',{cache:'no-cache'}).then(r=>r.ok?r.json():null).then(d=>{window.BKCLEAN={t:Date.now(),d};if(d&&(!BC||JSON.stringify(BC.d)!==JSON.stringify(d)))homeRender()}).catch(()=>{})}
+      const d=BC&&BC.d,c=el('div','v13s');
+      const day=s=>{const t=Date.parse(s||'');if(!isFinite(t))return '';const x=new Date(t),n=new Date();return x.toDateString()===n.toDateString()?'今天':(x.getMonth()+1)+'-'+String(x.getDate()).padStart(2,'0')};
+      const gh=!!bkGh();   // 12-17：快照停用後，掛在它後面的自動清也沒有在跑
+      let line=gh?'AI 改檔前留的舊副本（.bak）：每日快照停用後，現在不會自動清':'AI 改檔前留的舊副本（.bak）每天備份後自動清，快照裡有同一個檔才清';
+      if(d&&d.at)line+=(gh?'。上一次：':'：')+day(d.at)+'清了 '+(d.cleaned||0)+' 個'+(d.cleaned?'、'+d.cleaned_mb+' MB':'')+(d.kept_n?'；'+d.kept_n+' 個對不上快照、沒清':'');
+      c.appendChild(el('div','',line));
+      if(d&&d.kept_n&&(d.kept||[]).length){const dt=el('details','');dt.appendChild(el('summary','','沒清的是哪些'));for(const k of d.kept.slice(0,50))dt.appendChild(el('div','',k.path+'（'+k.reason+'）'));c.appendChild(dt)}
+      sec.appendChild(c)}
     // 12-06 總監：工作室最上層多出來的，每一項寫是什麼、建議去處，和一顆「同意，搬過去」（送一句給總監，由總監動手搬；沒有刪除）
     // 說明一樣的併成一張（例如十幾個公開包報告）；舊版 home.json 沒有 studio_extra_info 時照舊只列名字
     if((T.studio_extra||[]).length){
@@ -6097,8 +5747,9 @@ homeRender=function(){
     side.insertBefore(sec,side.firstChild);
    }}
   // 工作單 02 甲：總覽右欄 THIS PC 底下一行「備份：今天 04:30，共 N 份」
-  {const B=d&&d.backup,pc=root.querySelector('.v8hside .v11pc');
-   if(B&&B.ok&&pc){const p=n=>String(n).padStart(2,'0'),t=B.last_ok?new Date(B.last_ok):null;
+  {const B=bkGh()?Object.assign({ok:true},bkGh()):d&&d.backup,pc=root.querySelector('.v8hside .v11pc');
+   if(B&&B.ok&&pc&&B.mode==='github'){const s=el('small','v8faint v13bk','備份：GitHub（'+bkGhHow(B).replace(/[（）]/g,' ').trim()+'）最後推送 '+(bkIso(B.pushed_at)||'讀不到')+'，大檔 '+(bkIso(B.packed_at)?bkIso(B.packed_at)+' 打包':'打包時間讀不到'));s.style.display='block';pc.parentNode.appendChild(s)}
+   else if(B&&B.ok&&pc){const p=n=>String(n).padStart(2,'0'),t=B.last_ok?new Date(B.last_ok):null;
     let when='還沒有成功的';
     if(t&&isFinite(t)){const today=new Date();today.setHours(0,0,0,0);const days=Math.round((today-new Date(t.getFullYear(),t.getMonth(),t.getDate()))/86400000);
       when=(days===0?'今天':days===1?'昨天':(t.getMonth()+1)+'/'+t.getDate())+' '+p(t.getHours())+':'+p(t.getMinutes())}
@@ -6109,19 +5760,10 @@ homeRender=function(){
    if(R&&R.ok&&pc){const sz=b=>b>=107374182?(Math.round(b/107374182.4)/10)+' GB':(Math.round(b/104857.6)/10)+' MB';
     if(!R.batches){const s=el('small','v8faint v13rj','落選區：空的');s.style.display='block';pc.parentNode.appendChild(s)}
     else{const nx=new Date(R.next+'T00:00'),md=(nx.getMonth()+1)+'/'+nx.getDate();
-     const det=el('details','v13rj'),sum=el('summary','','落選區：'+R.batches+' 批，'+sz(R.bytes)+'，下次 '+md+' 清 '+R.next_count+' 批');det.appendChild(sum);
+     const det=el('details','v13rj'),off=!!bkGh(),sum=el('summary','','落選區：'+R.batches+' 批，'+sz(R.bytes)+(off?(bkGh().auto?'，每天清空一次':'，自動清除沒有在跑'):'，下次 '+md+' 清 '+R.next_count+' 批'));det.appendChild(sum);
      const ul=el('ul');for(const p of R.projects||[])ul.appendChild(el('li','',p.name+'：'+p.batches+' 批、'+p.files+' 個檔、'+sz(p.bytes)));det.appendChild(ul);
-     det.appendChild(el('div','v13s',R.next_count?md+' 會清掉：'+R.next_batches.map(b=>b.project+'/'+b.batch+'（'+b.files+' 個）').join('、'):md+' 沒有滿 30 天的批次'));
+     det.appendChild(el('div','v13s',off?(bkGh().auto?'跟著每天的自動備份一起清空':'每月清除原本跟著每日快照跑，快照停用後沒有在跑'):R.next_count?md+' 會清掉：'+R.next_batches.map(b=>b.project+'/'+b.batch+'（'+b.files+' 個）').join('、'):md+' 沒有滿 30 天的批次'));
      pc.parentNode.appendChild(det)}}}
-  // 專案卡：有 milestone 才加一條
-  if(P&&P.ok&&Array.isArray(P.items)){
-    const cards=root.querySelectorAll('.v8hmain .v8pcard');
-    P.items.forEach((p,i)=>{const c=cards[i],m=p&&p.milestone;if(!c||!m||typeof m.name!=='string')return;
-      const pct=typeof m.pct==='number'?m.pct:0,b=el('div','v9pms');
-      const t=el('div','t');t.appendChild(el('span','lb',m.state==='doing'?'里程碑':m.state==='todo'?'下一個里程碑':'里程碑'));t.appendChild(el('span','nm',m.name));
-      t.appendChild(el('span','pc',(m.total?m.done+'/'+m.total+'・':'')+pct+'%'+(m.target?'・目標 '+msDay(m.target):'')+(typeof m.stale_since==='string'?'・'+m.stale_since.slice(11)+' 的資料，現在讀不到':'')));b.appendChild(t);b.appendChild(msBar(pct));
-      const ps=c.querySelector('.panes');c.insertBefore(b,ps||null)});
-  }
   // 右欄：「總監的事」換成「網站與社群」，總監正在做接在下面
   const sd=root.querySelector('.v8duty');
   const sec=el('section','v9grow');sec.appendChild(el('h3','v8h3','網站與社群'));
@@ -6168,7 +5810,7 @@ const PN_ST={busy:['工作中','busy'],idle:['閒著',''],shell:['待命，掛�
 {const w=el('div','v10pn');w.id='v10pn';w.hidden=true;const a=$('v9ms')||$('tabs');a.after(w);}
 async function pnLoad(){
   if(PN.busy)return;PN.busy=true;
-  try{const r=await fetch('home.json?t='+Date.now(),{cache:'no-store'});if(r.ok){const d=await r.json();if(d&&d.panes){PN.d=d.panes;PN.at=Date.now();PN.gen=d.generated_at||''}}}
+  try{const d=await homeGet();if(d&&d.panes){PN.d=d.panes;PN.at=Date.now();PN.gen=d.generated_at||''}}   // 12-14：三處共用一次讀取（v52_netslim.js）
   catch(e){/* keep the last copy */}
   finally{PN.busy=false}
   pnPaint();
@@ -6260,7 +5902,7 @@ switchProject=function(path){switch10c(path);roPaint()};
 // 1. 手機上處理完一件，直接打開下一件，不回清單
 const renderTodo12=renderTodo;
 renderTodo=function(){
-  const before=S.sel,had=before&&before!=='full'&&S.mOpen;
+  const before=S.sel,had=before&&S.mOpen;
   renderTodo12();
   if(!had||!isMobile()||!S.loaded)return;
   const es=todoView(entries());
@@ -6500,23 +6142,6 @@ setTab=function(t,k){if(noAssets()&&(t==='assets'||(t==='data'&&S.dataMode==='as
 const switch06=switchProject;
 switchProject=function(path){switch06(path);assetsPaintTab();if(noAssets()&&S.tab==='data'&&S.dataMode==='assets')setTab(hasHome()?'home':'todo')};
 assetsPaintTab();
-
-// v14（12-03 本人：有審圖台的專案，待處理把所有審圖拿掉，美術同事的部分照原流程走審圖台）
-// projects.json 裡該專案設 "board_in_todo": false，審圖台待審項目就不列進「待我處理」、也不算進數字。
-// 「完整審圖台」按鈕：12-08 起 board_in_todo 是 false 的專案也不放（見下）；審圖台本身不受影響。
-(function(){
-  const _bp=boardPending;
-  boardPending=function(){return (PROJ&&PROJ.board_in_todo===false)?[]:_bp()};
-  // 12-08 總監（本人 00:16 問某專案待我處理為什麼有整塊審圖台）：board_in_todo 是 false 的專案，
-  // 待我處理也不放「完整審圖台」按鈕；之前點過而停在整頁審圖台（S.sel='full'）的，回到預設選項。審圖台本身不動。
-  const _rt=renderTodo;
-  renderTodo=function(){
-    const off=PROJ&&PROJ.board_in_todo===false;
-    if(off&&S.sel==='full'){S.sel=null;S.mOpen=false}
-    _rt.apply(this,arguments);
-    if(off){const lh=document.querySelector('#tList .lh');if(lh)for(const b of lh.querySelectorAll('button'))if(b.textContent==='完整審圖台')b.remove()}
-  };
-})();
 
 // ======================= v16：中控台改版後，開著的頁面自己換成新版（本人12-03 21:48） =======================
 // 之前改版後要手動重新整理，手機上常常還在跑舊版（例如已經拿掉的審圖項目還在）。
@@ -6838,11 +6463,35 @@ function bkPaintTab(){const t=document.querySelector('.tab[data-tab="backup"]');
 function bkPane(){const pane=$('pane-backup');if(!pane)return null;let r=pane.querySelector('.v20bk');if(!r){r=el('div','v20bk');pane.replaceChildren(r)}return r}
 function bkMsg(t,cls){const r=bkPane();if(!r)return;r.replaceChildren(el('h1','','備份'),el('div',cls||'wait',t))}
 async function bkJson(url){const r=await fetch(url,{cache:'no-store'});const j=await r.json().catch(()=>({}));if(!r.ok)throw new Error(j.error||('HTTP '+r.status));return j}
+// 12-17 總監：每日快照停用、備份改放 GitHub：只顯示最後推送與大檔打包時間，不列快照、不出現「拿回來」。
+// 資料問備份 API（被問到時當場讀，不靠 home_status 重開）；API 還是舊的就看 home.json 的 backup.mode
+const BKG={d:null,at:0};
+const bkGh=()=>{const B=HOME.d&&HOME.d.backup;return BKG.d||(B&&B.ok&&B.mode==='github'?B:null)};
+async function bkGhLoad(){   // 總覽與備份分頁開著時每 5 分鐘問一次；快照還在用的電腦（home.json 的 backup 正常）不問
+  const B=HOME.d&&HOME.d.backup;if(!hasHome()||!B||(B.ok&&B.mode!=='github')||Date.now()-BKG.at<300000)return;
+  BKG.at=Date.now();let j;try{j=await bkJson(api('backup'))}catch(e){j=null}
+  // 伺服器還載著舊的備份程式（沒重開過）：改讀 backup_api.py --write 寫的狀態檔（每次推送後寫）
+  if(!(j&&j.mode)&&(!j||(j.last_ok&&!j.count)))try{const r=await fetch('/'+enc('總監')+'/'+enc(CONSOLE)+'/data/github_backup.json',{cache:'no-cache'});if(r.ok)j=await r.json()}catch(e){}
+  const old=JSON.stringify(BKG.d);BKG.d=j&&j.mode==='github'?j:null;if(JSON.stringify(BKG.d)!==old&&hasHome()){try{homeRender()}catch(e){}}}
+setInterval(()=>{if(S.tab==='home'||S.tab==='backup')bkGhLoad()},2000);
+const bkIso=s=>{const t=new Date(s||'');if(!s||!isFinite(t))return '';const p=n=>String(n).padStart(2,'0');return bkDay(t.getFullYear()+'-'+p(t.getMonth()+1)+'-'+p(t.getDate())+' '+p(t.getHours())+':'+p(t.getMinutes()))};
+let bkGhKey='';const bkGhSig=B=>[B.pushed_at,B.packed_at,B.auto,B.auto_ok].join('|');
+const bkGhHow=B=>B.auto?'每天自動推送'+(B.auto_ok===false?'（上次自動跑沒成功）':''):'目前手動';
+function bkGhRender(B){
+  const r=bkPane();if(!r)return;clearTimeout(BK.timer);BK.seq++;bkGhKey=bkGhSig(B);
+  const line=(k,v)=>{const d=el('div','sum');d.append(k,el('b','',v));return d};
+  r.replaceChildren(el('h1','','備份'),line('備份在 ','GitHub 私人倉庫'),line(bkGhHow(B)+'，最後推送時間 ',bkIso(B.pushed_at)||'讀不到'),line('大檔最後打包 ',bkIso(B.packed_at)||'讀不到'),
+    el('div','empty','要找回舊檔，到 GitHub 那份備份裡找。'))}
+setInterval(()=>{if(S.tab!=='backup'||!hasHome())return;const B=bkGh();if(B&&bkGhKey!==bkGhSig(B))bkGhRender(B)},3000);
 async function bkOpen(){
   if(!hasHome())return;
+  for(let i=0;i<20&&!HOME.d&&!HOME.err;i++){if(!i)bkMsg('讀取備份狀態…');await new Promise(r=>setTimeout(r,250));if(S.tab!=='backup'||!hasHome())return}   // 直接開這一頁時首頁資料還沒到
+  await bkGhLoad();if(S.tab!=='backup'||!hasHome())return;
+  {const B=bkGh();if(B){bkGhRender(B);return}}
   if(!BK.ov){bkMsg('讀取快照清單…');
-    try{BK.ov=await bkJson(api('backup'))}catch(e){bkMsg(/not a project console/.test(e.message)?'備份資料要等網站伺服器重開一次後才讀得到（已請總監安排）。':'讀不到備份資料：'+e.message,'empty');return}
+    try{BK.ov=await bkJson(api('backup'))}catch(e){bkMsg(/not a project console/.test(e.message)?'備份資料要等網站伺服器重開一次後才讀得到。':'讀不到備份資料：'+e.message,'empty');return}
     const s=BK.ov.snapshots||[];BK.snap=s.length?s[s.length-1].name:null}
+  if(!BK.snap&&BK.ov.last_ok){bkMsg('目前沒有任何快照（可能被清掉或搬走了），這裡沒有東西可以拿回。','empty');return}   // 以前備份過、現在一份都不剩
   bkDiff()}
 async function bkDiff(){ // 每次切日期或重新整理都換一個序號；舊的回應晚到就丟掉，頁面不會被舊結果蓋過或卡住
   clearTimeout(BK.timer);const my=++BK.seq;
@@ -6859,6 +6508,7 @@ async function bkDiff(){ // 每次切日期或重新整理都換一個序號；�
   BK.diff=j;bkRender()}
 function bkPick(k,v){if(BK[k]===v)return;BK[k]=v;if(k==='snap')BK.diff=null;else if(BK.diff)BK.diff.groups=null;bkDiff()}
 function bkRender(){
+  if(bkGh())return;
   const r=bkPane();if(!r||!BK.ov)return;const sc=r.scrollTop,O=BK.ov,D=BK.diff,rt=O.retention||{};
   const f=document.createDocumentFragment();f.append(el('h1','','備份'));
   const sum=el('div','sum'),add=(t,b)=>{const s=el('span');s.append(t);if(b!=null)s.append(el('b','',b));sum.append(s)};
@@ -7009,7 +6659,7 @@ PANES.push('aiwin');
  const b=el('button','tab','AI 視窗');b.dataset.tab='aiwin';b.setAttribute('role','tab');b.hidden=true;b.onclick=()=>setTab('aiwin');
  const a=tabs.querySelector('[data-tab="backup"]')||tabs.querySelector('[data-tab="log"]')||tabs.querySelector('[data-tab="todo"]');a.before(b);
  const p=el('div','pane flush');p.id='pane-aiwin';stage.appendChild(p)}
-const AW={d:null,pick:{},ask:null,err:'',timer:0,seq:0,sending:false,shownJob:''};
+const AW={d:null,pick:{},ask:null,err:'',timer:0,seq:0,sending:false,shownJob:'',cust:{},custOn:{},custErr:{}};   // cust：12-14 自己填的型號（每格一份）
 const AW_STATE={busy:['busy','工作中'],idle:['idle','閒著'],waiting:['waiting','等指示'],shell:['shell','待命']};
 const awShort=m=>(AW.d&&AW.d.models&&AW.d.models[m])||m||'沒指定';
 function awPaintTab(){const t=document.querySelector('.tab[data-tab="aiwin"]');if(t)t.hidden=!hasHome()}
@@ -7054,9 +6704,25 @@ function awRow(x,max,job){
   const sel=el('select');sel.setAttribute('aria-label',x.label+' 的模型');
   for(const [k,v] of Object.entries(AW.d.models)){const o=el('option','',v);o.value=k;sel.append(o)}
   if(!AW.d.models[x.model]){const o=el('option','',x.model||'沒指定');o.value=x.model;sel.prepend(o)}
-  sel.value=want||x.model;sel.disabled=!!x.blocked||mine;
-  sel.onchange=()=>{AW.pick[x.pane]=sel.value;awRender()};
+  // 12-14 總監裁決「任選模型」第一層：伺服器給 model_custom 時，最後多一項「其他（自己填型號）」，選了出現輸入框
+  const CUST='__custom__',custOk=!!AW.d.model_custom;
+  if(custOk){const o=el('option','','其他（自己填型號）');o.value=CUST;sel.append(o)}
+  if(want&&![...sel.options].some(o=>o.value===want)){const o=el('option','',want);o.value=want;sel.insertBefore(o,sel.lastChild)}   // 自己填過的型號留在選單裡
+  sel.value=custOk&&AW.custOn[x.pane]?CUST:(want||x.model);sel.disabled=!!x.blocked||mine;
+  sel.onchange=()=>{if(sel.value===CUST){AW.custOn[x.pane]=true;AW.custFocus=x.pane}else{AW.custOn[x.pane]=false;AW.custErr[x.pane]='';AW.pick[x.pane]=sel.value}awRender()};
   const sw=el('div','sel');sw.append(sel);if(x.blocked)sw.append(el('small','blk',x.blocked));
+  if(custOk&&AW.custOn[x.pane]&&!sel.disabled){
+    const inp=el('input','awcust');inp.type='text';inp.maxLength=64;inp.placeholder='型號，例如 claude-opus-5-5';inp.value=AW.cust[x.pane]||'';inp.dataset.pane=x.pane;
+    inp.setAttribute('aria-label',x.label+' 自己填的型號');inp.spellcheck=false;inp.autocomplete='off';
+    inp.oninput=()=>{AW.cust[x.pane]=inp.value};
+    const ok=el('button','btn','用這個');ok.type='button';
+    const take=()=>{const v=inp.value.trim();AW.cust[x.pane]=v;
+      // 跟伺服器同一條規則先擋一次（伺服器還會再檢查，不合會回白話原因）
+      AW.custErr[x.pane]=!v?'先填型號':v.length>64?'型號最多 64 個字':!/^[A-Za-z0-9][A-Za-z0-9._\-\[\]]*$/.test(v)?'型號只能用英文、數字和 . _ - [ ]，第一個字要是英文或數字':'';
+      if(!AW.custErr[x.pane]){AW.custOn[x.pane]=false;AW.pick[x.pane]=v}awRender()};
+    ok.onclick=take;inp.onkeydown=e=>{if(e.key==='Enter'){e.preventDefault();take()}else if(e.key==='Escape'){AW.custOn[x.pane]=false;awRender()}};
+    const box=el('div','awcustrow');box.append(inp,ok);sw.append(box);
+    if(AW.custErr[x.pane])sw.append(el('small','blk',AW.custErr[x.pane]))}
   sw.append(el('small','eff','思考程度：'+(x.effort||'—')));   // 12-09：對話紀錄最後一筆回覆實際用的（讀不到是「—」）
   const c=el('div','cost');c.append(x.points==null?el('span','faint','計算中'):String(Math.round(x.points))+' 點');
   const bar=el('div','bar'),i=el('i');i.style.width=Math.round(100*(x.points||0)/max)+'%';bar.append(i);c.append(bar);
@@ -7104,6 +6770,12 @@ setTab=function(t,k){if(t==='aiwin'&&!hasHome())t='todo';setTab22(t,k);awPaintTa
 const switch22=switchProject;
 switchProject=function(path){switch22(path);awPaintTab();if(S.tab==='aiwin'&&!hasHome())setTab('todo')};
 awPaintTab();
+// 12-14：AI 視窗每 8 秒重畫一次；正在填型號時重畫完把游標放回輸入框（不然打到一半會被洗掉焦點）
+const awRenderCust=awRender;
+awRender=function(){const a=document.activeElement,p=a&&a.classList&&a.classList.contains('awcust')?a.dataset.pane:(AW.custFocus||null),ss=a&&a.selectionStart,se=a&&a.selectionEnd;AW.custFocus=null;
+  const r=awRenderCust.apply(this,arguments);
+  if(p){const i=document.querySelector('.v22aw input.awcust[data-pane="'+CSS.escape(p)+'"]');if(i){i.focus({preventScroll:true});if(ss!=null)try{i.setSelectionRange(ss,se)}catch(e){}}}
+  return r};
 
 // ======================= v23（12-04 工作單 16，本人16:00）：系統提醒 =======================
 // 進行中的工作 25 分鐘沒更新時，home_status 每分鐘會在該專案對話寫一行 from=system、kind=nudge 的提醒給負責的那一格。
@@ -7486,7 +7158,7 @@ setTab=function(t,k){document.querySelectorAll('.pane.v31max').forEach(p=>{if(p.
 const QT={d:null,at:'',busy:false};
 async function qtLoad(){
   if(QT.busy)return;QT.busy=true;
-  try{const r=await fetch('home.json?t='+Date.now(),{cache:'no-store'});if(r.ok){const d=await r.json();QT.d=d&&d.quota||null;QT.u=d&&d.usage||null;QT.at=d&&d.generated_at||''}}
+  try{const d=await homeGet();QT.d=d&&d.quota||null;QT.u=d&&d.usage||null;QT.at=d&&d.generated_at||''}   // 12-14：三處共用一次讀取（v52_netslim.js）
   catch(e){/* 留著上一份；qtPane 會照資料時間標舊 */}
   finally{QT.busy=false}
   qtRepaint();
@@ -7566,15 +7238,6 @@ const homeRender32=homeRender;
 homeRender=function(){homeRender32();const root=document.querySelector('#pane-home .v8home');if(!root||!HOME.d)return;
   if(HOME.d.quota)QT.d=HOME.d.quota;   // 首頁資料比較新就用首頁的
   const outs=[];
-  for(const card of root.querySelectorAll('.v8pcard')){const ps=card.querySelector('.panes');if(!ps)continue;
-    const items=(HOME.d.projects&&HOME.d.projects.items||[]).find(p=>p.name===(card.querySelector('.nm span')||{}).textContent);
-    const cl=[];
-    for(const s of [...ps.children]){const pane=(s.title||'').split('：')[0];if(!pane||!s.title)continue;
-      const x=items&&(items.panes||[]).find(v=>v.pane===pane);const q=qtPane(pane,x&&x.account);cl.push({pane,account:x&&x.account});
-      if(QT.open){s.appendChild(qtChip(q,true));const w2=qtWas(q);if(w2)s.appendChild(w2)}
-      if(q.out){s.classList.add('v32out');ps.prepend(s)}}
-    if(cl.length){const r=el('div','v32cs');r.appendChild(qtSum(cl));const t=qtTg();r.appendChild(t);
-      r.onclick=e=>{e.stopPropagation();qtToggle()};ps.after(r)}}
   // 最上面一條：所有開著的格子（含總監、產圖工作室這些不在專案卡上的）裡額度用完的
   const BP=HOME.d.panes&&HOME.d.panes.by_project||{};
   for(const [proj,list] of Object.entries(BP))for(const x of list||[]){const q=qtPane(x.pane,x.account);if(q.out)outs.push({pane:x.pane,label:x.label,acc:x.account,q,proj})}
@@ -7719,7 +7382,7 @@ homeRender=function(){
     const a=el('div','act'),b=el('button','v28btn','從第一件開始');b.type='button';
     b.onclick=()=>{const p=wait[0],t=PROJECTS.find(x=>x.path===p.console);if(t)v28OpenFirst(t.path)};
     const all=el('button','v28lnk','看全部專案 ›');all.type='button';
-    all.onclick=()=>{const c=root.querySelector('.v8pcard');if(c)c.scrollIntoView({behavior:'smooth',block:'start'})};
+    all.onclick=()=>{const c=root.querySelector('.v49proj');if(c)c.scrollIntoView({behavior:'smooth',block:'start'})};
     a.appendChild(b);a.appendChild(all);h.appendChild(a)}
   const head=root.querySelector('.v8hhead');(head||root.firstChild).after(h);
 };
@@ -7807,44 +7470,6 @@ homeRender=function(){
   // 放在「進行中的專案」那一塊後面（v8foot 是那一塊的結尾；沒有就放最後）
   const foot=main.querySelector('.v8foot');if(foot)foot.after(sec);else main.appendChild(sec);
 };
-
-// ======================= v34（12-05 本人 00:52 同意）：開發者待辦——每一頁頂端「＋記一筆」 =======================
-// 開發者待辦模組（mods\devtodo）啟用時才出現；沒啟用時畫面不變。記在模組開給的那個專案（通常是總監）的 tasks.json，
-// 狀態「未交辦」，不選專案；交辦與清單在那個專案的「開發者待辦」分頁。手機上照 v15 的規矩，打字與「說」用最下面那條輸入列。
-const DT={proj:'',busy:false};
-function dtPanel(){
-  let P=$('dtP');if(P)return P;
-  P=el('div','dtp');P.id='dtP';P.hidden=true;P.setAttribute('role','dialog');P.setAttribute('aria-label','記一筆到開發者待辦');
-  P.appendChild(el('div','dth','記一件事（不用選專案，之後在「開發者待辦」交辦）'));
-  const row=el('div','dtr'),inp=el('input');inp.id='dtIn';inp.maxLength=300;inp.setAttribute('aria-label','記一件事');inp.placeholder='記一件事，按 Enter 就存';inp.setAttribute('enterkeyhint','done');
-  const save=el('button','btn primary dts','存');save.type='button';save.onclick=()=>dtSave();
-  inp.addEventListener('keydown',e=>{if(e.key==='Enter'&&!e.isComposing){e.preventDefault();dtSave()}else if(e.key==='Escape')dtOpen(false)});
-  row.appendChild(inp);row.appendChild(save);P.appendChild(row);
-  const m=el('div','dtm');m.id='dtMsg';m.setAttribute('aria-live','polite');P.appendChild(m);
-  document.body.appendChild(P);if(typeof micFor==='function')micFor(inp);
-  return P}
-function dtOpen(on){
-  const P=dtPanel(),b=$('dtNote');P.hidden=!on;if(b)b.setAttribute('aria-expanded',String(!!on));
-  if(!on)return;const top=document.querySelector('.top');P.style.top=((top?top.getBoundingClientRect().bottom:48)+6)+'px';
-  $('dtMsg').textContent='';const inp=$('dtIn');
-  if(window.matchMedia('(max-width:899px)').matches)inp.dispatchEvent(new FocusEvent('focusin',{bubbles:true}));else inp.focus()}
-async function dtSave(){
-  const inp=$('dtIn'),m=$('dtMsg'),t=inp.value.trim();if(!t){m.textContent='內容是空的';return}
-  if(DT.busy)return;DT.busy=true;m.textContent='存檔中…';
-  try{const r=await fetch('/__mods/devtodo/api/note?project='+encodeURIComponent(DT.proj||S.p),{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({text:t})});
-    const j=await r.json().catch(()=>({}));
-    if(!r.ok){m.textContent='沒存到：'+(j.error||r.status);return}
-    inp.value='';inp.dispatchEvent(new Event('input',{bubbles:true}));dtOpen(false);toast('已記進開發者待辦（未交辦）',true);
-    if(typeof MD==='object'&&MD.proj){delete MD.proj['mod_devtodo'];if(S.tab==='mod_devtodo'&&typeof mdShow==='function')mdShow(S.tab)}
-  }catch(e){m.textContent='沒存到：連不上伺服器，請再按一次'}finally{DT.busy=false}}
-(async()=>{try{const r=await fetch('/__mods/list',{cache:'no-store'});if(!r.ok)return;const l=await r.json();
-  const m=Array.isArray(l)&&l.find(x=>x&&x.name==='devtodo');if(!m)return;
-  DT.proj=(m.projects||[]).find(x=>x!=='*')||'';
-  const b=el('button','mini dtnote','＋記一筆');b.id='dtNote';b.type='button';b.title='記一件事進開發者待辦（不用選專案）';b.setAttribute('aria-haspopup','dialog');b.setAttribute('aria-expanded','false');
-  b.onclick=e=>{e.stopPropagation();dtOpen(dtPanel().hidden)};
-  const mon=$('monBtn');if(mon)mon.after(b);else{const t=document.querySelector('.top');if(t)t.appendChild(b)}
-  document.addEventListener('pointerdown',e=>{const P=$('dtP');if(P&&!P.hidden&&!e.target.closest('#dtP,#dtNote,#dock15'))dtOpen(false)});
-}catch(e){}})();
 
 // ======================= v35（12-05）：設定視窗加「服務與權限」→ 首次啟動精靈（/__setup/wizard） =======================
 // 只有格子後端是 bridge 時才加這一列（精靈在這個模式才能寫入）；其他模式（這台的 herdr）設定視窗原樣不動。
@@ -7975,7 +7600,7 @@ dgPaint();
 {const pj=$('projs');if(pj){const show=()=>{const a=pj.querySelector('.proj.on');if(a&&pj.scrollWidth>pj.clientWidth){const ar=a.getBoundingClientRect(),pr=pj.getBoundingClientRect(),l=ar.left-pr.left+pj.scrollLeft,w=ar.width;if(ar.left<pr.left||ar.right>pr.right)pj.scrollLeft=Math.max(0,w>=pj.clientWidth?l:l-(pj.clientWidth-w)/2)}};
   new MutationObserver(()=>requestAnimationFrame(show)).observe(pj,{childList:true,subtree:true,attributes:true,attributeFilter:['class']});addEventListener('resize',show)}}
 
-// v37（12-05，開工清單 P6）：主線檢查沒過時首頁該專案的卡片亮紅標。不送卡、不進待我處理。
+// v37（12-05，開工清單 P6）：主線檢查沒過時首頁「專案現況」那一行寫出來。不送卡、不進待我處理。
 // 資料：控制台\code_gate.json（code_gate.py 在主線提交變了、檢查跑完時寫；各專案只有狀態、提交、時間）。
 // home.json 一分鐘才寫一次，等它會超過 45 秒，所以這份另外每 15 秒讀一次；內容變了才重畫首頁。
 // 12-05 總監：讀不到（404，例如首頁狀態迴圈還沒寫出來）或出錯時不報錯，5 分鐘後再試；讀到 configured 是空的＝沒有專案設主線檢查，什麼都不顯示。
@@ -7985,18 +7610,12 @@ async function gtLoad(){
   try{const r=await fetch('code_gate.json?t='+Date.now(),{cache:'no-store'});if(!r.ok){GT.next=Date.now()+300000;return}const d=await r.json();GT.next=0;
     const sig=JSON.stringify([d&&d.configured||null,d&&d.items||{}]);if(sig===GT.sig)return;GT.d=d;GT.sig=sig;if(S.tab==='home')homeRender()}catch(e){GT.next=Date.now()+300000}
 }
-const homeRender37=homeRender;
-homeRender=function(){
-  homeRender37();
-  const it=GT.d&&GT.d.items,d=HOME.d;if(!it||!d||!d.projects||!d.projects.ok||d.projects.panes_error)return;
-  const cards=[...document.querySelectorAll('#pane-home .v8pcard')],P=d.projects.items||[];
-  const cf=Array.isArray(GT.d.configured)?GT.d.configured:null;   // 舊版檔沒有這欄：照舊看 items
-  P.forEach((p,i)=>{const g=p.console&&it[p.console],c=cards[i];if(!g||!c||g.ok!==false||(cf&&!cf.includes(p.console)))return;
-    const stt=g.pending?g.prev_state:g.state,cm=g.pending?g.prev_commit:g.commit;  // 檢查中：紅標照上一次沒過的那份，留到新結果出來
-    const why=stt==='error'?'跑不起來'+(g.why&&!g.pending?'：'+g.why:''):stt==='timeout'?'逾時':'沒過';
-    const m=el('div','v37gate',(g.label||'主線檢查')+why+(cm?'（提交 '+cm.slice(0,7)+(g.at?'・'+fmtT(g.at):'')+'）':'')+(g.pending?'；新的檢查進行中':''));
-    m.title='打開這個專案的「程式」分頁看檢查輸出';const st=c.querySelector('.st');if(st)st.after(m);else c.appendChild(m)});
-};
+function gtText(p){   // 專案現況那一行要寫的字；沒事回空字串
+  const it=GT.d&&GT.d.items,g=it&&p.console&&it[p.console],cf=GT.d&&Array.isArray(GT.d.configured)?GT.d.configured:null;   // 舊版檔沒有 configured：照舊看 items
+  if(!g||g.ok!==false||(cf&&!cf.includes(p.console)))return '';
+  const stt=g.pending?g.prev_state:g.state,cm=g.pending?g.prev_commit:g.commit;  // 檢查中：照上一次沒過的那份，留到新結果出來
+  const why=stt==='error'?'跑不起來'+(g.why&&!g.pending?'：'+g.why:''):stt==='timeout'?'逾時':'沒過';
+  return (g.label||'主線檢查')+why+(cm?'（提交 '+cm.slice(0,7)+(g.at?'・'+fmtT(g.at):'')+'）':'')+(g.pending?'；新的檢查進行中':'')}
 setInterval(()=>{if(!document.hidden)gtLoad()},15000);
 {const w=setInterval(()=>{if(PROJECTS.length){clearInterval(w);gtLoad()}},300);}
 
@@ -8187,7 +7806,7 @@ setInterval(()=>{if(!document.hidden)dvLoad()},10000);
 // v39（12-05 總監派）：一鍵定位。
 // 1. 網址認得專案＋分頁＋卡片：#p=專案&t=分頁&i=卡片id（只有 #p= 的舊連結照舊）。換分頁、開卡片時網址跟著改，重新整理或貼連結回到同一個位置。
 //    分頁用頁面裡的代號：todo（待我處理）、log（紀錄）、data（規格書）、home（總覽）、play（試玩）、mod_code（程式）…；手機在對話時是 chat。
-// 2. 首頁主線檢查的紅標：點了直接開那個專案的「程式」分頁（mod_code）。
+// 2. 程式分頁（mod_code）從總覽「協作」區的連結開（v46_collab.js）。
 // 3. 任務監控裡「等你決定」的工作：點了開到它在等的那張卡（tasks.json 的 waiting_item，console_show.py 寫）。
 // 4. 專案卡、專案列：那個專案有待處理就停在「待我處理」，沒有就照舊（總監首頁照舊進總覽）。手機同樣。
 const JP={want:null};
@@ -8203,7 +7822,8 @@ function jpTick(){
   if(Date.now()-w.at>20000){JP.want=null;return}           // 等不到（專案讀不到、模組清單拿不到）就放棄，不卡住
   if(w.p&&w.p!==S.p)return;
   if(!S.loaded)return;
-  if(w.i){JP.want=null;if(byId(w.i))openItem(w.i);else{toast('找不到這張卡（可能已撤回），先開待我處理');jpTab('todo')}return}
+  if(w.i){JP.want=null;const go=ok=>{if(ok)openItem(w.i);else{toast('找不到這張卡（可能已撤回），先開待我處理');jpTab('todo')}};   // 12-14：新格式只先拿近的卡，手上沒有時 itemEnsure 向伺服器要這一張（v54_lite.js）
+    if(byId(w.i))go(true);else if(typeof itemEnsure==='function')itemEnsure(w.i).then(go);else go(false);return}
   if(w.pend){JP.want=null;if(entries().length)jpTab('todo');return}
   if(w.t){
     // 12-05 總監：分頁代號可以不帶 mod_（t=code＝程式分頁）；不認得的代號（模組清單到了還是沒有；清單拿不到最多等 4 秒）就退回預設：有待處理停待我處理，否則留在原本的分頁，網址改回實際分頁
@@ -8246,15 +7866,6 @@ addEventListener('hashchange',()=>{const w=jpParse(location.hash);if(w.t||w.i)jp
   const bar=$('projs');if(bar)bar.addEventListener('click',e=>{const b=e.target.closest('.proj');if(!b||!b.dataset.p||!bar.contains(b))return;e.stopPropagation();jpProj(b.dataset.p)},true);
   const sel=$('projSel');if(sel)sel.onchange=()=>jpProj(sel.value);
 },300)}
-// ---- 首頁：專案卡＋主線檢查紅標 ----
-{const a=homeRender;homeRender=function(){a.apply(this,arguments);
-  const d=HOME.d,P=d&&d.projects;if(!P||!P.ok||P.panes_error||!Array.isArray(P.items))return;
-  const cards=[...document.querySelectorAll('#pane-home .v8pcard')];   // 跟 v37 一樣：卡片順序＝items 順序
-  P.items.forEach((p,i)=>{const c=cards[i];if(!c||!c.classList.contains('go')||!p.console)return;
-    c.onclick=()=>jpProj(p.console);c.onkeydown=e=>{if(e.key==='Enter')jpProj(p.console)};
-    const g=c.querySelector('.v37gate');if(g){g.classList.add('jpgo');g.title='點了打開這個專案的「程式」分頁看檢查輸出';
-      g.onclick=e=>{e.stopPropagation();jpGo({p:p.console,t:'mod_code'})}}});
-}}
 // ---- 任務監控：「等你決定」連到那張卡 ----
 {const a=monCard;monCard=function(s,t){const c=a(s,t);
   if(t&&t.state==='waiting_zhi'&&t.waiting_item){
@@ -8262,7 +7873,7 @@ addEventListener('hashchange',()=>{const w=jpParse(location.hash);if(w.t||w.i)jp
     const b=el('button','btn monask','打開那張卡');b.type='button';b.onclick=go;c.appendChild(b);
     c.classList.add('jpgo');c.title='點了打開它在等你決定的那張卡';c.onclick=go}
   return c}}
-document.head.appendChild(el('style','','.v37gate.jpgo,.moncard.jpgo{cursor:pointer}.v37gate.jpgo:hover{text-decoration:underline}'));
+document.head.appendChild(el('style','','.moncard.jpgo{cursor:pointer}'));
 
 // ======================= v40（12-05，本人 18:18 選「可以，照這樣做」；任務 t20261205_161635_717）：試玩除錯面板 =======================
 // 試玩分頁裡、遊戲旁邊的開發用面板：直接改正在跑的遊戲裡的數值（沒有上下限、不寫進正式數值、重新整理就還原），
@@ -8800,8 +8411,8 @@ apply=function(d){
     setTimeout(()=>{if(typeof isMobile==='function'&&isMobile())setMode('mod_newproj');else setTab('mod_newproj')},0)};
   if(a)a.after(b);else top.appendChild(b)}catch(e){}})();
 
-// ======================= v45（12-06 本人 20:15 通過示意、總監派）：頂列「＋記一筆」改成「便利貼」 =======================
-// 有掛「便利貼」模組（/__mods/list 有 sticky）才換；沒掛時「＋記一筆」照舊（開發者待辦）。舊的記一筆內容不搬、不刪。
+// ======================= v45（12-06 本人 20:15 通過示意、總監派）：頂列「便利貼」 =======================
+// 有掛「便利貼」模組（/__mods/list 有 sticky）才出現。
 // 按「便利貼」：電腦從頂列右邊掉下一個框、手機從下面滑出（跟著鍵盤往上）。可以打字、貼連結、附截圖（先在頁面縮到 650KB 內），
 // 按「存」（或 Ctrl／⌘＋Enter）存進模組開放的那個專案（通常是總監）；存完框收起來，還停在原本那一頁。
 // 網址帶 ?sticky=<網址>（給 iPhone 捷徑用）：只收 http／https 網址、2000 字內，只預填進輸入框、不自動存；讀完就從網址列拿掉。
@@ -8898,9 +8509,9 @@ async function stSave(){
 }catch(e){}})();
 
 // ======================= v46（12-06，本人 23:02 選示意版本 A、總監派）：手機頂列收放 =======================
-// 手機寬度＋蘋果風版面時，頂列右邊「N 個離線」「便利貼」（沒掛便利貼模組時是「＋記一筆」）「⋯」（和「＋ 開新案」）收成一顆「⋯」，整排給專案。
+// 手機寬度＋蘋果風版面時，頂列右邊「N 個離線」「便利貼」「⋯」（和「＋ 開新案」）收成一顆「⋯」，整排給專案。
 // 「⋯」上的紅色數字＝主企劃離線的專案數；變多時那顆閃三下、頂列下面滑出一行字，4 秒自己收。
-// 點「⋯」從下面滑出抽屜：離線提醒（點了開原本的任務監控面板）→ 便利貼（或記一筆）→ 原本「⋯」裡的使用說明、設定、連線狀態 → 開新案。
+// 點「⋯」從下面滑出抽屜：離線提醒（點了開原本的任務監控面板）→ 便利貼→ 原本「⋯」裡的使用說明、設定、連線狀態 → 開新案。
 // 抽屜裡的每一列都是呼叫原本那顆按鈕的功能，原本的按鈕還在頁面上（只是手機藏起來），電腦寬度與「原本的」版面完全不變。
 const TF={off:null,pop:false,backing:false,len:0};
 const tfOn=()=>isMobile()&&document.documentElement.dataset.layout==='apple';
@@ -8926,7 +8537,6 @@ function tfOpen(on){
   if(on){
     if(document.activeElement&&document.activeElement!==document.body&&!sh.contains(document.activeElement))document.activeElement.blur();  // 鍵盤開著就先收起
     if($('monP')&&!$('monP').hidden)monClose();
-    if($('dtP')&&!$('dtP').hidden&&typeof dtOpen==='function')dtOpen(false);
     if($('stP')&&!$('stP').hidden&&typeof stOpen==='function')stOpen(false);
     tfDraw()}
   document.body.classList.toggle('tfopen',on);b.setAttribute('aria-expanded',String(on));sh.setAttribute('aria-hidden',String(!on));
@@ -8991,9 +8601,8 @@ function tfDraw(){
   const r1=tfRow(names.length?'!':'✓',names.length?'red':'ok','離線提醒',sub,()=>tfMonGo());r1.id='tfMon';
   if(names.length){const k=el('span','tfnum',String(names.length));k.setAttribute('aria-label',names.length+' 個專案離線');r1.appendChild(k)}
   r1.appendChild(el('span','tfch','›'));g1.appendChild(r1);sh.appendChild(g1);
-  // 二、便利貼（便利貼模組有開時；沒開時是開發者待辦的「記一筆」，兩個都沒開就沒有這一列）
+  // 二、便利貼（便利貼模組有開時才有這一列）
   if($('stNote')&&typeof stOpen==='function'){const g=el('div','tfgrp'),r=tfRow('✎','org','便利貼','想法、連結、截圖先丟上來',()=>stOpen(true));r.id='tfNote';r.appendChild(el('span','tfch','›'));g.appendChild(r);sh.appendChild(g)}
-  else if($('dtNote')){const g=el('div','tfgrp'),r=tfRow('＋','org','記一筆','記一件事進開發者待辦（不用選專案）',()=>dtOpen(true));r.id='tfNote';r.appendChild(el('span','tfch','›'));g.appendChild(r);sh.appendChild(g)}
   // 三、原本「⋯」裡的：使用說明、設定、連線狀態
   const g3=el('div','tfgrp'),h=$('helpLink');
   if(h){const r=tfRow('?','','使用說明','這個中控台怎麼用（新分頁打開）',()=>{},'a');r.id='tfHelp';r.href=h.href;r.target='_blank';r.rel='noopener';r.appendChild(el('span','tfch','›'));g3.appendChild(r)}
@@ -9010,7 +8619,7 @@ function tfPaint(){
   const b=$('tfBtn'),n=$('tfBadge');if(!b||!n)return;
   const {names,t}=tfOffList(),off=names.length;
   n.hidden=!off;n.textContent=off?String(off):'';
-  b.setAttribute('aria-label','更多：離線提醒、'+($('stNote')?'便利貼':'記一筆')+'、說明、設定'+(off?'（'+off+' 個專案主企劃離線）':''));
+  b.setAttribute('aria-label','更多：離線提醒'+($('stNote')?'、便利貼':'')+'、說明、設定'+(off?'（'+off+' 個專案主企劃離線）':''));
   if(MON.at){
     if(TF.off!==null&&off>TF.off&&tfOn()){
       b.classList.remove('tfpulse');void b.offsetWidth;b.classList.add('tfpulse');
@@ -9133,8 +8742,26 @@ function colComment(c){
   if(u){const a=el('a','',c.cut?'到原站看全文':'到原站看這則');a.href=u;a.target='_blank';a.rel='noopener noreferrer';m.appendChild(a)}
   if(m.childNodes.length)w.appendChild(m);
   return w}
+// 12-14：清單用瘦身資料；點開（詳細區、待我處理的展開）時向 detail 要這一件的完整內容（說明、全部留言、網址、作者與審查人），
+// 拿到後合併再畫。讀不到（例如別的頁面看本人直接對接的專案，伺服器回 403）就照瘦身資料畫，1 分鐘後才再試
+const COL_DET={};
+function colFull(x,it){
+  const k=it.key+'|'+colObj(x),c=COL_DET[k];
+  if(c&&c.x&&c.upd===x.updated)return Object.assign({},x,c.x);
+  if(!(c&&(c.busy||(c.err&&Date.now()-c.at<60000)))){
+    COL_DET[k]={busy:true,x:c&&c.x,upd:c&&c.upd};
+    fetch('/__mods/collab/api/detail?project='+encodeURIComponent(S.p)+'&item='+encodeURIComponent(it.key)+'&obj='+encodeURIComponent(colObj(x)),{cache:'no-store'})
+      .then(r=>r.ok?r.json():Promise.reject(r.status)).then(j=>{if(!j||typeof j!=='object'||j.error)throw 'bad';COL_DET[k]={x:j,upd:x.updated};colRerender()})
+      .catch(st=>{COL_DET[k]={err:true,priv:st===403,at:Date.now(),x:c&&c.x,upd:c&&c.upd};if(st===403)colRerender()})}
+  return c&&c.x?Object.assign({},x,c.x):x}
 function colDetail(x,it){
+  x=colFull(x,it);
   const d=el('div','v46open'),isPR=x.n!=null;
+  if((COL_DET[it.key+'|'+colObj(x)]||{}).priv){   // 本人直接對接的專案：別的頁面只拿得到件數與狀態（伺服器 403）
+    const pv=el('div','v8faint','作者、說明與留言原文只在「'+(it.name||it.key)+'」自己的頁面顯示，下面只有件數與狀態。');
+    const pj=PROJECTS.find(p=>p.path===it.console);
+    if(pj){const a=el('button','mini','到那個專案頁看');a.type='button';a.onclick=e=>{e.stopPropagation();switchProject(pj.path)};pv.appendChild(document.createTextNode(' '));pv.appendChild(a)}
+    d.appendChild(pv)}
   const to=isPR?[...(x.to||[]),...(x.reviewers||[]).map(r=>r+'（審查）')].filter(Boolean):(x.who?[x.who]:[]);
   const fl=el('div','f');
   for(const [k,v] of [['建立',(x.by||'不明')+'，'+fmtT(x.created)],['最後更新',fmtT(x.updated)],[isPR?'指定與審查':'指定給',to.length?to.join('、'):'沒指定人'],['跟我們的關係',(colOff(x)?'跟我們無關（不送主企劃、不算新意見）：':x.ours_mode==='unknown'?'判斷不了（照舊送主企劃）：':'有關：')+((x.ours_why||[]).join('、')||'（舊資料，沒有判斷）')],
@@ -9205,6 +8832,13 @@ function colTopRow(x,it,names){
   r.appendChild(wl);
   if(COL.open.has(id))r.appendChild(colDetail(x,it));
   return r}
+// 12-17 總監大掃除：「程式」分頁（主線、分支、檢查結果）不再佔選單，從這裡的連結進
+function colCode(){
+  const m=(typeof MD==='object'&&MD.list||[]).find(x=>x.name==='code');if(!m)return null;
+  const ps=PROJECTS.filter(p=>!p.readonly&&(m.projects.includes('*')||m.projects.includes(p.path)));if(!ps.length)return null;
+  const w=el('div','v46hint v46code','看程式（主線、分支與檢查結果）：');
+  ps.forEach((p,i)=>{if(i)w.append('、');const a=el('a','',p.name||p.path);a.href='#p='+encodeURIComponent(p.path)+'&t=mod_code';a.onclick=e=>{if(e.ctrlKey||e.metaKey)return;e.preventDefault();jpGo({p:p.path,t:'mod_code'})};w.appendChild(a)});
+  return w}
 // 總覽最上面：協作區
 function colTop(names){
   const sec=el('section','v46top');sec.setAttribute('aria-label','協作');
@@ -9232,6 +8866,7 @@ function colTop(names){
     if(on){const l=el('div','list');for(const [x,it] of sp.rest)l.appendChild(colTopRow(x,it,names));g.appendChild(l)}
     sec.appendChild(g)}
   for(const it of colItems())for(const h of colHints(it))sec.appendChild(el('div','v46hint',pn(it)+h));
+  const cl=colCode();if(cl)sec.appendChild(cl);
   return sec}
 // 掛到總覽：協作區放最上面；有 collab 資料的專案，下方 home.json 的舊清單不再列（都在協作區與收納區裡）
 const homeRender46=homeRender;
@@ -9273,31 +8908,47 @@ function colTodo(){
     const v=el('button','mini',COL.open.has(id)?'收起來':'看全文');v.type='button';v.onclick=()=>{COL.open.has(id)?COL.open.delete(id):COL.open.add(id);colTodo()};bt.appendChild(v);
     if(fl.length){const b=el('button','mini','重送');b.type='button';b.onclick=()=>colPost(it.console,'resend',[colObj(x)],b);bt.appendChild(b)}
     c.appendChild(bt);
-    if(COL.open.has(id)){const d=el('div','v46open');for(const k of ext.length?ext:(x.comments||[]).filter(k=>k.role!=='bot').slice(-3))d.appendChild(colComment(k));
-      const u=colHttps(x.url);if(u){const a=el('a','',x.n!=null?'到 GitHub 看這個 PR':'到 Linear 看這張工單');a.href=u;a.target='_blank';a.rel='noopener noreferrer';d.appendChild(a)}c.appendChild(d)}
+    if(COL.open.has(id)){const d=el('div','v46open'),fx=colFull(x,it),fe=(fx.comments||[]).filter(k=>k.new);for(const k of fe.length?fe:(fx.comments||[]).filter(k=>k.role!=='bot').slice(-3))d.appendChild(colComment(k));
+      const u=colHttps(fx.url);if(u){const a=el('a','',x.n!=null?'到 GitHub 看這個 PR':'到 Linear 看這張工單');a.href=u;a.target='_blank';a.rel='noopener noreferrer';d.appendChild(a)}c.appendChild(d)}
     box.appendChild(c)}
   const lh=list.querySelector('.lh');if(lh&&lh.nextSibling)list.insertBefore(box,lh.nextSibling);else list.appendChild(box)}
 const renderTodo46=renderTodo;
 renderTodo=function(){renderTodo46.apply(this,arguments);try{colTodo()}catch(e){}};
-function colRerender(){if(S.tab==='home')homeRender();if(S.tab==='todo')colTodo()}
+function colRerender(){if(S.tab==='home')homeRender();if(S.tab==='todo'){const had=!!$('colTodo');colTodo();if(had&&!$('colTodo'))renderTodo()}}   // 12-14：協作卡全消失時整份重畫，「目前沒有要你處理的事」才會寫回
 // 資料經 collab 模組的 API 讀（/__mods/collab/api/data）：沒裝模組的電腦一次都不問（/__mods/list?all=1 看有沒有），
 // 還沒產生過資料時 API 回 none——頁面不會因為檔案不在而在主控台出紅字。
 let COL_ON=null;
+// 12-14 效能第一階段（本人 12:24「提升整個中控台的效能」；總監派）：這份資料每次約 800 KB，原本不管在哪都每 15 秒整包抓。
+// 改成只在看得到的時候抓：視窗在前景，而且在總覽分頁，或這個專案的待我處理有協作卡；最多 60 秒一次（來源本身 45～60 秒才查一次外部），
+// 切專案、切分頁或切回這個視窗時立刻補抓
+function colSeen(){
+  if(document.hidden||!S.p)return false;
+  if(typeof isMobile==='function'&&isMobile()&&$('app')&&$('app').dataset.m==='chat')return false;
+  if(S.tab==='home')return true;
+  if(S.tab==='todo')return !COL.okAt||colItems().some(x=>x.console===S.p);
+  return false}
+function colTick(force){
+  if(!colSeen())return;
+  const age=Date.now()-(COL.tryAt||0);
+  if(force){if(COL.busy)COL.again=true;else colLoad();return}   // 切專案、切分頁、切回視窗：立刻補；正在抓的那次可能是舊的，抓完再補一次
+  if(age>=60000)colLoad()}
 async function colLoad(){
-  if(COL.busy||!S.p)return;COL.busy=true;
+  if(COL.busy||!S.p)return;COL.busy=true;COL.tryAt=Date.now();
   try{
     if(COL_ON===null){const r=await fetch('/__mods/list?all=1',{cache:'no-store'});const l=r.ok?await r.json():[];COL_ON=Array.isArray(l)&&l.some(m=>m&&m.name==='collab')}
     if(!COL_ON)return;
-    const r=await fetch('/__mods/collab/api/data?project='+encodeURIComponent(S.p),{cache:'no-store'});
+    const r=await fetch('/__mods/collab/api/data?slim=1&project='+encodeURIComponent(S.p),{cache:'no-store'});   // 12-14：瘦身版約 49 KB（原本 822 KB）；點開一件時再用 colFull 補完整內容
     if(r.status===404){COL.d=null;COL.err='none'}   // 這個專案沒開模組（照舊畫面）
     else{if(!r.ok)throw new Error('http '+r.status);const d=await r.json();
       if(d&&d.none){COL.d=null;COL.err='none'}
       else{if(!d||typeof d!=='object'||!Array.isArray(d.items))throw new Error('bad');COL.d=d;COL.okAt=Date.now();COL.err=''}}}
   catch(e){COL.err=String(e&&e.message||e)}
-  finally{COL.busy=false}
+  finally{COL.busy=false;if(COL.again){COL.again=false;setTimeout(colLoad,0)}}
   const sig=JSON.stringify([COL.err,COL.d&&COL.d.items])+(S.tab==='home'?Math.floor(Date.now()/15000):'');
   if(sig!==COL.sig){COL.sig=sig;colRerender()}}
-setTimeout(colLoad,300);setInterval(colLoad,15000);
+setTimeout(colLoad,300);setInterval(()=>colTick(false),5000);
+document.addEventListener('visibilitychange',()=>{if(!document.hidden)colTick(true)});
+{let lastTab='';setInterval(()=>{const k=S.tab+'|'+S.p+'|'+(($('app')||{}).dataset||{}).m;if(k!==lastTab){lastTab=k;colTick(true)}},500)}
 
 // ======================= v47（12-07，本人 01:55 通過示意卡 i20261207_015520_298、_700 選「照這個做」；總監派）：快速戰鬥驗證 =======================
 // 指令以專案的「除錯面板介面約定」裡「快速戰鬥驗證」一節為準（12-07）。
@@ -9470,7 +9121,7 @@ const TK_KINDS=['提交','合併','檔案','網址','截圖'];
 const TK_ST={doing:['doing','進行中'],replied:['doing','你已回覆，等接手'],waiting_zhi:['wait','等你'],blocked:['stuck','卡住'],scheduled:['sched','排定'],done:['done','已完成']};
 const tkMulti=()=>typeof hasHome==='function'&&hasHome();
 function tkScope(){return (tkMulti()?PROJECTS.filter(p=>!p.readonly):PROJECTS.filter(p=>p.path===S.p))}
-const tkName=path=>{const p=PROJECTS.find(x=>x.path===path);return (p&&(p.name||p.path))||path};
+const tkName=path=>{const p=PROJECTS.find(x=>x.path===path),n=(p&&(p.name||p.path))||path;return typeof plOf==='function'?plOf(n):n};   // v51：顯示名加代號
 const tkMDHM=s=>{const m=/^\d{4}-(\d\d)-(\d\d)T(\d\d:\d\d)/.exec(String(s||''));return m?m[1]+'-'+m[2]+' '+m[3]:''};
 const tkCut=(s,n)=>{s=String(s||'').replace(/\s+/g,' ').trim();return s.length>n?s.slice(0,n)+'…':s};
 const tkKey=(p,t)=>p+'|'+t.id;
@@ -9844,12 +9495,12 @@ if(typeof awRender==='function'){
 //       檔案整理整塊搬到「備份」分頁（12-09 起放在備份區下面），總覽留一行件數。原本的區塊是其他模組畫的，這裡只搬位置、不重寫內容。
 // 分頁列：常駐 總覽、待我處理、交辦、試玩、規格書、美術資產、每日工作、內容日曆（各專案本來有的才出現），其餘收進最右邊的選單
 //       （總監頁叫「系統」、其他專案頁叫「更多」）；選單裡有東西要看時旁邊亮數字。分頁代號不變，舊網址 #t=… 照樣開到原本的地方。
-//       便利貼不在選單（頂列有按鈕）；開發者待辦併進交辦，交辦上面切「本人交代的／我們自己記的」。
+//       便利貼不在選單（頂列有按鈕）。12-17 總監大掃除：開發者待辦、原本的專案卡拿掉；程式分頁改從總覽「協作」裡的連結進；聲音排選單最後。
 // 手機（第二步）：頂上那排分頁收掉，最下面一排照 iPhone 分頁列：對話（12-05 定在最左）、總覽、待我處理、交辦、更多；
 //       「舞台」那顆鈕留著當第一個常駐分頁（舊測試與習慣按它都還能進分頁），其他分頁放「更多」拉起來的清單。
-const V49={open:new Set(),menu:false,dt:0,dtAt:0,dtBusy:false,top:null,topAt:0,topBusy:false};
+const V49={open:new Set(),menu:false,top:null,topAt:0,topBusy:false};
 const V49_KEEP=['home','todo','tasks','play','docs','assets','out','mod_calendar'];
-const V49_SKIP=['mod_sticky','mod_devtodo','v8wide'];   // 不進選單：便利貼（頂列有）、開發者待辦（在交辦裡）
+const v49Skip=k=>k==='mod_sticky'||k==='v8wide'||(k==='mod_code'&&!!COL_ON);   // 不進選單：便利貼（頂列有）、程式（協作有開時，從總覽的協作區進）
 const v49Wide=()=>!isMobile();
 const V49_MOB=['home','todo','tasks','play','docs','out'];   // 手機最下面一排的候選：照順序取這個專案有的前三個
 
@@ -9887,15 +9538,15 @@ function v49BotPaint(items,n){
   [st,t2,t3].forEach((b,i)=>{if(!b)return;const k=ks[i]||'';b.hidden=!k;
     if(b.dataset.k!==k){b.dataset.k=k;if(tn&&park&&b.contains(tn))park.appendChild(tn);b.textContent='';if(k){b.appendChild(v49Ico(k));b.appendChild(el('span','lb',lab(k)));if(k==='todo'&&$('mTodoN'))b.appendChild($('mTodoN'));else b.appendChild(el('span','n'))}}
     if(k&&k!=='todo'){const x=b.querySelector('.n');if(x){const c=cnt(k);x.textContent=/^\d+$/.test(c)?c:''}}
-    const on=!!k&&m!=='chat'&&(viewNow()===k||(k==='tasks'&&S.tab==='mod_devtodo'));b.classList.toggle('v8on',on);b.setAttribute('aria-current',on?'page':'false')});
-  if(mo){const cur=m!=='chat'&&!ks.includes(viewNow())&&!(ks.includes('tasks')&&S.tab==='mod_devtodo');mo.classList.toggle('cur',cur);mo.classList.toggle('v8on',cur||V49.menu);
+    const on=!!k&&m!=='chat'&&viewNow()===k;b.classList.toggle('v8on',on);b.setAttribute('aria-current',on?'page':'false')});
+  if(mo){const cur=m!=='chat'&&!ks.includes(viewNow());mo.classList.toggle('cur',cur);mo.classList.toggle('v8on',cur||V49.menu);
     mo.hidden=!items.length;let x=mo.querySelector('.n');if(!x){x=el('span','n');mo.appendChild(x)}x.textContent=n?String(n):'';
     mo.setAttribute('aria-label','更多'+(n?'，有 '+n+' 件要你看':''))}
   const ch=bot.querySelector('.v8b[data-v8="chat"]');if(ch)ch.classList.toggle('v8on',m==='chat');
 }
 new MutationObserver(()=>v49Paint()).observe($('app'),{attributes:true,attributeFilter:['data-m']});
 function v49Tabs(){return [...document.querySelectorAll('#tabs .tab[data-tab]')]}
-function v49InMenu(b){if(!v49Wide())return !V49_SKIP.includes(b.dataset.tab)&&!v49Bot().includes(b.dataset.tab);return !V49_KEEP.includes(b.dataset.tab)&&!V49_SKIP.includes(b.dataset.tab)}
+function v49InMenu(b){if(!v49Wide())return !v49Skip(b.dataset.tab)&&!v49Bot().includes(b.dataset.tab);return !V49_KEEP.includes(b.dataset.tab)&&!v49Skip(b.dataset.tab)}
 function v49Bot(){const has=k=>!!document.querySelector('#tabs .tab[data-tab="'+k+'"]:not([hidden])');return V49_MOB.filter(has).slice(0,3)}
 function v49Count(k){   // 選單裡這一項要你看的數字：分頁本身的數字，備份另外加檔案整理的件數
   const b=document.querySelector('#tabs .tab[data-tab="'+k+'"]');let n=0;
@@ -9911,16 +9562,14 @@ function v49Paint(){
   document.body.classList.toggle('v49home',hasHome()&&(S.tab==='home'||!wide));
   const sys=$('v49sys');if(!sys)return;
   const items=v49Tabs().filter(b=>!b.hidden&&v49InMenu(b));
-  for(const b of v49Tabs())b.classList.toggle('v49off',wide&&(v49InMenu(b)||V49_SKIP.includes(b.dataset.tab)));
-  // 開發者待辦開著時，「交辦」亮著（它現在是交辦的一個篩選）
-  const tk=document.querySelector('#tabs .tab[data-tab="tasks"]');if(tk&&S.tab==='mod_devtodo'){tk.classList.add('on');tk.setAttribute('aria-selected','true')}
+  for(const b of v49Tabs())b.classList.toggle('v49off',wide&&(v49InMenu(b)||v49Skip(b.dataset.tab)));
   sys.hidden=!wide||!items.length;
   const cur=items.find(b=>b.dataset.tab===S.tab),n=items.reduce((a,b)=>a+v49Count(b.dataset.tab),0);
   sys.textContent='';sys.classList.toggle('on',!!cur);
   sys.appendChild(document.createTextNode((hasHome()?'系統':'更多')+(cur?'：'+v49Label(cur):'')+' ▾'));
   if(n){const x=el('span','n',String(n));x.title='選單裡有 '+n+' 件要你看';sys.appendChild(x)}
   sys.setAttribute('aria-label',(hasHome()?'系統':'更多')+'選單'+(n?'，有 '+n+' 件要你看':''));
-  v49TkCount();v49BotPaint(items,n);
+  v49BotPaint(items,n);
   if(S.tab==='home'){const dr=document.querySelector('#pane-home .v49doing');if(dr)v49DoingPaint(dr)}
   if(V49.menu)v49MenuFill();
 }
@@ -9938,59 +9587,27 @@ function v49Menu(on){
 function v49MenuFill(){
   const m=$('v49menu');m.textContent='';
   m.appendChild(el('div','q',v49Wide()?'不常用的收在這裡；有東西要你看時，'+(hasHome()?'「系統」':'「更多」')+'旁邊會有數字':'更多'));
-  for(const b of v49Tabs().filter(b=>!b.hidden&&v49InMenu(b))){
+  const last=b=>b.dataset.tab==='mod_audio'?1:0;   // 聲音排最後
+  for(const b of v49Tabs().filter(b=>!b.hidden&&v49InMenu(b)).sort((x,y)=>last(x)-last(y))){
     const k=b.dataset.tab,n=v49Count(k),it=el('button','it'+(S.tab===k?' on':''));it.type='button';it.setAttribute('role','menuitem');
     const d=el('span','d',v49Label(b));if(k==='backup'&&hasHome())d.appendChild(el('small','','含從總覽搬來的檔案整理建議'));it.appendChild(d);
     if(n)it.appendChild(el('span','n',String(n)));
     it.onclick=()=>{v49Menu(false);if(v49Wide())setTab(k);else setMode(k)};m.appendChild(it)}
   const note=[];
   if(v49Wide()&&document.querySelector('#tabs .tab[data-tab="mod_sticky"]:not([hidden])'))note.push('便利貼：用頂列的「便利貼」按鈕');
-  if(document.querySelector('#tabs .tab[data-tab="mod_devtodo"]:not([hidden])'))note.push('開發者待辦：在「交辦」裡切「我們自己記的」');
   if(note.length){m.appendChild(el('hr'));const q=el('div','q');note.forEach((t,i)=>{if(i)q.appendChild(el('br'));q.appendChild(document.createTextNode(t))});m.appendChild(q)}
   m.addEventListener('keydown',v49MenuKeys);
 }
 function v49MenuKeys(e){const bs=[...$('v49menu').querySelectorAll('button')],i=bs.indexOf(document.activeElement);if(!bs.length)return;
   if(e.key==='ArrowDown'){e.preventDefault();bs[(i+1)%bs.length].focus()}else if(e.key==='ArrowUp'){e.preventDefault();bs[(i-1+bs.length)%bs.length].focus()}
   else if(e.key==='Tab'){v49Menu(false)}}
-{const a=setTab;setTab=function(t,k){a(t,k);v49Paint();v49TkBar();if(t==='backup')v49TidyFill()}}
+{const a=setTab;setTab=function(t,k){a(t,k);v49Paint();if(t==='backup')v49TidyFill()}}
 // 直接開備份（舊網址、手機從「更多」進來）時總覽還沒畫過，檔案整理那塊還不存在：先在背景畫一次總覽再搬
 function v49TidyFill(){if(!hasHome()||!HOME.d)return;if(!document.querySelector('#pane-home .v13tidy, #pane-backup .v49tidy .v13tidy')&&v49TidyN()){try{homeRender()}catch(e){}}else v49TidyMove()}
 setInterval(()=>{if(S.tab==='backup')v49TidyFill()},2000);
 {const a=switchProject;switchProject=function(p){a(p);V49.menu=false;const m=$('v49menu');if(m)m.hidden=true;v49Paint()}}
 addEventListener('resize',()=>v49Paint());
 setInterval(v49Paint,2000);   // 各分頁的數字是別的模組非同步寫的；兩秒對一次選單上的數字
-
-// ---------------- 交辦：本人交代的／我們自己記的 ----------------
-function v49DtN(){   // 我們自己記的＝開發者待辦頁列的那些：tasks.json 裡有 dev_todo 標記、還沒結案的（含已交辦執行中）。
-  // 任務監控那份資料把未交辦（state todo）濾掉了，所以這裡自己讀開了開發者待辦的專案的 tasks.json（每 30 秒）
-  if(Date.now()-V49.dtAt>30000)v49DtLoad();return V49.dt}
-async function v49DtLoad(){
-  if(V49.dtBusy)return;V49.dtBusy=true;V49.dtAt=Date.now();
-  try{const m=(typeof MD==='object'&&MD.list||[]).find(x=>x.name==='devtodo');if(!m){V49.dt=0;return}
-    const ps=PROJECTS.filter(p=>m.projects.indexOf('*')>=0||m.projects.indexOf(p.path)>=0);let n=0;
-    for(const p of ps){try{const r=await fetch('/'+enc(p.path)+'/'+enc(CONSOLE)+'/data/tasks.json?t='+Date.now(),{cache:'no-store'});if(!r.ok)continue;
-      const a=await r.json();if(Array.isArray(a))for(const t of a)if(t&&t.dev_todo&&t.state!=='done')n++}catch(e){}}
-    const ch=n!==V49.dt;V49.dt=n;if(ch)v49TkCount()}
-  finally{V49.dtBusy=false}}
-function v49DtOn(){return !!document.querySelector('#tabs .tab[data-tab="mod_devtodo"]:not([hidden])')}
-function v49TkAll(){   // 本人交代的＝交辦清單裡還沒結案、不是開發者待辦記下來的
-  let n=0;if(typeof tkScope!=='function')return 0;for(const p of tkScope()){const d=MON.d&&MON.d[p.path];if(d&&Array.isArray(d.tasks))for(const t of d.tasks)if(t&&!t.dev_todo&&t.state!=='done'&&t.state!=='todo')n++}return n}
-function v49TkCount(){   // 交辦分頁的數字照交辦模組自己的算法（本人 12-08 通過的交辦徽章規則），開發者待辦不加進去；兩個來源的件數寫在交辦最上面那列
-  for(const c of document.querySelectorAll('.v49src [data-src]')){const i=c.querySelector('i');if(i)i.textContent=String(c.dataset.src==='dt'?v49DtN():v49TkAll())}
-  const sm=document.querySelector('.v49src small');if(sm)sm.textContent='合計 '+(v49TkAll()+v49DtN())+' 件'}
-function v49TkBar(){
-  if(!v49DtOn()){document.querySelectorAll('.v49src').forEach(x=>x.remove());return}
-  const mk=()=>{const w=el('div','v49src');w.setAttribute('role','tablist');w.setAttribute('aria-label','交辦的來源');
-    for(const [k,lb,t] of [['tk','本人交代的','tasks'],['dt','我們自己記的','mod_devtodo']]){
-      const b=el('button',S.tab===t?'on':'',lb);b.type='button';b.dataset.src=k;b.setAttribute('role','tab');b.setAttribute('aria-selected',String(S.tab===t));
-      b.appendChild(el('i','',String(k==='dt'?v49DtN():v49TkAll())));b.onclick=()=>setTab(t);w.appendChild(b)}
-    const n=el('small','','合計 '+(v49TkAll()+v49DtN())+' 件');n.title='開發者待辦記下的事交辦出去之後，只算在「我們自己記的」（交辦清單裡也看得到那幾張卡）';w.appendChild(n);return w};
-  for(const id of ['pane-tasks','pane-mod_devtodo']){const p=$(id);if(!p)continue;
-    const old=p.querySelector(':scope > .v49src');const w=mk();if(old)old.replaceWith(w);else p.prepend(w)}
-}
-{const a=mdShow;mdShow=function(t){a(t);if(t==='mod_devtodo')v49TkBar()}}
-{const a=tkRender;tkRender=function(){a.apply(this,arguments);const p=$('pane-tasks'),r=p&&p.querySelector(':scope > .v48');if(p&&r&&!p.querySelector(':scope > .v49src'))v49TkBar()}}
-setInterval(()=>{if(S.tab==='tasks'||S.tab==='mod_devtodo')v49TkBar()},5000);
 
 // ---------------- 檔案整理：搬到備份分頁，放在備份區下面（12-09 總監派：本人手機進備份只看到整理八項，找不到備份） ----------------
 function v49TidyMove(){
@@ -10013,16 +9630,23 @@ const v49H3=(root,re)=>[...root.querySelectorAll('section')].find(s=>{const h=s.
 // 「要你處理」的三件：各專案待我處理裡還開著的，決定題優先、等最久的在前（每分鐘讀一次各專案的清單）
 async function v49TopLoad(){
   if(V49.topBusy)return;V49.topBusy=true;
-  try{const list=[];
+  // 12-14 效能第一階段：原本每分鐘把別的專案整份 state 抓下來（每份約 1 MB）。改成先看 peek（每 15 秒本來就在問的小回應）：
+  //   這個專案沒有待處理就不抓；有的話只在 peek 的件數或對話長度變了才重抓（最久 10 分鐘也重抓一次），而且帶對話長度讓伺服器不回對話。
+  //   目前這個專案直接用手上的清單，還沒載入完就這一輪先跳過、10 秒後再補；peek 還沒回來的專案自己先問一次 peek
+  try{const list=[];let partial=false;const PK=V49.pk||(V49.pk={});
     await Promise.all(PROJECTS.filter(p=>!p.readonly).map(async p=>{
       let items=null;
-      if(p.path===S.p&&S.loaded)items=S.items;
-      else{const u=U[p.path];if(u&&!u.err&&!u.todo)return;
-        try{const r=await fetch('/__console/'+enc(p.path)+'/state?chat=999999999&feed=999999999&t='+Date.now(),{cache:'no-store'});if(r.ok){const j=await r.json();items=j.items||null}}catch(e){}}
+      if(p.path===S.p){if(!S.loaded){partial=true;return}items=S.items}
+      else{let u=U[p.path];
+        if(!u)try{const r=await fetch('/__console/'+enc(p.path)+'/peek?since=0&t='+Date.now(),{cache:'no-store'});u=r.ok?await r.json():{err:true}}catch(e){u={err:true}}   // peek 還沒回來（開頁頭 15 秒）：自己問一次這個小回應
+        if(!u.err&&!u.todo)return;
+        const sig=(u.chat_size||0)+'|'+u.todo,c=PK[p.path];
+        if(c&&!u.err&&c.sig===sig&&Date.now()-c.at<600000)items=c.items;
+        else try{const r=await fetch('/__console/'+enc(p.path)+'/state?lite=1&chat='+(u.chat_size||999999999)+'&feed=999999999&t='+Date.now(),{cache:'no-store'});if(r.ok){const j=await r.json();items=j.items||null;PK[p.path]={sig,at:Date.now(),items}}}catch(e){}}
       for(const i of items||[])if(i&&isOpen(i))list.push({p,i})}));
     const rank=x=>x.i.type==='ask'?0:1;
     list.sort((a,b)=>(rank(a)-rank(b))||String(a.i.created).localeCompare(String(b.i.created)));
-    V49.top=list;V49.topAt=Date.now()}
+    V49.top=list;V49.topAt=partial?Date.now()-50000:Date.now()}
   finally{V49.topBusy=false}
   if(S.tab==='home')homeRender()}
 function v49Ago(s){const t=Date.parse(s||'');if(!isFinite(t))return '';const m=(Date.now()-t)/60000;if(m<60)return '等 '+Math.max(1,Math.round(m))+' 分';if(m<1440)return '等 '+Math.round(m/60)+' 小時';return '等 '+Math.floor(m/1440)+' 天'}
@@ -10045,14 +9669,13 @@ function v49TodoSec(){
     r.appendChild(el('span','tag '+(i.type==='ask'?'':'doc'),TYPE[i.type]||i.type));r.appendChild(el('span','t',i.title||'（沒有標題）'));
     r.appendChild(el('span','m pj',p.name||p.path));r.appendChild(el('span','m',v49Ago(i.created)));r.appendChild(el('span','chev','›'));
     r.onclick=()=>{if(typeof jpGo==='function')jpGo({p:p.path,i:i.id});else{switchProject(p.path);openItem(i.id)}};sec.appendChild(r)}
-  if(tot&&!top.length)sec.appendChild(el('div','v49none',V49.top?'這幾件在審圖台（要到那個專案的待我處理看）':'讀取中…'));
+  if(tot&&!top.length)sec.appendChild(el('div','v49none',V49.top?'點上面的專案，到它的待我處理看':'讀取中…'));
   if(Date.now()-V49.topAt>60000)v49TopLoad();
   return sec}
-function v49ProjSec(d,root){
+function v49ProjSec(d){
   const sec=el('section','v49sec v49proj');const hd=el('div','hd');hd.appendChild(el('h2','','專案現況'));hd.appendChild(el('span','sub','點一行進那一案'));sec.appendChild(hd);
   const P=d&&d.projects,items=(P&&P.ok&&Array.isArray(P.items))?P.items:null;
   const BP=(typeof PN==='object'&&PN.d&&PN.d.by_project)||{};
-  const since=root.querySelector('.v12since');
   const row=(o)=>{const r=el('button','v49p'+(o.dim?' dim':''));r.type='button';
     const n=el('span','nm');n.appendChild(el('i','md'+(o.busy?'':' off')));n.appendChild(el('b','',o.name));if(o.role)n.appendChild(el('small','',o.role));r.appendChild(n);
     const ms=el('span','ms');ms.appendChild(el('span','l',o.ms||''));const bar=el('span','bar'),i=el('i');i.style.width=Math.max(0,Math.min(100,o.pct||0))+'%';bar.appendChild(i);if(o.ms)ms.appendChild(bar);r.appendChild(ms);
@@ -10069,13 +9692,13 @@ function v49ProjSec(d,root){
     const list=BP[me.path]||[];
     sec.appendChild(row(Object.assign({name:me.name||me.path,role:'中控台與營運',wait:(U[me.path]&&U[me.path].todo)||0,busy:list.some(x=>x.state==='busy'),who:paneTxt(list),go:()=>setTab('todo')},msOf(m))))}
   if(!items){sec.appendChild(el('div','v49none','專案清單讀不到（'+lastTxt(P)+'）'));return sec}
-  const cards=[...root.querySelectorAll('.v8pcard')];
-  items.forEach((p,idx)=>{const t=PROJECTS.find(x=>x.path===p.console);
-    const list=p.panes||[],sn=since&&[...since.querySelectorAll('.row')].find(r=>{const b=r.querySelector('b');return b&&b.textContent===p.name});
-    const ex=sn?[...sn.querySelectorAll('.bits em:not(.w)')].map(e=>e.textContent).join('・'):'';
-    const gate=cards[idx]&&cards[idx].querySelector('.v37gate');
+  if(P.panes_error)sec.appendChild(el('div','v49none','各格狀態讀不到，等你件數照常（'+lastTxt(P)+'）'));
+  const SN=d.since&&d.since.ok&&Array.isArray(d.since.items)?d.since.items:[],t0=SINCE.from/1000;   // 上次開這一頁之後有什麼新的
+  items.forEach(p=>{const t=PROJECTS.find(x=>x.path===p.console);
+    const list=p.panes||[],sn=SN.find(x=>x.key===p.key)||{},nb=(sn.builds||[]).filter(x=>x.t>t0).length,na=(sn.assets||[]).filter(x=>x.t>t0).length,nc=(sn.commits||[]).filter(x=>x>t0).length;
+    const ex=[nb?nb+' 個新版可以玩':'',na?na+' 張新圖':'',nc?nc+' 筆修改':''].filter(Boolean).join('・');
     sec.appendChild(row(Object.assign({name:p.name||p.key,role:p.role,wait:t?((U[t.path]&&U[t.path].todo)??p.waiting):p.waiting,busy:list.some(x=>x.state==='busy'),
-      who:paneTxt(list)+(list.length?'：'+list.slice(0,2).map(x=>x.label).join('、')+(list.length>2?'等':''):''),extra:[gate?gate.textContent:'',ex].filter(Boolean).join('・'),go:t?go(t.path):()=>{}},msOf(p.milestone))))});
+      who:paneTxt(list)+(list.length?'：'+list.slice(0,2).map(x=>x.label).join('、')+(list.length>2?'等':''):''),extra:[gtText(p),ex].filter(Boolean).join('・'),go:t?go(t.path):()=>{}},msOf(p.milestone))))});
   for(const q of PROJECTS.filter(x=>x.readonly&&!items.some(p=>p.console===x.path)))
     sec.appendChild(row({name:q.name||q.path,role:'唯讀',dim:true,wait:null,who:'沒有開著的格子',go:go(q.path)}));
   return sec}
@@ -10094,8 +9717,8 @@ function v49Rest(d,root,pick){
   if(co){const h=co.querySelector('.hd b, h3, h2'),s=h?h.textContent.replace(/^協作：工單與 PR・?/,'').trim():'';sec.appendChild(v49Det('collab','協作',s||'工單與 PR',null,[co],'完整清單收起來'))}
   // 檔案整理 → 備份分頁
   const T=d&&d.tidy,tn=v49TidyN();
-  if(T&&T.ok&&(tn||(T.baks||[]).length)){const bk=(T.baks||[]).length;
-    sec.appendChild(v49Link('檔案整理',(tn?'有 '+tn+' 項整理建議':'')+(bk?(tn?'・':'')+'散落的備份檔 '+bk+' 組':''),'在「備份」分頁',()=>setTab('backup')))}
+  if(T&&T.ok&&tn){   // 12-14：散落的 .bak 改成每天自動清，總覽不再提組數
+    sec.appendChild(v49Link('檔案整理','有 '+tn+' 項整理建議','在「備份」分頁',()=>setTab('backup')))}
   // 帳號用量（＋今天各專案）
   const us=pick(v49H3(root,/^USAGE/)),tp=pick(v49H3(root,/^TODAY BY PROJECT/));
   if(us||tp){const U2=d&&d.usage,acc=U2&&U2.ok&&Array.isArray(U2.accounts)?U2.accounts:[];
@@ -10125,8 +9748,10 @@ function v49Rest(d,root,pick){
     const warn=M&&M.ok&&M.kernel_gb>=8?'本機該重開機':null;
     sec.appendChild(v49Det('pc','電腦與備份',bits.join('・')||'點開看',warn,[pc,bkLine,rj,gp]))}
   // 封存
-  const A=d&&d.archive,ah=[...root.querySelectorAll('.v8hmain > h3')].find(h=>/^封存專案/.test(h.textContent)),aw=root.querySelector('.v8arch');
-  if(ah||aw){pick(ah);pick(aw);sec.appendChild(v49Det('arch','封存專案',A&&A.ok&&A.items?A.items.length+' 個':'點開看',null,[aw||el('div','v8none','沒有資料')]))}
+  const A=d&&d.archive;   // 只留一行，點了列名單；沒設定、沒有封存的不顯示
+  if(A&&A.ok&&Array.isArray(A.items)&&A.items.length)sec.appendChild(v49Link('封存專案',A.items.length+' 個','',()=>{
+    const m=modal('封存專案（'+A.items.length+' 個）'),ul=el('ul');for(const a of A.items)ul.appendChild(el('li','',a.name));m.body.appendChild(ul);
+    const x=el('button','btn primary','關閉');x.onclick=()=>m.close();m.foot.appendChild(x);x.focus()}));
   return sec}
 {const a=homeRender;homeRender=function(){
   a.apply(this,arguments);
@@ -10136,11 +9761,8 @@ function v49Rest(d,root,pick){
   const head=pick(root.querySelector('.v8hhead')),hero=pick(root.querySelector('.v28hero'));
   const box=el('div','v49box');
   box.appendChild(v49TodoSec());
-  box.appendChild(v49ProjSec(d,root));
+  box.appendChild(v49ProjSec(d));
   const rest=v49Rest(d,root,pick);
-  // 原本的專案卡、從你上次離開到現在：內容已經併進上面兩塊；整塊留在「原本的專案卡」裡，找得到
-  const since=pick(root.querySelector('.v12since')),cards=[...root.querySelectorAll('.v8hmain .v8pcard')].map(pick),ph=pick([...root.querySelectorAll('.v8hmain > h3')].find(h=>/^進行中的專案/.test(h.textContent))),pf=pick(root.querySelector('.v8hmain > .v8foot'));
-  if(cards.length||since)rest.appendChild(v49Det('cards','原本的專案卡','各格狀態、新版與新圖',null,[since,...cards,pf]));
   // 其他沒認出來的區塊：不丟，全部放「其他」
   const left=[...root.querySelectorAll('.v8hmain > *, .v8hside > *')].filter(n=>!used.has(n)&&!n.closest('.v49box')&&n.textContent.trim());
   if(left.length)rest.appendChild(v49Det('other','其他','還有 '+left.length+' 塊',null,left));
@@ -10150,7 +9772,7 @@ function v49Rest(d,root,pick){
   root.classList.add('v49');root.scrollTop=sc;
 }}
 // 首頁專案之外的件數變了（每 15 秒 peekAll）也重畫總覽的數字
-{const a=badges;badges=function(){a.apply(this,arguments);if(S.tab==='home'&&hasHome()){const r=document.querySelector('#pane-home .v49todo');if(r){const n=v49TodoSec();r.replaceWith(n)}const q=document.querySelector('#pane-home .v49proj');if(q&&HOME.d){const n=v49ProjSec(HOME.d,document.querySelector('#pane-home .v8home'));q.replaceWith(n)}const dr=document.querySelector('#pane-home .v49doing');if(dr)v49DoingPaint(dr)}}}
+{const a=badges;badges=function(){a.apply(this,arguments);if(S.tab==='home'&&hasHome()){const r=document.querySelector('#pane-home .v49todo');if(r){const n=v49TodoSec();r.replaceWith(n)}const q=document.querySelector('#pane-home .v49proj');if(q&&HOME.d){const n=v49ProjSec(HOME.d);q.replaceWith(n)}const dr=document.querySelector('#pane-home .v49doing');if(dr)v49DoingPaint(dr)}}}
 v49Paint();
 
 // ======================= v50（12-10 OSS-5，程式格二派）：工作頁模式收掉主企劃在不在線、總監監看那一行 =======================
@@ -10189,6 +9811,184 @@ const awRender50=awRender;
 awRender=function(){awRender50();const r=document.querySelector('.v22aw');if(!r||!AW.d)return;
   const old=r.querySelector('.v50au');if(old)old.remove();
   const at=r.querySelector('.v32at')||r.querySelector('.sum');if(at)at.after(awUsageBox())};
+
+// v51 (1213)：專案名前面加兩個英文字母代號（本人 12-11 02:26「英文都只要2個字母 然後把這兩個英文字母放在中文前面」、
+// 12-13 08:31「視窗最上面還是只有中文」；總監派）。只改畫面上的字：專案鍵（path）、name、送卡與存檔用的名稱都不動。
+// 對照表只有一個地方：控制台/project_labels.json，{"name 或資料夾名或舊名": "AB 中文名"}；新專案加一行，下次重新整理就生效。
+// 沒登記的專案照原名。只換已知的專案名位置（頂列頁籤、下拉、卡片與任務上的專案標籤、首頁專案卡、監看、AI 視窗分組、分頁標題），
+// 不掃全頁文字（「總監」也是角色名，不能一律換）。
+const PL={m:{},rev:{},ok:false};
+function plOf(s){return (s&&PL.m[s])||s}
+function plRaw(s){return (s&&PL.rev[s])||s}   // 顯示名→原名：給用畫面文字比對 home.json 的舊程式
+async function plLoad(){
+  let j=null;
+  try{const r=await fetch('project_labels.json?t='+Date.now(),{cache:'no-store'});if(r.ok)j=await r.json()}catch(e){}
+  const src={};
+  if(j&&typeof j==='object'&&!Array.isArray(j))for(const [k,v] of Object.entries(j))if(k&&k[0]!=='_'&&typeof v==='string'&&v.trim())src[k]=v.trim();
+  const m=Object.assign({},src);
+  for(const p of (typeof PROJECTS!=='undefined'&&PROJECTS)||[]){   // 同一個專案的 name、path、舊名都對到同一個顯示名
+    const keys=[p.name,p.path].concat(Array.isArray(p.old_names)?p.old_names:[]).filter(Boolean);
+    const lab=keys.map(k=>src[k]).find(Boolean);if(lab)for(const k of keys)m[k]=lab}
+  const rev={};for(const [k,v] of Object.entries(m))rev[v]=rev[v]||k;
+  for(const p of (typeof PROJECTS!=='undefined'&&PROJECTS)||[]){const lab=m[p.name]||m[p.path];if(lab)rev[lab]=p.name||p.path}
+  PL.m=m;PL.rev=rev;PL.ok=true;plPaint()}
+const PL_SEL='#projs .proj,#projs .proj>.tfn,select option,.tag.proj,#v8nm,.monpn,.monsx>b,.chips>.chip,.m.pj,#pane-aiwin .grp,.v19go,.v49p .nm>b';
+function plText(t){
+  const s=t.trim();if(!s)return null;
+  if(PL.m[s]&&PL.m[s]!==s)return t.replace(s,PL.m[s]);
+  // 「名字 後綴」或「名字（待 3）」：只換開頭的專案名
+  for(const k of Object.keys(PL.m)){const v=PL.m[k];if(v===k||s.startsWith(v))continue;
+    if(s.startsWith(k)&&/^[ （(・｜:：]/.test(s.slice(k.length)))return t.replace(k,v)}
+  return null}
+function plPaint(){
+  if(!PL.ok||!Object.keys(PL.m).length)return;
+  for(const e of document.querySelectorAll(PL_SEL)){
+    if(e.tagName==='OPTION'&&!(typeof PROJECTS!=='undefined'&&PROJECTS.some(p=>p.path===e.value))&&!PL.m[e.textContent.trim()])continue;
+    for(const n of e.childNodes)if(n.nodeType===3){const t=plText(n.nodeValue);if(t!==null&&t!==n.nodeValue)n.nodeValue=t}}
+  plTitle()}
+// 分頁標題「(2) 總監｜控制台」：badges() 每次照原名重寫，寫完再換一次
+function plTitle(){
+  if(typeof baseTitle!=='string'||!PL.ok)return;let t=baseTitle;
+  for(const k of Object.keys(PL.m)){const v=PL.m[k];if(v!==k&&!t.includes(v+'｜')){const r=t.replace(new RegExp('(^|\\) )'+k.replace(/[.*+?^${}()|[\]\\]/g,'\\$&')+'｜'),'$1'+v+'｜');if(r!==t){t=r;break}}}
+  if(t!==baseTitle){baseTitle=t;if(!flashT)document.title=t}}
+if(typeof badges==='function'){const bg51=badges;badges=function(){const r=bg51.apply(this,arguments);plTitle();return r}}
+{let q=0;const mo=new MutationObserver(()=>{if(q)return;q=requestAnimationFrame(()=>{q=0;plPaint()})});
+  const go=()=>{mo.observe(document.body,{childList:true,subtree:true});plLoad()};
+  if(document.body)go();else document.addEventListener('DOMContentLoaded',go)}
+// 專案清單（projects.json）晚一點才載入：載入後再對一次 name／path／舊名
+{let n=0;const t=setInterval(()=>{n++;if(typeof PROJECTS!=='undefined'&&PROJECTS.length){clearInterval(t);plLoad()}else if(n>60)clearInterval(t)},500)}
+
+
+// ======================= v52（12-14）：閒置時少抓資料（效能第一階段，本人 12:24「提升整個中控台的效能」；總監派） =======================
+// 一、各專案 控制台/data/ 底下的靜態 JSON（tasks.json、alive.json、deliver.json、recall.json、docs.json、milestones.json）
+//     與 控制台/ 底下的 home.json、projects.json、code_gate.json：原本每次加時間參數、不准快取，整份重抓。
+//     伺服器對這些檔案本來就回 Last-Modified（實測：同一份再問會回 304、0 位元組），所以改成「每次都問伺服器，但沒變就不重抓」：
+//     拿掉時間參數，用瀏覽器的 no-cache（一定回伺服器確認，不會讀到舊的）。只動同站、GET、沒帶 Range、原本就是 no-store 的 .json 讀取；
+//     /__console/、/__mods/ 這類動態端點不動。
+//     12-16 修：Last-Modified 只到秒，同一秒內寫第二次時伺服器會回「沒變」，頁面就停在中間那一版直到下次有人寫。
+//     讀到的檔是 2 秒內才寫的，下一次就整份重抓（reload），直到它離寫入超過 2 秒；時間都用伺服器自己的 Date，不看這台的鐘。
+// 二、home.json：總覽、格子狀態、帳號用量三處原本各抓各的（同一輪抓 2～3 次）。改由 homeGet() 一處抓，29 秒內的再讀用同一份。
+{const f0=window.fetch.bind(window),hot=new Set();
+ window.fetch=function(u,o){
+  try{
+    if(typeof u==='string'&&o&&o.cache==='no-store'&&String(o.method||'GET').toUpperCase()==='GET'){
+      const h=o.headers;const ranged=h&&(h instanceof Headers?h.has('Range'):Object.keys(h).some(k=>k.toLowerCase()==='range'));
+      if(!ranged){const x=new URL(u,location.href);const p=decodeURIComponent(x.pathname);
+        if(x.origin===location.origin&&p.endsWith('.json')&&!p.startsWith('/__')){
+          x.searchParams.delete('t');x.searchParams.delete('fresh');
+          u=x.pathname+x.search+x.hash;const k=x.pathname+x.search;
+          return f0(u,Object.assign({},o,{cache:hot.has(k)?'reload':'no-cache'})).then(r=>{
+            const lm=Date.parse(r.headers.get('Last-Modified')||''),at=Date.parse(r.headers.get('Date')||'');
+            if(r.ok&&lm&&at&&at-lm<2000)hot.add(k);else if(r.ok)hot.delete(k);
+            return r})}}}
+  }catch(e){}
+  return f0(u,o)};}
+// 三個模組共用：回傳 home.json 的內容（物件）；讀不到就丟錯誤（三處本來就有 catch）。29 秒內再叫，回同一份（含還在讀的那一次）
+function homeGet(){
+  const st=homeGet.st||(homeGet.st={p:null,at:0});
+  if(st.p&&Date.now()-st.at<29000)return st.p;
+  st.at=Date.now();
+  st.p=fetch('home.json?t='+Date.now(),{cache:'no-store'}).then(r=>{if(!r.ok)throw new Error('http '+r.status);return r.json()})
+    .catch(e=>{st.at=0;throw e});
+  return st.p}
+
+
+// ======================= v53（12-14）：對話先畫最近 50 則，其餘趁空檔每批 50 則往上補（效能第 5 項；本人 12:24「提升整個中控台的效能」，總監派） =======================
+// 原本開頁與切專案一口氣畫 300 則，開頁有 144～152 毫秒的長任務、切回總監要 0.6 秒。
+// 現在先畫最近 50 則；瀏覽器空閒時每次往上補 50 則，補到 300 則為止（跟原本一樣多），補的時候畫面停在原處不跳。
+// 「顯示更早的」按鈕照舊（按了整段重畫、多 300 則）。補到一半換專案或對話被清掉，這一輪就停。
+const CH_FIRST=50,CH_STEP=50,CH_GOAL=300;
+const chatReset53=chatReset;
+chatReset=function(){chatReset53();CH.limit=CH_FIRST;CH.gen=(CH.gen||0)+1};
+CH.limit=CH_FIRST;
+const chatRedraw53=chatRedraw;
+chatRedraw=function(){
+  CH.gen=(CH.gen||0)+1;chatRedraw53();
+  if(CH.limit<CH_GOAL&&CH.lines.length>CH.limit)chatFillLater(CH.gen)};
+function chatFillLater(g){
+  const go=()=>{if(g!==CH.gen)return;if(chatPrepend())chatFillLater(g)};
+  if(window.requestIdleCallback)requestIdleCallback(go,{timeout:1500});else setTimeout(go,60)}
+// 往上補一批；回傳 true 表示還要再補
+function chatPrepend(){
+  const box=$('msgs');if(!box)return false;
+  const from=Math.max(0,CH.lines.length-CH.limit);if(from<=0||CH.limit>=CH_GOAL)return false;
+  const n=Math.min(CH_STEP,from,CH_GOAL-CH.limit),start=from-n,L=CH.lines.slice(start,from);
+  const btn=box.querySelector(':scope>.older'),head=btn?btn.nextSibling:box.firstChild;
+  // 先把較早的這一批畫在旁邊的暫存區（畫的時候日期分隔與「同一人連續」要從這批自己算起），再插到最上面
+  const keepDay=S.lastDay,keepPrev=chPrev,tmp=document.createElement('div');
+  S.lastDay='';chPrev=null;chatDraw(L,tmp);
+  const endDay=S.lastDay,endPrev=chPrev;S.lastDay=keepDay;chPrev=keepPrev;
+  // 接縫：原本最上面那一則前面的日期條，如果跟這批最後一天同一天就拿掉；同一人 5 分鐘內連續的要接上
+  const m0=CH.lines[from];
+  if(head&&head.classList&&head.classList.contains('day')&&m0&&(m0.at||'').slice(0,10)===endDay){
+    const nx=head.nextSibling;head.remove();
+    const who=m0.from+'|'+(m0.who||''),t=Date.parse(m0.at)||0;
+    if(nx&&nx.classList&&!nx.classList.contains('sys')&&!SYS_KINDS[m0.kind]&&endPrev&&!endPrev.sys&&endPrev.who===who&&t-endPrev.t<5*60000)nx.classList.add('cont')}
+  const below=box.scrollHeight-box.scrollTop;
+  const frag=document.createDocumentFragment();while(tmp.firstChild)frag.appendChild(tmp.firstChild);
+  const at=btn?btn.nextSibling:box.firstChild;box.insertBefore(frag,at);
+  CH.limit+=n;
+  const left=start;
+  if(btn){if(left>0)btn.textContent='顯示更早的 '+Math.min(300,left)+' 則（還有 '+left+' 則）';else btn.remove()}
+  box.scrollTop=box.scrollHeight-below;
+  receipts();
+  return CH.limit<CH_GOAL&&left>0}
+
+
+// ======================= v54（12-14）：待我處理的卡片改成「先拿近的，舊的要用時再拿」（效能第二階段頁面端；總監派，格式與程式格二 12-14 定案） =======================
+// 伺服器新格式（state／events 帶 lite=1&iv=上次的 iv）：
+//   第一次（或伺服器重開、iv 對不上）回 items＝沒結案的、3 天內新建或更新的、釘選那張，另帶 items_partial:true、items_old、iv；
+//   之後卡片有變只回 items_delta:{changed:[完整卡片], gone:[id]} 加新的 iv；沒變照舊什麼都不帶（sig 照舊）。
+//   舊卡：GET /__console/<專案>/items?ids=a,b ／ ?old=1 ／ ?q=字（回 {items:[...], more}）。
+// 舊伺服器不認 lite，照舊回完整 items、不帶 items_partial——這時下面每一段都不會動到，畫面跟以前一樣。
+// 什麼時候補舊卡：打開「紀錄」（含搜尋）時補全部；從對話〔請看〕或網址跳到一張手上沒有的卡時，只補那一張。
+const qs54=qs;
+qs=function(){return qs54()+'&lite=1&iv='+encodeURIComponent(S.iv||'')};
+const apply54=apply;
+apply=function(d){
+  if(d&&typeof d==='object'){
+    if(d.items_delta&&!d.items){   // 只送變動：併進手上的清單（有的換掉、新的接在後面、gone 的拿掉）
+      const D=d.items_delta,m=new Map((S.items||[]).map(i=>[i.id,i]));
+      for(const id of D.gone||[])m.delete(id);
+      for(const it of D.changed||[])if(it&&it.id)m.set(it.id,it);
+      d=Object.assign({},d,{items:[...m.values()]})}
+    else if(d.items){S.itemsPartial=!!d.items_partial;S.itemsOld=d.items_old||0;if(S.itemsPartial){S.oldLoaded=false}}
+    if('iv' in d)S.iv=d.iv}
+  return apply54(d)};
+// 補舊卡：q 是 'old=1' 或 'ids=a,b'；手上已有的那張不覆蓋（手上的比較新）。回傳 true＝補到了
+async function itemsMore(q){
+  const p=S.p;
+  try{const r=await fetch(api('items')+'?'+q+'&t='+Date.now(),{cache:'no-store'});if(!r.ok||S.p!==p)return false;
+    const j=await r.json();if(S.p!==p)return false;
+    const L=Array.isArray(j)?j:(j&&Array.isArray(j.items)?j.items:[]);
+    const m=new Map((S.items||[]).map(i=>[i.id,i]));for(const it of L)if(it&&it.id&&!m.has(it.id))m.set(it.id,it);
+    S.items=[...m.values()];return true}
+  catch(e){return false}}
+// 確保手上有這張卡（沒有就向伺服器要這一張）；只有新格式（items_partial）時才會去問
+async function itemEnsure(id){
+  if(byId(id))return true;if(!S.itemsPartial||!id)return false;
+  await itemsMore('ids='+encodeURIComponent(id));return !!byId(id)}
+const openItem54=openItem;
+openItem=function(id){if(byId(id)||!S.itemsPartial)return openItem54(id);itemEnsure(id).then(ok=>{if(ok)openItem54(id)})};
+const renderLog54=renderLog;
+renderLog=function(){
+  const r=renderLog54.apply(this,arguments);
+  if(S.itemsPartial&&!S.oldLoaded&&!S.oldBusy&&Date.now()-(S.oldFailAt||0)>60000){
+    S.oldBusy=true;const p=S.p;
+    itemsMore('old=1').then(ok=>{if(S.p!==p)return;S.oldBusy=false;if(ok){S.oldLoaded=true;if(S.tab==='log')renderLog()}else S.oldFailAt=Date.now()})}
+  return r};
+
+
+// ======================= v55（12-14）：即時連線接上就算「已連線」（本人 14:4x「我看中控台斷線」；總監急件） =======================
+// 原本只有收到一筆資料（onmessage）才把連線燈改回「已連線」。12-14 伺服器改成重連時資料沒變就不送開頭那一份、只送 ping，
+// 經過 Cloudflare 隧道時連線常被取消重連，重連後沒有新資料，燈就一直停在「重新連線中」（實際上已經接回、資料也是新的）。
+// 改成：連線打開（open）或收到 ping 也算接上；斷線判斷（12 秒沒消息就重連）照舊。
+const connect55=connect;
+connect=function(){
+  connect55.apply(this,arguments);
+  const e=es,g=gen;if(!e)return;
+  const up=()=>{if(es!==e||g!==gen)return;lastEvt=Date.now();fails=0;setConn('live')};
+  e.addEventListener('open',up);e.addEventListener('ping',up)};
 
 cfgApply();
 boot();

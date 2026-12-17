@@ -329,7 +329,8 @@ def site_plan(console_dir, site_root, director, names):
     entries = [{"name": director, "path": director, "color": "#e3ad55", "home": True}]
     entries += [{"name": n, "path": n, "color": COLORS[i % len(COLORS)]} for i, n in enumerate(names) if n != director]
     plan = [(os.path.join(shared, "index.html"), ("copy", os.path.join(console_dir, "index.html"))),
-            (os.path.join(shared, "projects.json"), json.dumps(entries, ensure_ascii=False, indent=1) + "\n")]
+            (os.path.join(shared, "projects.json"), json.dumps(entries, ensure_ascii=False, indent=1) + "\n"),
+            (os.path.join(shared, "project_labels.json"), "{}\n")]   # 專案代號對照表（空的）：頁面讀到就不出 404 紅字
     demos = demo_sets()
     for e in entries:
         data = os.path.join(site_root, e["path"], CONSOLE_DIR, "data")

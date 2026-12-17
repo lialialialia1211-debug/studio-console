@@ -3,7 +3,7 @@
 // 1. 手機上處理完一件，直接打開下一件，不回清單
 const renderTodo12=renderTodo;
 renderTodo=function(){
-  const before=S.sel,had=before&&before!=='full'&&S.mOpen;
+  const before=S.sel,had=before&&S.mOpen;
   renderTodo12();
   if(!had||!isMobile()||!S.loaded)return;
   const es=todoView(entries());

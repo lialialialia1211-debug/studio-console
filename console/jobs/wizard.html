@@ -207,20 +207,21 @@ function renderRoles() {
   $('fulltxt').textContent = D.allow_full ? '不限資料夾、不問就做。你已在設定打開「允許全開」，這裡選得到。' : '不限資料夾、不問就做。要先在「設定」由你本人打開「允許全開」，這裡才選得到。';
   const tb = $('roles'); tb.replaceChildren();
   roles.forEach((r, i) => {
-    if (r.who === 'codex' && !D.codex_ok) r.who = 'claude';
+    if (r.who === 'codex' && (!D.codex_ok || D.codex_used === false)) r.who = 'claude';
     if (!D.folders.some(f => f.path === r.cwd) && D.folders[0]) r.cwd = D.folders[0].path;
     const tr = el('tr');
     const rn = el('td', 'rn'); const nm = el('div', 'rolename', r.name); nm.append(el('small', null, r.identity || '自訂角色'));
     const del = el('button', 'mini', '移除'); del.style.marginTop = '4px'; del.onclick = () => { roles.splice(i, 1); roles.forEach(x => { if (x.boss === r.name) x.boss = '本人'; }); renderRoles(); }; nm.append(del); rn.append(nm);
     const sel = (h, k, opts) => { const td = el('td'); td.dataset.h = h; const s = el('select'); s.dataset.k = k; s.append(...opts); s.onchange = () => { r[k] = s.value; if (k === 'level' || k === 'boss' || k === 'who') sum3(); }; td.append(s); return td; };
-    const who = sel('由誰做', 'who', [opt('claude', 'Claude', r.who === 'claude'), opt('codex', 'Codex', r.who === 'codex', !D.codex_ok)]);
+    const who = sel('由誰做', 'who', [opt('claude', 'Claude', r.who === 'claude'), opt('codex', D.codex_used === false ? 'Codex（即將支援）' : 'Codex', r.who === 'codex', !D.codex_ok || D.codex_used === false)]);
     const lv = sel('權限', 'level', [opt('read', '只看', r.level === 'read'), opt('dev', '開發（限工作資料夾）', r.level === 'dev'), opt('full', '全開' + (D.allow_full ? '' : '（預設關）'), r.level === 'full', !D.allow_full)]);
     const boss = sel('上級', 'boss', ['本人'].concat(roles.filter(x => x !== r).map(x => x.name)).map(b => opt(b, b, b === r.boss)));
     const cwd = sel('資料夾', 'cwd', D.folders.length ? D.folders.map(f => opt(f.path, f.name, f.path === r.cwd)) : [opt('', '（先加專案資料夾）', true)]);
     const rs = el('td'); rs.dataset.h = '常駐'; const lb = el('label', 'sw'); const cb = el('input'); cb.type = 'checkbox'; cb.checked = !!r.autostart; cb.onchange = () => { r.autostart = cb.checked; sum3(); }; lb.append(cb, el('span')); rs.append(lb);
     tr.append(rn, who, lv, boss, cwd, rs); tb.append(tr);
   });
-  if (!D.codex_ok) { const tr = el('tr'); const td = el('td', 'rn faint', 'Codex 沒接上，所以「由誰做」只能選 Claude；接上後回這頁就能換。'); td.colSpan = 6; tr.append(td); tb.append(tr); }
+  if (D.codex_used === false) { const tr = el('tr'); const td = el('td', 'rn faint', '開工作目前只用 Claude Code，「由誰做」先只能選 Claude；Codex 即將支援，接上後這裡會打開。'); td.colSpan = 6; tr.append(td); tb.appendChild(tr); }
+  else if (!D.codex_ok) { const tr = el('tr'); const td = el('td', 'rn faint', 'Codex 沒接上，所以「由誰做」只能選 Claude；接上後回這頁就能換。'); td.colSpan = 6; tr.append(td); tb.append(tr); }
   sum3();
 }
 function renderTpls() {

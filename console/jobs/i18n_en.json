@@ -1682,7 +1682,31 @@
   "console_config.json 讀不懂，認不出網站根目錄在哪；先修好設定檔再跑": "Can't read console_config.json to find the site root; fix the config before running",
   "網站根目錄不能用：": "The site root can't be used:",
   "：已寫進設定檔，之後雙擊「啟動中控台.cmd」也用這個埠。": ": saved to the config; double-clicking \"啟動中控台.cmd\" will use this port too.",
-  "中控台網站": "Console site"
+  "中控台網站": "Console site",
+  "Codex（即將支援）": "Codex (coming soon)",
+  "（預設）": "(default)",
+  "其他（自己填型號）": "Other (type a model name)",
+  "即將支援": "Coming soon",
+  "目前開工作只用 Claude Code；接上 Codex 之後會在這裡打開": "Jobs run on Claude Code only for now; this turns on once Codex is connected",
+  "開工作目前只用 Claude Code，「由誰做」先只能選 Claude；Codex 即將支援，接上後這裡會打開。": "Jobs run on Claude Code only for now, so \"Who does it\" can only be Claude. Codex is coming soon and will appear here once connected.",
+  "型號，例如 claude-opus-{#}-{#}": "Model name, e.g. claude-opus-{#}-{#}",
+  "自己填的型號": "Model name you typed",
+  "用這個": "Use this",
+  "先填型號": "Type a model name first",
+  "型號最多 {#} 個字": "Model name: at most {#} characters",
+  "型號只能用英文、數字和 . _ - [ ]，第一個字要是英文或數字": "Model names may use only letters, digits and . _ - [ ], and must start with a letter or digit",
+  "沒有選模型": "No model selected",
+  "模型名稱只能用英文、數字和 . _ - [ ]，第一個字要是英文或數字，最多 {#} 個字（例如 claude-opus-{#}-{#}）": "Model names may use only letters, digits and . _ - [ ], must start with a letter or digit, and be at most {#} characters (e.g. claude-opus-{#}-{#})",
+  "備份資料要等網站伺服器重開一次後才讀得到。": "Backup data becomes available after the web server restarts once.",
+  "目前沒有任何快照（可能被清掉或搬走了），這裡沒有東西可以拿回。": "There are no snapshots right now (they may have been cleared or moved), so there is nothing to restore here.",
+  "每天自動推送": "Pushed automatically every day",
+  "（上次自動跑沒成功）": "(the last automatic run failed)",
+  "目前手動": "Manual for now",
+  "備份在": "Backup is in",
+  "GitHub 私人倉庫": "a private GitHub repository",
+  "，最後推送時間": ", last pushed",
+  "大檔最後打包": "Large files last packed",
+  "要找回舊檔，到 GitHub 那份備份裡找。": "To recover old files, look in the GitHub backup."
  },
  "patterns": {
   "已加到首頁：{0}（重新整理首頁就看得到）": "Added to home: {0} (refresh the home page to see it)",
@@ -1733,6 +1757,10 @@
   "下一步：start.py 會接著啟動中控台並打開第一次設定 {0}/__setup/wizard（只跑了安裝就打 python start.py）；設定好以後平常用 {1}/控制台/": "Next: start.py starts the Console and opens first-time setup at {0}/__setup/wizard (if you only ran install, type python start.py); afterwards use {1}/ as usual",
   "首頁總覽沒有起來（{0}）；網站照常可用，總覽會顯示「抓不到」。": "The home overview didn't start ({0}); the site works, but the overview will show \"can't fetch\".",
   "看門程式沒有起來（{0}）；橋樑的卡不會進待我處理。": "The watchdog didn't start ({0}); bridge cards won't reach For You.",
-  "Serving {0} on {1}": "Serving {0} on {1}"
+  "Serving {0} on {1}": "Serving {0} on {1}",
+  "{0}（預設）": "{0} (default)",
+  "這台設定成只能選清單裡的模型：{0}": "This computer is set to allow only the listed models: {0}",
+  "這個模型用不了：「{0}」可能不存在，或這個帳號不能用它。模型開工作時就定了，請換一個模型開新工作。": "This model can't be used: \"{0}\" may not exist, or this account can't use it. The model is fixed when a job opens, so open a new job with a different model.",
+  "沒有開始換：{0}": "Didn't start the change: {0}"
  }
 }

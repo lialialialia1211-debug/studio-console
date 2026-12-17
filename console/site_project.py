@@ -212,7 +212,18 @@ def update_projects(root, fn):
     """寫 控制台\\projects.json 的唯一入口（12-06 總監：同時開案會丟資料）：拿著跨行程鎖讀、改、寫回，
     暫存檔名帶行程號與亂數、換檔遇佔用重試（做法同設定檔，見 console_config.update_json）。
     fn(目前清單) 回要存的清單或 None（不用寫）。讀不懂丟 ValueError、等不到鎖或換不了檔丟 ConfigBusy（OSError），都不動原檔。"""
-    return _cfg.update_json(projects_path(root), fn, empty=list)
+    out = _cfg.update_json(projects_path(root), fn, empty=list)
+    _ensure_labels(root)
+    return out
+
+
+def _ensure_labels(root):
+    """專案代號對照表 控制台\\project_labels.json：沒有就補一份空的（新站頁面讀它才不會 404）。已經有的一律不動；補不成不影響登記。"""
+    try:
+        with open(os.path.join(root, CONSOLE_DIR, "project_labels.json"), "x", encoding="utf-8", newline="\n") as f:
+            f.write("{}\n")
+    except OSError:   # 含已經存在（FileExistsError）
+        pass
 
 
 BUSY_MSG = "首頁專案清單正被別的程式寫入，請稍後再試"

@@ -91,26 +91,13 @@ html[data-theme] .v28hero{display:block;grid-column:1/-1;padding:6px 0 22px}
 .v28lnk{border:0;background:none;color:var(--link);font:inherit;font-size:15px;cursor:pointer;padding:0}
 html[data-theme] .v8hhead{color:var(--faint)}
 html[data-theme] .v8h3{color:var(--text);font-size:20px;font-weight:800;letter-spacing:.04em;margin:6px 0 12px}
-html[data-theme] .v8hside .v8h3,html[data-theme] .v12since .v8h3{font-size:13px;font-weight:600;color:var(--faint);letter-spacing:.06em}
-html[data-theme] .v12since .row{background:var(--panel);border:0;border-radius:var(--radius);box-shadow:var(--shadow);padding:12px 18px}
-html[data-theme] .v12since .row.go:hover{border-color:transparent;background:var(--raise)}
-html[data-theme] .v12since em{background:var(--raise);color:var(--text)}
-html[data-theme] .v12since em.w{background:var(--boss-bg);color:var(--boss)}
-html[data-theme] .v12since .note a{color:var(--link)}
-html[data-theme] .v8pcard{background:var(--panel);border:0;border-radius:var(--radius);box-shadow:var(--shadow);padding:16px 20px}
-html[data-theme] .v8pcard.go:hover,html[data-theme] .v8pcard.go:focus-visible{background:var(--panel);box-shadow:var(--shadow),0 0 0 2px var(--blue)}
-html[data-theme] .v8pcard .gol{color:var(--link)}
-html[data-theme] .v8pcard .v8n{background:var(--boss-bg);color:var(--boss);border-radius:8px;min-width:0;padding:0 8px}
-html[data-theme] .v8pcard .v8n.zero{background:var(--raise);color:var(--faint)}
-html[data-theme] .v8pcard .panes{border-top:1px solid var(--line)}
+html[data-theme] .v8hside .v8h3{font-size:13px;font-weight:600;color:var(--faint);letter-spacing:.06em}
 html[data-theme] .v8none{background:var(--panel);border:0;border-radius:var(--radius);box-shadow:var(--shadow)}
 html[data-theme] .v8gpu{background:var(--panel);border:0;border-radius:var(--radius);box-shadow:var(--shadow)}
 html[data-theme] .v8bad{color:var(--no)}
 html[data-theme] .v8q .bar{background:var(--raise)}
 html[data-theme] .v8q .bar i{background:var(--blue)}
 html[data-theme] .v8q .bar i.hot{background:var(--boss)}
-html[data-theme] .v8arch span{background:var(--panel)}
-html[data-theme] .v8arch .key{color:var(--boss)}
 html[data-theme] .v11u .bar{background:var(--raise)}
 html[data-theme] .v11u .bar i{background:var(--blue)}
 html[data-theme] .v11u .bar i.warm{background:var(--boss)}

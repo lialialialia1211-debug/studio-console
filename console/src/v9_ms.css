@@ -57,11 +57,6 @@
 .v9mss li.ok i{background:var(--ok);border-color:var(--ok);color:#0f1a14}
 .v9faint{color:var(--faint);font-size:12.5px;margin-top:6px}
 /* 首頁專案卡 */
-.v8pcard .v9pms{grid-column:1/3;margin-top:8px;min-width:0}
-.v9pms .t{display:flex;flex-wrap:wrap;align-items:baseline;gap:2px 8px;font-size:12.5px;color:var(--muted);margin-bottom:4px;min-width:0}
-.v9pms .lb{color:var(--faint)}
-.v9pms .nm{color:var(--text);font-weight:700;min-width:0;overflow-wrap:anywhere}
-.v9pms .pc{margin-left:auto}
 /* 網站與社群 */
 .v9grow .v9gh{margin:12px 0 4px;font-size:12.5px;font-weight:700;color:var(--text)}
 .v9grow .v8h3+.v9gh{margin-top:0}

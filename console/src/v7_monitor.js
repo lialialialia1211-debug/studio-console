@@ -27,20 +27,33 @@ const monAuto=m=>m.auto===true||!!(m.data&&typeof m.data==='object'&&m.data.task
 async function monLoad(p){
   const base='/'+enc(p.path)+'/'+enc(CONSOLE)+'/data/',o={tasks:[],alive:null,unans:[],err:false};
   const get=async(n,h)=>{try{return await fetch(base+n+'?t='+Date.now(),{cache:'no-store',headers:h||{}})}catch(e){o.err=true;return null}};
-  const [rt,ra,rc]=await Promise.all([get('tasks.json'),get('alive.json'),get('chat.jsonl',{Range:'bytes=-131072'})]);
+  // 12-14 效能第一階段：對話原本每 30 秒重抓每個專案最後 128 KB，改成只接著上次讀到的位置往後讀（沒新東西時伺服器回 416、0 位元組）。
+  // 第一次、或檔案變短（被改寫）時才照舊讀最後 128 KB。tasks.json、alive.json 改成「沒變就不重抓」，見 v52_netslim.js
+  const T=MON.tail||(MON.tail={}),tl=T[p.path];
+  const [rt,ra,rc]=await Promise.all([get('tasks.json'),get('alive.json'),get('chat.jsonl',{Range:tl?'bytes='+tl.size+'-':'bytes=-131072'})]);
   // 12-05 盤點第 2 件：tasks.json 讀失敗（不是 404＝沒有這個檔）要標 err，不能當成「沒有任務」
   if(rt&&rt.ok){try{const a=await rt.json();if(Array.isArray(a))o.tasks=a.filter(t=>t&&typeof t==='object'&&t.title&&t.state!=='todo').map(t=>Object.assign({},t,{state:MON_STATES.includes(t.state)?t.state:'doing'}));else o.err=true}catch(e){o.err=true}}
   else if(rt&&rt.status!==404)o.err=true;
   if(o.tasks.some(t=>t.private))o.priv=true;
   if(ra&&ra.ok){try{const j=await ra.json();if(j&&j.at)o.alive=monT(j.at);if(j&&typeof j.pane==='string')o.alivePane=j.pane;if(j&&j.watchdog&&j.watchdog.gave_up)o.gaveUp=j.watchdog}catch(e){}}   // 12-05：看門程式提醒滿三次會在 alive.json 加 watchdog 欄
-  if(rc&&rc.ok){try{
-    let txt=new TextDecoder('utf-8').decode(await rc.arrayBuffer());
-    if(rc.status===206){const i=txt.indexOf('\n');txt=i<0?'':txt.slice(i+1)}   // 尾巴的第一行可能是斷的
-    let pend=[];
+  const total=r=>{const m=/\/(\d+)\s*$/.exec((r&&r.headers.get('Content-Range'))||'');return m?+m[1]:null};
+  if(rc&&rc.status===416&&tl){const n=total(rc);
+    if(n===tl.size){o.last=tl.last;o.unans=tl.pend.slice()}   // 沒有新的一則：沿用上次整理好的
+    else{delete T[p.path];return monLoad(p)}}                   // 檔案變短或讀不出長度：從尾巴重讀
+  else if(rc&&rc.ok){try{
+    const buf=new Uint8Array(await rc.arrayBuffer());
+    const cont=!!(tl&&rc.status===206&&/^bytes\s+(\d+)-/.exec(rc.headers.get('Content-Range')||'')&&+(/^bytes\s+(\d+)-/.exec(rc.headers.get('Content-Range'))[1])===tl.size);
+    let cut=buf.lastIndexOf(10);if(cut<0)cut=cont?-1:buf.length-1;   // 只吃到最後一個換行，寫到一半的那行下次再讀
+    let txt=new TextDecoder('utf-8').decode(buf.subarray(0,cut+1));
+    const start=rc.status===206?+((/^bytes\s+(\d+)-/.exec(rc.headers.get('Content-Range')||'')||[0,NaN])[1]):0;
+    if(start!==0&&!cont){const i=txt.indexOf('\n');txt=i<0?'':txt.slice(i+1)}   // 尾巴的第一行可能是斷的；從檔頭讀起（檔案不到 128 KB）時第一行是完整的，不丟（12-16：新專案第一則沒算進監看）
+    let pend=cont?tl.pend.slice():[],last=cont?tl.last:undefined;
     for(const ln of txt.split('\n')){if(!ln.trim())continue;let m;try{m=JSON.parse(ln)}catch(e){continue}
-      if(m.from==='lead'){pend=[];o.last=m}else if(m.from==='boss'&&!monAuto(m))pend.push(m)}
-    o.unans=pend;if(o.last&&o.last.private||pend.some(m=>m.private))o.priv=true;
-  }catch(e){}}
+      if(m.from==='lead'){pend=[];last=m}else if(m.from==='boss'&&!monAuto(m))pend.push(m)}
+    o.last=last;o.unans=pend;
+    if(isFinite(start))T[p.path]={size:start+cut+1,last,pend:pend.slice()};else delete T[p.path];
+  }catch(e){delete T[p.path]}}
+  if(o.last&&o.last.private||o.unans.some(m=>m.private))o.priv=true;
   return o;
 }
 async function monRefresh(){

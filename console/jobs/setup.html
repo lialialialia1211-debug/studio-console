@@ -78,7 +78,8 @@ let st = null, polling = {}, resumed = false;
 const key = (s, a) => s + (a ? ':' + a : '');
 
 function row(service, s, account, multi) {
-  const i = INFO[service], item = el('div', 'item'), r = el('div', 'row');
+  const soon = service === 'codex' && st && st.codex_used === false;  // 12-14 總監：工作頁還沒接 Codex，先標即將支援，接上再打開
+  const i = soon ? Object.assign({}, INFO[service], { tag: '即將支援', sub: '目前開工作只用 Claude Code；接上 Codex 之後會在這裡打開' }) : INFO[service], item = el('div', 'item'), r = el('div', 'row');
   const name = el('div'); const b = el('b', '', i.name + (multi ? '（' + account + '）' : '')); name.appendChild(b);
   if (i.tag) name.appendChild(el('span', 'tag', i.tag));
   name.appendChild(el('small', '', i.sub));
@@ -86,7 +87,7 @@ function row(service, s, account, multi) {
   const stt = el('span', 'st ' + (s.connected ? 'on' : busy ? 'wait' : ''), s.connected ? '已連上' : busy ? '連接中' : '未連上');
   const how = el('span', 'how', !s.installed ? i.missing : s.connected ? (service === 'claude' ? (PLAN[s.plan] || '已登入') : i.on) : busy ? '照下面的步驟在瀏覽器完成登入' : service === 'linear' ? '貼上你自己的 Linear 個人金鑰' : '按「連接」，瀏覽器會打開登入頁');
   const act = el('span');
-  if (s.installed && !s.connected && !busy && !(st && st.off)) {  // 關著時（這台用 Herdr）不顯示連接按鈕
+  if (s.installed && !s.connected && !busy && !(st && st.off) && !soon) {  // 關著時（這台用 Herdr）、還沒接上的（即將支援）不顯示連接按鈕
     const btn = el('button', 'btn', '連接');
     btn.onclick = () => service === 'linear' ? linearForm(item) : start(service, account);
     act.appendChild(btn);
@@ -119,7 +120,7 @@ async function load(fresh) {
   if (!resumed) {  // 頁面重新整理時，接回還在進行中的登入
     resumed = true;
     const todo = st.claude.filter((s) => !s.connected).map((s) => ['claude', s.account]);
-    if (!st.codex.connected) todo.push(['codex']);
+    if (!st.codex.connected && st.codex_used !== false) todo.push(['codex']);
     if (!st.github.connected) todo.push(['github']);
     for (const [service, account] of todo) {
       const v = await api('login?service=' + service + (account ? '&account=' + encodeURIComponent(account) : ''));

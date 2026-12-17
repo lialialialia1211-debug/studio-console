@@ -72,7 +72,7 @@ input[type=range]::-moz-range-thumb{width:20px;height:20px;border-radius:50%;bac
 .bubble.clamp{max-height:15em;overflow:hidden;-webkit-mask-image:linear-gradient(#000 70%,transparent);mask-image:linear-gradient(#000 70%,transparent)}
 .more{align-self:flex-start;background:none;border:0;color:var(--lead);padding:2px 0;font-size:calc(13px*var(--k,1))}
 .msg.boss .more{align-self:flex-end}
-.quote{border-left:3px solid var(--line2);padding:2px 8px;margin:0 0 6px;color:var(--muted);font-size:calc(13px*var(--k,1));cursor:pointer;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:100%;display:block;background:none;border-top:0;border-right:0;border-bottom:0;text-align:left;width:100%}
+.quote{border-left:3px solid var(--line2);padding:2px 8px;margin:0 0 6px;color:var(--muted);font-size:calc(13px*var(--k,1));cursor:pointer;white-space:normal;overflow:hidden;overflow-wrap:anywhere;word-break:break-word;max-width:100%;display:block;background:none;border-top:0;border-right:0;border-bottom:0;text-align:left;width:100%}
 .mimgs{display:flex;gap:6px;flex-wrap:wrap;margin-top:6px}
 .mimgs button{background:#090a0d;border:1px solid var(--line);border-radius:6px;padding:0;overflow:hidden;cursor:zoom-in;height:120px}
 .mimgs img{height:120px;max-width:220px;display:block;object-fit:cover}
@@ -81,7 +81,10 @@ input[type=range]::-moz-range-thumb{width:20px;height:20px;border-radius:50%;bac
 .cextra:empty{display:none}
 .cextra+.composer{border-top:0}
 .creply{display:flex;gap:8px;align-items:center;color:var(--muted);font-size:calc(13px*var(--k,1))}
-.creply span{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.creply span{flex:1;min-width:0;overflow:hidden;white-space:normal;overflow-wrap:anywhere;word-break:break-word;display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;line-clamp:2}
+/* 12-14 本人 12:25「點選你的留言用 回覆 文字會超出框框外」：引用一律在框內換行（長網址、路徑也斷），最多兩行加省略；泡泡不超過訊息欄寬 */
+.quote>span{display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;line-clamp:2;overflow:hidden}
+.msg .bubble{max-width:100%;min-width:0;box-sizing:border-box}
 .cfiles{display:flex;gap:8px;flex-wrap:wrap}
 .cfile{position:relative}
 .cfile img{height:64px;width:64px;object-fit:cover;border-radius:6px;border:1px solid var(--line2);display:block}

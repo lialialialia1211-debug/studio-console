@@ -101,7 +101,49 @@ def _label(name):
         return None
 
 
+def github_backup(backup_dir=None, studio=None, snap_dest=None):
+    """12-17 總監：每日快照停用、改放 GitHub 私人倉庫。<backup_dir>\\github_repo 是工作副本，而且快照資料夾已經不在，就回 GitHub 那份的狀態；不是就回 None（照舊讀快照）。
+    pushed_at 讀 origin 那一側的最後一筆（推成功才會前進；只在本機 commit、沒推上去的不算）。不連網、不碰金鑰。"""
+    import console_config as C
+    import subprocess
+    studio = studio or C.path("studio_root", C.dev_root())
+    repo = os.path.join(backup_dir or C.path("backup_dir", os.path.join(studio, "backup")), "github_repo")
+    if not os.path.isdir(os.path.join(repo, ".git")):
+        return None
+    if snap_dest is None and _configured():
+        snap_dest = B.load_config().get("dest")
+    if snap_dest and os.path.isdir(snap_dest):
+        return None
+    out = {"mode": "github", "pushed_at": None, "packed_at": None, "auto": False, "auto_ok": None}
+    tools = os.path.join(studio, "director", "tools", "github_backup")
+    try:   # 排程跑過（run_state.json 有 daily）才算自動；沒有就是手動
+        with open(os.path.join(tools, "run_state.json"), encoding="utf-8-sig") as f:
+            day = json.load(f).get("daily")
+        if isinstance(day, dict):
+            out.update(auto=True, auto_ok=bool(day.get("ok")))
+    except (OSError, ValueError, AttributeError):
+        pass
+    try:
+        r = subprocess.run(["git", "-C", repo, "log", "-1", "--format=%cI", "--remotes=origin"], capture_output=True, text=True, timeout=20,
+                           creationflags=getattr(subprocess, "CREATE_NO_WINDOW", 0))
+        out["pushed_at"] = (r.stdout.strip() or None) if r.returncode == 0 else None
+    except (OSError, subprocess.SubprocessError):
+        pass
+    try:
+        with open(os.path.join(tools, "pack_state.json"), encoding="utf-8-sig") as f:
+            st = json.load(f)
+        done = [v["finished"] for v in st.values() if isinstance(v, dict) and isinstance(v.get("finished"), str)]
+        if done:
+            out["packed_at"] = dt.datetime.strptime(max(done), "%Y-%m-%d %H:%M:%S").astimezone().isoformat(timespec="minutes")
+    except (OSError, ValueError, AttributeError):
+        pass
+    return out
+
+
 def overview():
+    gh = github_backup()
+    if gh:
+        return dict(gh, configured=True, snapshots=[], projects=[], count=0, used_gb=0, last_ok="", retention={}, packed=[])
     if not _configured():
         return {"configured": False, "note": NOT_SET, "how": HOW_TO, "snapshots": [], "projects": _projects(), "count": 0,
                 "used_gb": 0, "last_ok": "", "retention": {}, "packed": sorted(PACKED)}
@@ -201,3 +243,24 @@ def diff(snap, project="", kind="", folder="", offset=0, limit=100):
            for (code, k, f), g in data.items() if code == project]
     out.sort(key=lambda g: (g["packed"], g["kind"] != "missing", -g["n"], g["folder"]))
     return dict(head, counts=counts, groups=out)
+
+
+def write_github():
+    """把 GitHub 備份的狀態寫成 總監 控制台\\data\\github_backup.json，給還沒重開的伺服器用（頁面讀靜態檔）。每次推送後跑一次：python backup_api.py --write"""
+    from console_lib import CONSOLE_DIR, remote_root
+    gh = github_backup()
+    if not gh or not gh["pushed_at"]:
+        raise SystemExit("讀不到 GitHub 備份的推送時間，沒有寫檔")
+    path = os.path.join(remote_root(), "總監", CONSOLE_DIR, "data", "github_backup.json")
+    tmp = "%s.%d.tmp" % (path, os.getpid())
+    with open(tmp, "w", encoding="utf-8", newline="\n") as f:
+        json.dump(dict(gh, written_at=dt.datetime.now().astimezone().isoformat(timespec="seconds")), f, ensure_ascii=False, indent=1)
+    os.replace(tmp, path)
+    print("寫好 %s：最後推送 %s、大檔打包 %s" % (path, gh["pushed_at"], gh["packed_at"]))
+
+
+if __name__ == "__main__":
+    import sys
+    if sys.argv[1:] != ["--write"]:
+        raise SystemExit("用法：python backup_api.py --write")
+    write_github()

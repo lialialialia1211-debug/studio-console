@@ -1,5 +1,4 @@
 /* v45（12-06）：頂列「便利貼」與輸入框（電腦從頂列掉下來、手機從下面滑出） */
-html[data-sticky] #dtNote{display:none!important}
 .top .mini.stnote{border-color:#e0b400;color:#3a2d00;background:#FFD43B;font-weight:700;white-space:nowrap}
 .stdim{position:fixed;inset:0;background:rgba(0,0,0,.45);z-index:69}
 .stp{position:fixed;right:12px;width:min(480px,calc(100vw - 24px));background:var(--raise,#1f242d);border:1px solid var(--line2,#2a313c);border-radius:14px;padding:10px 12px 12px;z-index:70;box-shadow:0 12px 32px rgba(0,0,0,.5)}

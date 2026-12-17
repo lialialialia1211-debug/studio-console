@@ -41,15 +41,6 @@ body.v10ro .composer{display:none!important}
 .v11u .bar i.warm{background:#e3ad55}
 .v11u .bar i.hot{background:#e0625a}
 .v11u.v11pc .r{grid-template-columns:46px 1fr 40px 98px}
-.v12since{margin:0 0 18px}
-.v12since .row{border:1px solid var(--line2,#2a313c);border-radius:10px;padding:10px 14px;margin:8px 0;background:var(--panel,#161b22)}
-.v12since .row.go{cursor:pointer}.v12since .row.go:hover{border-color:#e3ad55}
-.v12since .row b{font-weight:600;margin-right:12px}
-.v12since .bits{display:inline-flex;gap:8px;flex-wrap:wrap;vertical-align:middle}
-.v12since em{font-style:normal;font-size:13px;padding:1px 9px;border-radius:999px;background:#232a34;color:var(--text)}
-.v12since em.w{background:#e3ad55;color:#1a1408;font-weight:600}.v12since em.dim{color:var(--muted);background:none;padding-left:0}
-.v12since .note{margin-top:6px;font-size:14px;color:var(--muted)}.v12since .note a{color:#e3ad55}
-.v12since .none{color:var(--muted);padding:6px 0}
 .v8play .fb.fbt .h{display:flex;gap:8px;align-items:baseline;flex-wrap:wrap}
 .v8play .fb.fbt .h i{font-style:normal;color:#e3ad55;font-variant-numeric:tabular-nums;font-weight:600}
 .v8play .fb.fbt .h small{color:var(--faint);font-size:12px;margin-left:auto}

@@ -13,21 +13,17 @@
   body.pfson .dock15{display:none!important}
   /* 鍵盤開著時，對話上方「某案 主企劃」那一列也收起（跟底部列一樣），讓輸入框上面多看得到一則；頂端專案列留著，知道在哪個案 */
   body.kb #v8who{display:none!important}
-  /* 「原本的」版面頂端兩排：鍵盤開著時第二排（說明／離線／記一筆／設定）收起，只留專案列（總監 12-05 補改）。蘋果風只有一排，不動 */
+  /* 「原本的」版面頂端兩排：鍵盤開著時第二排（說明／離線／設定）收起，只留專案列（總監 12-05 補改）。蘋果風只有一排，不動 */
   html:not([data-layout=apple]) body.kb .top>:not(.projs):not(.projsel){display:none!important}
-  /* 蘋果風頂端一行：專案列可左右滑（不再被「離線」蓋住），目前專案自動捲進來；離線提示與記一筆照留 */
+  /* 蘋果風頂端一行：專案列可左右滑（不再被「離線」蓋住），目前專案自動捲進來；離線提示照留 */
   html[data-layout=apple] .projs{overflow-x:auto;overflow-y:hidden;scrollbar-width:none;flex-wrap:nowrap}
   html[data-layout=apple] .projs::-webkit-scrollbar{display:none}
   html[data-layout=apple] .projs .proj{flex:none}
-  html[data-layout=apple] #dtNote{flex:none}
   /* 離線提示在這一行只留文字（底色已是警示色），省下的寬度讓較長的專案名整顆放得下 */
   html[data-layout=apple] #monBtn .mdot{display:none}
   html[data-layout=apple] #monBtn{padding:0 10px}
-  html[data-layout=apple] #dtNote{padding:0 8px}
   /* 畫面診斷（設定裡一行，預設收起） */
   .v35bar{position:fixed;left:0;right:0;z-index:2147483000;pointer-events:none;background:rgba(0,0,0,.82);color:#9fe0a8;font:11px/1.35 ui-monospace,Consolas,monospace;padding:2px 6px;white-space:normal}
-  /* 記一筆在手機：打字走最下面的輸入列，面板裡那一格（唯讀的鏡像）收起，畫面上只有一個輸入框 */
-  body.dk15on #dtP .dtr{display:none}
   .v35diag{font:13px/1.6 ui-monospace,Consolas,monospace;color:var(--muted);white-space:pre-wrap;margin-top:6px}
 }
 .pfsbar{display:none}

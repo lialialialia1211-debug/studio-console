@@ -94,11 +94,6 @@
   }
  },
 
- "outwrite": {
-  "_問": "選填",
-  "targets": {},
-  "_說明": "外部寫入的白名單（mods\\outwrite）。格式：{\"<專案>\": {\"github\": {\"enabled\": false, \"repo\": \"擁有者/程式庫\", \"local_repo\": \"本機那份程式庫的完整路徑\", \"base\": \"main\", \"token_file\": \"github_console.token\"}, \"linear\": {\"enabled\": false, \"team_id\": \"團隊 id\", \"team_name\": \"顯示用的名字\", \"key_file\": \"linear_write.key\"}}}。enabled 只認 true，預設關；金鑰檔只寫檔名，放在 secrets 資料夾。改這裡要本人核准。"
- },
 
  "learn": {
   "_問": "選填",

@@ -43,7 +43,7 @@ What this is
 5. Your first job
   1. Open the Console: http://127.0.0.1:8001/
   2. Top right, click "System" -> "AI Window". "Start a job" is on the left.
-  3. Fill in a name (anything), Project folder (pick the one you added in setup), Model "Haiku (cheapest)",
+  3. Fill in a name (anything), Project folder (pick the one you added in setup), Model: keep the default (Haiku, the cheapest),
      Permission "Can edit files in this folder", then click "Start job".
   4. Type a message in the box at the bottom right, e.g. "Create hello.txt in this folder containing one line: hello."
      and click "Send" (or press Ctrl+Enter).

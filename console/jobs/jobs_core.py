@@ -4,7 +4,7 @@
 import json, os, re, shutil, subprocess, sys, threading, time, uuid
 
 TESTED_VERSION = (2, 1, 336)  # 實測過的 Claude Code 版本
-MODELS = ("haiku", "sonnet", "opus")
+MODELS = ("haiku", "sonnet", "opus")  # 沒掛中控台獨立跑時的清單；掛著時一律照中控台設定檔 ai.models（console_config.models，12-14）
 UUID_RE = re.compile(r"^[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12}$")
 # 工作名稱會當 --name 傳給 claude；別台用 npm 裝時 claude 是 .cmd，參數會經過 cmd.exe，這些字元可能被當成指令（12-04 資安檢查）
 _NAME_BAD = re.compile(r'[\x00-\x1f\x7f&|<>^%!"`$;()\\]')
@@ -372,9 +372,43 @@ def clean_env(config_dir):
 
 
 def model_label(m):
-    """claude-haiku-5-5（可能帶日期或 [1m]）→ Haiku 5.5；認不得就原樣。"""
+    """claude-haiku-5-5（可能帶日期或 [1m]）→ Haiku 5.5；簡稱 haiku → Haiku；認不得就原樣。"""
     mm = re.match(r"claude-([a-z]+)-(\d+)-(\d+)", m or "")
-    return "%s %s.%s" % (mm.group(1).capitalize(), mm.group(2), mm.group(3)) if mm else (m or "不明")
+    if mm:
+        return "%s %s.%s" % (mm.group(1).capitalize(), mm.group(2), mm.group(3))
+    return m.capitalize() if m in MODELS else (m or "不明")
+
+
+# 12-14 總監裁決（讓操作者任選 AI 模型）：模型清單與檢查只有一份，在中控台 console_config.py。
+def _models_cfg():
+    try:
+        cc = _import_console("console_config")
+    except Exception:  # noqa: BLE001  中控台設定讀不到：退回這包自己的清單
+        cc = None
+    return cc if cc is not None and hasattr(cc, "model_problem") else None
+
+
+def model_problem(m):
+    """這個模型能不能用：可以回 None，不行回白話原因。"""
+    cc = _models_cfg()
+    if cc:
+        return cc.model_problem(m)
+    return None if m in MODELS else "模型只能選 %s" % "、".join(MODELS)
+
+
+def model_list():
+    cc = _models_cfg()
+    return cc.models() if cc else list(MODELS)
+
+
+def model_default():
+    cc = _models_cfg()
+    return cc.model_default() if cc else MODELS[0]
+
+
+def model_custom_ok():
+    cc = _models_cfg()
+    return bool(cc and cc.model_custom_ok())
 
 
 def _base(p):
@@ -431,6 +465,14 @@ def _tool_error(text, tool):
 NOT_LOGGED_IN = "這個帳號還沒登入，或登入已經過期。請到設定頁重新連接這個帳號，再送一次。"
 
 
+BAD_MODEL = "這個模型用不了：「%s」可能不存在，或這個帳號不能用它。模型開工作時就定了，請換一個模型開新工作。"
+
+
+def _bad_model(text):
+    """claude 認不得模型時把英文錯誤當成回覆送出來（12-14 實測 2.1.346：There's an issue with the selected model (…)…）。"""
+    return str(text or "").strip().lower().startswith("there's an issue with the selected model")
+
+
 def _not_logged_in(text):
     return str(text or "").strip().lower().startswith(("not logged in", "invalid api key", "oauth token has expired"))
 
@@ -450,6 +492,10 @@ def simplify(e, ctx):
                 if _not_logged_in(c["text"]):  # claude 沒登入時把英文錯誤當成回覆送出來
                     ctx["login"] = True
                     out.append({"kind": "error", "text": NOT_LOGGED_IN, "raw": c["text"][:300]})
+                elif _bad_model(c["text"]):
+                    ctx["login"] = True   # 同一個旗子：這一輪算沒完成
+                    mm = re.search(r"selected model \(([^)]{0,80})\)", c["text"])
+                    out.append({"kind": "error", "text": BAD_MODEL % (mm.group(1) if mm else "這個模型"), "raw": c["text"][:300]})
                 else:
                     out.append({"kind": "say", "text": c["text"]})
             elif c.get("type") == "tool_use":
@@ -614,7 +660,7 @@ class Jobs:
 
     def job_problem(self, job):
         """send() 前重查從 jobs.json 讀回的值：檔案可能被改過。回問題說明或 None。"""
-        if job.get("model") not in MODELS:
+        if model_problem(job.get("model")):
             return "模型"
         if job.get("level", "read") not in LEVELS:
             return "權限"
@@ -636,8 +682,10 @@ class Jobs:
         real, err = self.allowed_dir(cwd)
         if err:
             return None, err
-        if model not in MODELS:
-            return None, "模型只能選 %s" % "、".join(MODELS)
+        model = model.strip() if isinstance(model, str) else model
+        bad = model_problem(model)
+        if bad:
+            return None, bad
         if level not in LEVELS:
             return None, "權限只能選 %s" % "、".join(LEVELS)
         names = [a[0] for a in self.s["accounts"]]

@@ -158,31 +158,8 @@ button{cursor:pointer}
 .rvbar input,.tool input{flex:1;min-width:120px;max-width:320px}
 .rvsum{color:var(--muted);font-size:13px}
 .rvsum b{color:var(--text)}
-.rcard{background:var(--panel);border:1px solid var(--line);border-radius:var(--radius);padding:14px 16px;margin-bottom:14px}
-.rcard h3{margin:0;font-size:17px;overflow-wrap:anywhere}
-.rmeta{color:var(--muted);font-size:12.5px;margin:2px 0 8px}
-.rst{display:inline-block;border:1px solid var(--line2);border-radius:4px;padding:0 6px;margin-right:6px;color:var(--text)}
-.rnote{white-space:pre-wrap;color:#c3c8d1;margin:0 0 10px;overflow-wrap:anywhere}
-.rzn{white-space:pre-wrap;color:#f0d6a4;margin:0 0 10px;overflow-wrap:anywhere}
-.rimgs{display:grid;grid-template-columns:repeat(auto-fill,minmax(250px,1fr));gap:12px}
-.rimg{border:1px solid var(--line);border-radius:8px;overflow:hidden;background:var(--panel2);display:flex;flex-direction:column;min-width:0}
-.rimg.done{border-color:#2f6b4b}
-.rth{background:#090a0d;height:190px;display:flex;align-items:center;justify-content:center;cursor:zoom-in;position:relative;border:0;padding:0;width:100%}
-.rth img{max-width:100%;max-height:100%;display:block}
-.rth .play{position:absolute;right:8px;bottom:8px;background:#000a;border-radius:6px;padding:2px 8px;font-size:12px}
-.rlab{padding:6px 10px 0;font-size:13px;overflow-wrap:anywhere}
-.rlab small{color:var(--muted)}
-.rctl{padding:8px 10px 10px;display:flex;flex-direction:column;gap:6px}
-.rok{align-self:flex-start}
-.rok.on{background:var(--ok-bg);border-color:var(--ok);color:#b8f0d1;font-weight:700}
-.stale{color:var(--boss);font-size:12.5px}
-.rctl textarea,.rcard>textarea,.rvsend textarea{width:100%;background:var(--bg);border:1px solid var(--line2);border-radius:8px;padding:8px 10px;outline:none;resize:vertical;font-size:16px}
 .sv{font-size:12px;color:var(--faint);min-height:1em}
 .sv.pend{color:var(--boss)} .sv.err{color:var(--no)}
-.rcard label,.rvsend label{display:block;font-size:12.5px;color:var(--muted);margin:10px 0 4px}
-.rvsend{background:var(--panel);border:1px solid var(--line2);border-radius:var(--radius);padding:6px 16px 14px;max-width:900px}
-.rvsend .rowx{display:flex;gap:12px;align-items:center;margin-top:10px}
-.rvsend .rowx .state{flex:1}
 
 /* 資產庫、紀錄 */
 .tool{display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin-bottom:8px}
@@ -240,9 +217,6 @@ button{cursor:pointer}
   .card .pic img{max-height:46vh}
   .foot{flex-direction:column;align-items:stretch}
   .foot .side{flex-direction:row;align-items:center;justify-content:space-between}
-  .rimgs{display:flex;overflow-x:auto;scroll-snap-type:x mandatory;gap:10px;padding-bottom:6px}
-  .rimg{flex:0 0 84%;scroll-snap-align:center}
-  .rth{height:230px}
   .docs{grid-template-columns:minmax(0,1fr);grid-template-rows:auto minmax(0,1fr)}
   .docs nav{flex-direction:row;overflow-x:auto;border-right:0;border-bottom:1px solid var(--line);padding:8px}
   .docs nav button{white-space:nowrap;border-color:var(--line2);min-height:44px}
@@ -494,7 +468,7 @@ const TYPE={images:'審圖',doc:'文件',ask:'決定題',pick:'選圖',board:'�
 const PANES=['todo','data','log'];
 let PROJECTS=[],PROJ=null,gen=0,S=fresh('');
 function fresh(p){return {p,chatOff:0,feedOff:0,sig:'',v:'',items:[],pinned:null,tab:'todo',loaded:false,lastDay:'',
-  docs:[],docUrl:'',bossNodes:[],read:null,feed:[],assets:null,assetsV:null,docsV:null,hist:null,me:'',auth:'',
+  docs:[],docUrl:'',bossNodes:[],read:null,assets:null,assetsV:null,docsV:null,hist:null,me:'',auth:'',
   sel:null,mOpen:false,reviewDone:{},dataMode:'docs',logMode:'done',doneSel:null,doneOpen:false,hasNotes:false,hasBoard:false}}
 const api=a=>'/__console/'+enc(S.p)+'/'+a;
 // 12-07 總監：本人直接對接的專案，原話只給它自己的頁面（伺服器 console\quote_gate.py 判斷）。讀資料時在網址帶 cp＝目前專案，
@@ -569,7 +543,6 @@ async function boot(){
 }
 function switchProject(path){
   if(path===S.p)return;
-  rFlush();                         // 上一個專案還沒存的審圖勾選先送出去
   gen++;stop();
   const tab=S.tab||'todo',dm=S.dataMode,lm=S.logMode;
   S=fresh(path);PROJ=PROJECTS.find(p=>p.path===path);
@@ -635,10 +608,8 @@ function apply(d){
   const box0=$('msgs'),near0=box0.scrollHeight-box0.scrollTop-box0.clientHeight<160,first=!S.loaded;
   S.me=d.me;S.auth=d.auth;S.v=d.v;S.hasNotes=!!d.has_notes;S.hasBoard=!!d.has_board;
   if(d.chat_reset){$('msgs').textContent='';S.lastDay='';S.bossNodes=[];S.hist=null}
-  if(d.feed_reset)S.feed=[];
   S.chatOff=d.chat_next;S.feedOff=d.feed_next;
   if(d.chat.length)addChat(d.chat);
-  if(d.feed.length||d.feed_reset)S.feed.push(...d.feed);
   S.read=d.read||null;receipts();
   setStatus(d.status);
   S.reviewDone=d.review_done||{};
@@ -648,7 +619,7 @@ function apply(d){
     const pin=byId(S.pinned);
     if(pin&&isOpen(pin)&&(first?!isMobile():S.pinned!==was)){   // 企劃送來新項目：自動打開那一項
       // 12-04 本人：正在看一份東西時，新項目進來不可以把畫面換走。只有第一次載入、或手上沒開任何一項時才自動選；其餘只提示
-      const busy=!first&&S.sel&&S.sel!=='i:'+pin.id&&(S.sel==='full'||entries().some(e=>e.key===S.sel));
+      const busy=!first&&S.sel&&S.sel!=='i:'+pin.id&&entries().some(e=>e.key===S.sel);
       if(first||!busy)S.sel='i:'+pin.id;
       if(!first)toast('新的待處理：'+String(pin.title||'').slice(0,40),true);
     }
@@ -765,7 +736,7 @@ function openItem(id){   // 聊天裡的〔請看〕：還沒回的跳到待我�
   else{S.logMode='done';S.doneSel='i:'+id;S.doneOpen=true;if(isMobile())setMode('log');else setTab('log')}
 }
 
-// ---------- 一、待我處理：企劃送來的項目＋審圖台待審的項目，合成一條清單 ----------
+// ---------- 一、待我處理：企劃送來的項目（12-17 總監：審圖台不再併進來，也沒有「完整審圖台」；審圖台本身不受影響） ----------
 // 12-04：送件人照項目的 by，沒有就照專案設定的 lead（例：總監/甲案＝甲案格），都沒有才是主企劃
 const byOf=it=>String((it&&it.by)||(PROJ&&PROJ.lead)||'主企劃');
 function thumbOf(it){   // 清單列上的小縮圖：項目有圖就放第一張
@@ -776,8 +747,6 @@ function thumbOf(it){   // 清單列上的小縮圖：項目有圖就放第一�
 }
 function entries(){
   const out=S.items.filter(isOpen).map(i=>({key:'i:'+i.id,kind:i.type,title:i.title,at:i.created,from:byOf(i)+'送來',item:i,thumb:thumbOf(i)}));
-  for(const b of boardPending())out.push({key:'b:'+b.id,kind:'board',title:b.title||b.id,at:bTime(b),from:'審圖台',b,
-    thumb:(b.images&&b.images[0])?R.burl+b.images[0].thumb+'?v='+b.images[0].mtime:''});
   return out.sort((a,b)=>String(b.at).localeCompare(String(a.at)));
 }
 function entryBtn(e,on,click,extra){
@@ -789,35 +758,6 @@ function entryBtn(e,on,click,extra){
   b.onclick=click;return b;
 }
 function mBack(fn){const b=el('button','btn mback','← 回清單');b.onclick=fn;return b}
-function renderTodo(){
-  const pane=$('pane-todo');
-  if(!pane.dataset.built){pane.dataset.built='1';pane.innerHTML='<div class="split" id="tSplit"><aside class="tlist" id="tList"></aside><div class="tdetail" id="tDetail"></div></div>';$('tDetail').dataset.id=''}
-  const es=entries();
-  $('todoN').textContent=es.length?es.length:'';$('mTodoN').textContent=es.length?es.length:'';
-  if(S.sel!=='full'&&!es.some(e=>e.key===S.sel)){S.sel=(!isMobile()&&es[0])?es[0].key:null;if(!S.sel)S.mOpen=false}
-  const list=$('tList');list.textContent='';
-  const lh=el('div','lh');lh.appendChild(el('b','','待我處理'+(es.length?'（'+es.length+'）':'')));
-  if(R.data){const f=el('button','mini','完整審圖台');f.title='原本的審圖台整頁（含進度矩陣、逐格動畫、總回覆），在這一頁裡開';f.onclick=()=>{S.sel='full';S.mOpen=true;renderTodo()};lh.appendChild(f)}
-  list.appendChild(lh);
-  if(!es.length)list.appendChild(emptyBox('目前沒有要你處理的事','主企劃送東西來時，這裡會自動打開。'));
-  for(const e of es)list.appendChild(entryBtn(e,e.key===S.sel,()=>{S.sel=e.key;S.mOpen=true;renderTodo()}));
-  $('tSplit').classList.toggle('open',S.mOpen&&!!S.sel);
-  const host=$('tDetail'),back=()=>{S.mOpen=false;S.sel=isMobile()?null:S.sel;renderTodo()};
-  if(!S.sel){
-    host.dataset.id='';host.className='tdetail';host.textContent='';
-    host.appendChild(es.length?emptyBox('點左邊的一項開始處理'):emptyBox('目前沒有要你處理的事','主企劃送東西來時，這裡會自動打開。'));
-    return;
-  }
-  const cur=S.sel==='full'?null:es.find(e=>e.key===S.sel);
-  if(host.dataset.id!==S.sel){
-    host.textContent='';host.dataset.id=S.sel;
-    host.className='tdetail'+((S.sel==='full'||cur.kind==='doc')?' flush':'');
-    if(S.sel==='full')host._ui=buildFull(host,back);
-    else if(cur.kind==='board')host._ui=buildBoard(host,cur.b.id,back);
-    else host._ui=build(host,cur.item,back);
-  }
-  host._ui(cur&&(cur.item||cur.b));
-}
 function ctxRows(it){   // 一行背景＋相關項目（沒有就不顯示）
   const out=[];
   if(it.context)out.push(el('p','ctx',it.context));
@@ -1011,79 +951,20 @@ function buildDoc(host,it,back){   // 文件也是審：下方「通過／要改
   foot.appendChild(note);foot.appendChild(pass);foot.appendChild(fix);foot.appendChild(say);wrap.appendChild(foot);
   return cur=>{if(cur)keep(note,cur.comment||'')};
 }
-function buildFull(host,back){
-  const w=el('div','docwrap'),bar=el('div','doctop');
-  bar.appendChild(mBack(back));bar.appendChild(el('h2','','完整審圖台'));
-  const x=el('button','mini','關閉');x.onclick=()=>{S.sel=null;S.mOpen=false;renderTodo();boardLoad()};bar.appendChild(x);
-  w.appendChild(bar);const f=el('iframe');f.src=R.burl;f.title='完整審圖台';w.appendChild(f);host.appendChild(w);
-  return ()=>{};
-}
-
-// ---------- 審圖台項目：直接讀寫該專案既有審圖台的資料（/__review/ 端點，格式不變） ----------
-const R={proj:null,data:null,sig:'',fb:{items:{}},pend:{},seq:0,inflight:false,failing:false,timer:0,api:'',burl:'',sending:false};
-const RK=(id,label)=>id+'\u0001'+(label==null?'':label);
+// ---------- 審圖台：只讀，給「紀錄 → 已處理」顯示以前送出過的審圖（12-17 起待我處理不再有審圖台） ----------
+const R={proj:null,data:null,sig:'',fb:{items:{}},api:'',burl:''};
 const curVer=im=>im.full+'|'+im.mtime;
 const rItems=()=>(R.data&&Array.isArray(R.data.items))?R.data.items:[];
 const rItem=id=>rItems().find(i=>i.id===id);
 function rReset(){
-  clearTimeout(R.timer);
   const dir=(PROJ&&PROJ.board)||'審圖台';
-  Object.assign(R,{proj:S.p,data:null,sig:'',fb:{items:{}},pend:{},failing:false,api:'/__review/'+enc(S.p)+'/'+enc(dir),burl:PURL()+enc(dir)+'/'});
+  Object.assign(R,{proj:S.p,data:null,sig:'',fb:{items:{}},api:'/__review/'+enc(S.p)+'/'+enc(dir),burl:PURL()+enc(dir)+'/'});
 }
 function rSrvImg(id,label){const it=R.fb.items&&R.fb.items[id];return (it&&it.images&&it.images[label])||{}}
-function rSrvItem(id){return (R.fb.items&&R.fb.items[id])||{}}
 function rEff(id,im){
-  const s=rSrvImg(id,im.label),p=R.pend[RK(id,im.label)]||{};
-  const ok=('ok' in p)?p.ok:!!s.ok,ver=('ver' in p)?p.ver:(s.ver||''),note=('note' in p)?p.note:(s.note||'');
-  return {ok,note,stale:ok&&ver!==curVer(im),fresh:ok&&ver===curVer(im)};
+  const s=rSrvImg(id,im.label);
+  return {note:s.note||'',fresh:!!s.ok&&(s.ver||'')===curVer(im)};
 }
-function rItemNote(id){const p=R.pend[RK(id,null)]||{};return ('note' in p)?p.note:(rSrvItem(id).note||'')}
-function bTime(b){const m=Math.max(0,...(b.images||[]).map(im=>+im.mtime||0));return m?isoOf(m):String(b.updated||'')}
-function bDone(b){   // 本人在控制台送出過、之後圖沒換、也沒再改 -> 不再列在待我處理
-  const d=S.reviewDone[b.id];if(!d)return false;
-  const t=Date.parse(d.at);if(!t)return false;
-  if((b.images||[]).some(im=>(+im.mtime||0)*1000>t+1000))return false;
-  const f=rSrvItem(b.id),ts=[f.updated,...Object.values(f.images||{}).map(x=>x.updated)].filter(Boolean).map(x=>Date.parse(x)||0);
-  if(ts.some(x=>x>t+1000))return false;
-  return !Object.keys(R.pend).some(k=>k.startsWith(b.id+'\u0001'));
-}
-function boardPending(){return rItems().filter(i=>(!i.status||i.status==='待審'||i.status==='主企劃審核通過')&&!bDone(i))}
-function rQueue(patch){
-  const k=RK(patch.id,patch.label);
-  R.pend[k]=Object.assign(R.pend[k]||{},patch,{_s:++R.seq});
-  clearTimeout(R.timer);R.timer=setTimeout(rFlush,700);
-  refreshBoard();
-}
-async function rFlush(){
-  clearTimeout(R.timer);
-  if(R.inflight||!R.api)return;
-  const keys=Object.keys(R.pend);if(!keys.length)return;
-  R.inflight=true;
-  const url=R.api+'/feedback',snap=keys.map(k=>[k,R.pend[k]._s]),pendRef=R.pend;
-  const patches=keys.map(k=>{const c=Object.assign({},R.pend[k]);delete c._s;if(c.label==null)delete c.label;return c});
-  try{
-    const r=await fetch(url,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({patches}),keepalive:true});
-    if(!r.ok)throw new Error('HTTP '+r.status);
-    const j=await r.json();
-    for(const [k,s] of snap)if(pendRef[k]&&pendRef[k]._s===s)delete pendRef[k];
-    if(pendRef===R.pend){R.fb=j;R.failing=false}
-  }catch(e){if(pendRef===R.pend){R.failing=true;R.timer=setTimeout(rFlush,5000)}}
-  R.inflight=false;
-  if(pendRef===R.pend){if(!R.failing&&Object.keys(R.pend).length)R.timer=setTimeout(rFlush,300);refreshBoard()}
-  else if(Object.keys(R.pend).length)R.timer=setTimeout(rFlush,300);   // 中途換了專案：新專案排隊中的照常送
-}
-async function rSaveAll(){
-  for(let i=0;i<6;i++){
-    const t0=Date.now();
-    while(R.inflight&&Date.now()-t0<20000)await new Promise(r=>setTimeout(r,120));
-    if(!Object.keys(R.pend).length)return true;
-    await rFlush();
-    if(R.failing)return false;
-  }
-  return !Object.keys(R.pend).length;
-}
-addEventListener('beforeunload',e=>{if(Object.keys(R.pend).length){rFlush();e.preventDefault();e.returnValue=''}});
-setInterval(()=>{if(S.loaded&&S.tab==='todo'&&S.sel!=='full'&&!document.hidden)boardLoad()},10000);
 async function boardLoad(){
   const g=gen;
   if(!S.loaded||!((PROJ&&PROJ.board)||S.hasBoard))return;
@@ -1093,92 +974,11 @@ async function boardLoad(){
     const txt=await r.text();
     const f=await fetch(R.api+'/feedback?t='+Date.now(),{cache:'no-store'});
     if(g!==gen)return;
-    if(f.ok){const j=await f.json();if(g!==gen)return;if(!R.inflight)R.fb=j}
+    if(f.ok){const j=await f.json();if(g!==gen)return;R.fb=j}
     if(txt!==R.sig){R.sig=txt;R.data=JSON.parse(txt)}
-    renderTodo();if(S.tab==='log'&&S.logMode==='done')renderLog();
+    if(S.tab==='log'&&S.logMode==='done')renderLog();
   }catch(e){}
 }
-function rCount(items){
-  let tot=0,ok=0,nt=0,un=0;
-  for(const it of items)for(const im of (it.images||[])){const s=rEff(it.id,im);tot++;if(s.fresh)ok++;const hn=s.note.trim()!=='';if(hn)nt++;if(!s.fresh&&!hn)un++}
-  return {tot,ok,nt,un};
-}
-function rIndicator(e,key,updated){
-  const base=e.className.replace(/ (pend|err)/g,'');
-  if(R.pend[key]){e.className=base+(R.failing?' err':' pend');e.textContent=R.failing?'未儲存，重試中':'儲存中…'}
-  else{e.className=base;e.textContent=updated?'已儲存 '+hm(updated):''}
-}
-function buildBoard(host,id,back){
-  const i=rItem(id);
-  host.appendChild(mBack(back));
-  const box=el('div');host.appendChild(box);
-  const imgs=(i.images||[]).map((im,j)=>`<div class="rimg" data-j="${j}">
-<button class="rth" title="點一下放大"><img loading="lazy" src="${esc(R.burl+im.thumb)}?v=${esc(im.mtime)}" alt="">${im.video?'<span class="play">影片</span>':im.anim?'<span class="play">動畫</span>':''}</button>
-<div class="rlab">${esc(im.label)} <small>${im.w?`${im.w}×${im.h}`:''}</small></div>
-<div class="rctl"><button class="btn rok">沒問題</button><span class="stale" hidden>圖已更新，請重審</span>
-<textarea class="rn" rows="2" placeholder="這張要怎麼改？（沒問題可留空）" aria-label="這張的備註"></textarea><span class="sv"></span></div></div>`).join('');
-  box.innerHTML=`<div class="item-head"><span class="tag proj">${esc((PROJ&&PROJ.name)||S.p)}</span><span class="tag board">審圖</span><h2>${esc(i.title||i.id)}</h2><span class="when">審圖台項目</span></div>
-<div class="rmeta">${i.status?`<span class="rst">${esc(stTxt(i.status))}</span>`:''}${esc(i.category||'')}${i.character?' ・ '+esc(i.character):''}${i.updated?' ・ '+esc(i.updated):''}</div>
-${i.lead_note?`<div class="rnote">${esc(i.lead_note)}</div>`:''}${i.zhi_note?`<div class="rzn">${esc(OWNER)}：${esc(i.zhi_note)}</div>`:''}
-<div class="rimgs">${imgs||'<div class="rmeta">尚無圖</div>'}</div>
-<div class="rvsend" style="margin-top:16px">
-<label>這一項的整體備註</label><textarea class="in" rows="2" placeholder="整體意見" aria-label="這一項的整體備註"></textarea><span class="sv isv"></span>
-<label>送出時附帶的話（可不填）</label><textarea class="msg2" rows="2" aria-label="送出時附帶的話"></textarea>
-<div class="rowx"><span class="state bst">勾選與備註會自動存檔；按「送出」才通知主企劃</span><button class="btn primary bsend">送出給主企劃</button></div></div>`;
-  box.addEventListener('click',e=>{
-    const it=rItem(id);if(!it)return;
-    const row=e.target.closest('.rimg');
-    if(row){const j=+row.dataset.j,im=it.images[j];
-      if(e.target.closest('.rok')){rQueue({id,label:im.label,ok:!rEff(id,im).fresh,ver:curVer(im)});return}
-      if(e.target.closest('.rth'))lbOpen(it.images.map(x=>{const vid=typeof x.video==='string'?x.video:(/\.(mp4|webm)$/i.test(x.full||'')?x.full:'');
-        return {src:R.burl+(vid||x.full)+'?v='+x.mtime,video:!!vid,cap:(it.title||it.id)+'｜'+x.label+(x.anim?'（逐格動畫請按「完整審圖台」看）':'')}}),j);
-      return}
-    if(e.target.closest('.bsend'))bSubmit(id,box);
-  });
-  box.addEventListener('input',e=>{
-    const ta=e.target,it=rItem(id);if(!it||!ta.matches('textarea'))return;
-    if(ta.classList.contains('rn'))rQueue({id,label:it.images[+ta.closest('.rimg').dataset.j].label,note:ta.value});
-    else if(ta.classList.contains('in'))rQueue({id,note:ta.value});
-  });
-  host._bid=id;host._box=box;
-  refreshBoard(true);
-  return ()=>refreshBoard();
-}
-function refreshBoard(force){   // 只補狀態，不打斷正在打的字
-  const host=$('tDetail');if(!host||!host._box||host.dataset.id!=='b:'+host._bid)return;
-  const id=host._bid,it=rItem(id),box=host._box;if(!it)return;
-  box.querySelectorAll('.rimg').forEach(row=>{
-    const im=it.images[+row.dataset.j];if(!im)return;
-    const s=rEff(id,im),key=RK(id,im.label);
-    row.querySelector('.rok').classList.toggle('on',s.fresh);row.classList.toggle('done',s.fresh);
-    row.querySelector('.stale').hidden=!s.stale;
-    const ta=row.querySelector('.rn');
-    if(force||(document.activeElement!==ta&&!(R.pend[key]&&'note' in R.pend[key])))if(ta.value!==s.note)ta.value=s.note;
-    rIndicator(row.querySelector('.sv'),key,rSrvImg(id,im.label).updated);
-  });
-  const key=RK(id,null),ta=box.querySelector('textarea.in'),v=rItemNote(id);
-  if(force||(document.activeElement!==ta&&!(R.pend[key]&&'note' in R.pend[key])))if(ta.value!==v)ta.value=v;
-  rIndicator(box.querySelector('.isv'),key,rSrvItem(id).updated);
-}
-async function bSubmit(id,box){
-  if(R.sending)return;
-  const st=box.querySelector('.bst'),btn=box.querySelector('.bsend'),g=gen,it=rItem(id);
-  R.sending=true;btn.disabled=true;st.className='state bst';st.textContent='存檔中…';
-  try{
-    if(!await rSaveAll())throw new Error('勾選與備註還沒存檔成功，所以沒有送出，請再按一次');
-    st.textContent='送出中…';
-    const msg=box.querySelector('.msg2').value.trim();
-    const r=await fetch(R.api+'/submit',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({message:msg})});
-    const j=await r.json().catch(()=>null);
-    if(!r.ok||!j||!j.ok)throw new Error('伺服器回應 '+r.status+(j&&j.error?'：'+j.error:''));
-    const c=rCount([it]),title=it.title||it.id,note=rItemNote(id).trim();
-    const text='〔審圖送出〕'+title+'：'+c.ok+' 張沒問題'+(c.nt?'、'+c.nt+' 張有備註':'')+(c.un?'、'+c.un+' 張未審':'')
-      +(note?'。整體備註：'+note:'')+(msg?'。附帶的話：'+msg:'')+'（紀錄檔 '+j.file+'）';
-    if(g===gen&&await post('say',{text,kind:'review',items:[{id,title,file:j.file}]}))toast('已送出，這一項移到「紀錄」的已處理',true);
-  }catch(e){st.className='state bst err';st.textContent='送出失敗：'+e.message}
-  R.sending=false;btn.disabled=false;
-}
-
 // ---------- 二、資料：純查閱（固定文件＋資產庫） ----------
 async function loadDocs(){
   const g=gen,out=[];
@@ -1430,7 +1230,7 @@ async function aPost(a,body){   // 本人對資產的動作：寫回 assets.json
 }
 $('allAssets').onclick=()=>{A.scope='all';A.all=null;A.sel=null;A.cat='';S.dataMode='assets';if(isMobile())setMode('data');else setTab('data')};
 
-// ---------- 三、紀錄：已處理的項目、本人與企劃的對話（搜尋／依日期）、各格對話 ----------
+// ---------- 三、紀錄：已處理的項目、本人與企劃的對話（搜尋／依日期） ----------
 let histQ='',histDay='';
 function doneEntries(){
   const out=S.items.filter(i=>!isOpen(i)).map(i=>({key:'i:'+i.id,kind:i.type,title:i.title,closed:i.status==='closed',
@@ -1443,7 +1243,7 @@ function renderLog(){
   if(!p.dataset.built){
     p.dataset.built='1';p.textContent='';S.logDrawn='';
     const w=el('div','dwrap'),tool=el('div','tool');
-    for(const [v,t] of [['done','已處理的項目'],['chat',OWNER+' 與企劃的對話'],['feed','各格對話']]){
+    for(const [v,t] of [['done','已處理的項目'],['chat',OWNER+' 與企劃的對話']]){
       const b=el('button','chipb',t);b.dataset.v=v;b.onclick=()=>{S.logMode=v;renderLog()};tool.appendChild(b)}
     const q=el('input');q.placeholder='搜尋對話內容';q.id='lgQ';q.setAttribute('aria-label','搜尋對話');q.value=histQ;
     const d=el('select');d.id='lgDay';d.setAttribute('aria-label','日期');
@@ -1564,25 +1364,23 @@ async function loadHist(){   // 整份對話紀錄（聊天欄只留最近的，
 }
 function drawLog(){
   const box=$('lgBody');if(!box||S.logMode==='done')return;box.textContent='';box.className='dbody';
-  const chat=S.logMode==='chat';
-  const src=chat?(S.hist||[]):S.feed;
+  const src=S.hist||[];
   const days=[...new Set(src.map(m=>(m.at||'').slice(0,10)).filter(Boolean))].sort().reverse();
   const sel=$('lgDay');
-  if(sel.dataset.k!==days.join()+chat){sel.dataset.k=days.join()+chat;sel.textContent='';const o=el('option','','全部日期');o.value='';sel.appendChild(o);
+  if(sel.dataset.k!==days.join()){sel.dataset.k=days.join();sel.textContent='';const o=el('option','','全部日期');o.value='';sel.appendChild(o);
     for(const d of days){const x=el('option','',d);x.value=d;sel.appendChild(x)}
     if(!days.includes(histDay))histDay='';sel.value=histDay}
   const q=histQ.trim().toLowerCase();
-  const list=src.filter(m=>(!histDay||(m.at||'').slice(0,10)===histDay)&&(!q||((m.text||'')+(m.src||'')+(m.dst||'')+(m.who||'')).toLowerCase().includes(q)));
-  $('lgSum').textContent=(chat&&!S.hist)?'讀取中…':'共 '+src.length+' 則'+((q||histDay)?'，符合 '+list.length+' 則':'');
-  if(!src.length){box.appendChild(emptyBox(chat?'還沒有對話':'還沒有各格對話',chat?'':'各工作視窗之間的訊息會依時間列在這裡（只能看）。'));return}
+  const list=src.filter(m=>(!histDay||(m.at||'').slice(0,10)===histDay)&&(!q||((m.text||'')+(m.who||'')).toLowerCase().includes(q)));
+  $('lgSum').textContent=!S.hist?'讀取中…':'共 '+src.length+' 則'+((q||histDay)?'，符合 '+list.length+' 則':'');
+  if(!src.length){box.appendChild(emptyBox('還沒有對話'));return}
   if(!list.length){box.appendChild(emptyBox('沒有符合的紀錄'));return}
   const shown=list.slice(-600);
   if(shown.length<list.length)box.appendChild(el('div','sec','只顯示最後 600 則，請用搜尋或日期縮小範圍'));
   for(const m of shown){
     const r=el('div','feedline');
     r.appendChild(el('time','',md(m.at)+' '+hm(m.at)));
-    if(chat){const boss=m.from==='boss';r.appendChild(el('div','who'+(boss?' boss':''),boss?OWNER+(m.auth==='local'?'（本機）':''):(m.who||'主企劃')))}
-    else r.appendChild(el('div','who',(m.src||'?')+' → '+(m.dst||'?')));
+    const boss=m.from==='boss';r.appendChild(el('div','who'+(boss?' boss':''),boss?OWNER+(m.auth==='local'?'（本機）':''):(m.who||'主企劃')));
     r.appendChild(el('div','tx',m.text));
     box.appendChild(r);
   }

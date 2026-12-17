@@ -21,11 +21,6 @@ body.v49on .tabs .tab.v49off{display:none}
 body.v49home #v9ms,body.v49home #v10pn{display:none!important}
 
 /* 交辦：來源切換 */
-.v49src{display:flex;align-items:center;gap:6px;padding:10px 16px 6px;flex-wrap:wrap}
-.v49src button{background:none;border:1px solid var(--line2);border-radius:20px;padding:3px 12px;color:var(--muted);font-size:13.5px}
-.v49src button.on{color:var(--text);border-color:var(--boss);background:var(--boss-bg);font-weight:700}
-.v49src button i{font-style:normal;margin-left:6px;color:var(--boss)}
-.v49src small{color:var(--faint);font-size:12.5px;margin-left:6px}
 
 /* 備份分頁最上面的檔案整理 */
 .v49tidy{padding:14px 20px 0;max-width:760px}
@@ -80,7 +75,7 @@ body.v49home #v9ms,body.v49home #v10pn{display:none!important}
 .v49row[open]>summary .chev{transform:rotate(90deg)}
 .v49row .chev{display:inline-block;transition:transform .15s}
 .v49in{padding:4px 16px 14px}
-.v49in>section,.v49in>.v8pcard,.v49in>.v13card{margin:8px 0}
+.v49in>section,.v49in>.v13card{margin:8px 0}
 .v49foot{padding:4px 2px;color:var(--faint);font-size:12.5px}
 
 /* ---------- 手機（第二步）：頂上分頁收掉，最下面一排照 iPhone 分頁列；外觀沿用 12-05 定的骨架，只換按鈕 ---------- */

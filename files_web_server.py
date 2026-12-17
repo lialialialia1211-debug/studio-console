@@ -91,7 +91,9 @@ Project console (11-29; any project folder that has <project>/控制台/data/):
   Tools for the AI panes: the console folder next to this file.
 """
 import argparse
+import gzip
 import hashlib
+import io
 import json
 import time
 import subprocess
@@ -411,7 +413,8 @@ def append_upload_line(folder, rec):
 # ---------- project console (11-29) ----------
 CONSOLE_PREFIX = "/__console/"
 CONSOLE_DIR = "控制台"
-CONSOLE_ACTIONS = ("owner", "state", "events", "say", "reply", "asset", "upload", "peek", "board", "backup", "backup_diff", "fb", "panes", "pane_model", "wake", "recall")
+CONSOLE_ACTIONS = ("owner", "state", "events", "say", "reply", "asset", "upload", "peek", "board", "backup", "backup_diff", "fb", "panes", "pane_model", "wake", "recall",
+                   "items")   # 12-14 效能 C：舊卡要看才載入
 CONSOLE_BACKUP_ACTIONS = ("backup", "backup_diff")  # 12-04 備份分頁（唯讀；只開在總監頁，實作在 console/backup_api.py）
 CONSOLE_UPLOAD_MAX = 15 * 1024 * 1024   # one pasted / dropped image (v5)
 # 12-05 本人回報手機傳不了影片：對話可附 mp4 / mov / webm。上限 90 MB，低於 Cloudflare 免費方案單一請求 100 MB 的上限
@@ -577,7 +580,62 @@ def console_json(path):
     return None
 
 
-def console_sig(data):
+# 12-14 效能 B（總監派）：卡片簽名與解析結果放快取。
+# 以前每條即時連線每 0.2 秒把 items 資料夾每個檔 stat 一次（總監 717 張約 18.6 ms），peek 每次把全部卡片解析一次（約 51 ms）。
+# 現在：items 資料夾的修改時間、pinned.json 都沒變，就直接用上次的簽名；保險：
+#   1. 每 CONSOLE_SIG_FULL_EVERY 秒照舊逐檔算一次（原地改寫不換名、不會動到資料夾時間的寫法也在這個時間內看得到）；
+#   2. 資料夾時間離現在不到 CONSOLE_SIG_RACY 秒時不信快取（同一個時鐘刻度裡連寫兩次，第二次不會再改資料夾時間；12-14 實測：
+#      先寫暫存再換名，跟上一個動作隔 1 ms 以上 160/160 次都會改資料夾時間，緊接著做時 50 次裡 11 次沒變）。
+# 卡片內容：檔名、修改時間、大小都沒變的不重讀；每次有變就記一個序號（頁面只拿有變的那幾張，效能 C）。
+# 快取只放這個行程的記憶體；原話閘門照舊：state／events 每次都會經過 console_open 讀 chat.jsonl。
+PANES_CACHE_SECONDS = 5.0   # 12-14 效能 F
+_PANES_CACHE = {}
+GZIP_MIN = 1024          # 12-14 效能 E：小於 1 KB 不壓
+GZIP_MAX = 8 * 1024 * 1024
+GZIP_LEVEL = 6
+GZIP_TYPES = ("text/html", "text/css", "text/javascript", "application/javascript", "application/json", "text/plain",
+              "image/svg+xml", "text/markdown", "application/xml", "text/xml", "text/csv")
+_GZIP_CACHE = {}
+_GZIP_LOCK = threading.Lock()
+
+
+def _gzip_cached(path, fs, f):
+    """靜態文字檔的壓縮結果，用（路徑、內容雜湊）當鍵；最多留 64 個。每次都從閘門開好的那個把手 f 讀全文算雜湊
+    （12-14 複查：只看修改時間與大小，換成一樣時間大小的另一個檔會送舊內容），省下的是壓縮。"""
+    raw = f.read()
+    if len(raw) != fs.st_size:
+        f.seek(0)   # 讀到的長度不對（正在被改寫）：不壓，照原樣從頭送
+        return None
+    key = (path, hashlib.sha256(raw).digest())
+    with _GZIP_LOCK:
+        got = _GZIP_CACHE.get(key)
+    if got is not None:
+        return got
+    gz = gzip.compress(raw, GZIP_LEVEL)
+    with _GZIP_LOCK:
+        if len(_GZIP_CACHE) >= 64:
+            _GZIP_CACHE.pop(next(iter(_GZIP_CACHE)))
+        _GZIP_CACHE[key] = gz
+    return gz
+
+
+CONSOLE_SIG_FULL_EVERY = 5.0
+CONSOLE_SIG_RACY = 1.0
+CONSOLE_EPOCH = "%x" % int(time.time())   # 伺服器重開就換，頁面帶來的 iv 對不上就整份重送
+_SIG_CACHE = {}
+_ITEMS_CACHE = {}
+_ITEMS_LOCK = threading.Lock()
+
+
+def _stat_key(p):
+    try:
+        st = os.stat(p)
+        return st.st_mtime_ns, st.st_size
+    except OSError:
+        return None
+
+
+def console_sig_full(data):
     """Signature of the item files + pinned.json from name / mtime / size only (no file is read)."""
     idir = os.path.join(data, "items")
     sig = hashlib.md5()
@@ -594,21 +652,198 @@ def console_sig(data):
     return sig.hexdigest()
 
 
-def console_items(data):
-    """(items oldest first, pinned id)."""
+def console_sig(data):
+    """同 console_sig_full 的結果；資料夾與 pinned.json 都沒動、上次逐檔算不到 5 秒、資料夾時間不是剛剛，就用上次的。"""
+    now = time.monotonic()
+    dm = _stat_key(os.path.join(data, "items"))
+    pin = _stat_key(os.path.join(data, "pinned.json"))
+    c = _SIG_CACHE.get(data)
+    if c and c["safe"] and c["dm"] == dm and c["pin"] == pin and now - c["at"] < CONSOLE_SIG_FULL_EVERY:
+        return c["sig"]
+    sig = console_sig_full(data)
+    safe = dm is not None and time.time_ns() - dm[0] > CONSOLE_SIG_RACY * 1e9
+    _SIG_CACHE[data] = {"dm": dm, "pin": pin, "sig": sig, "at": now, "safe": safe}
+    return sig
+
+
+def _items_state(data):
+    """這個資料夾的卡片快取（呼叫時要拿著 _ITEMS_LOCK）：files {檔名: (時間, 大小, 內容)}、seq、iseq {id: 最後變動序號}、gone {id: 消失序號}。"""
+    c = _ITEMS_CACHE.get(data)
+    if c is None:
+        c = _ITEMS_CACHE[data] = {"sig": None, "files": {}, "seq": 0, "iseq": {}, "gone": {}, "list": [], "pin": None, "real": None}
     idir = os.path.join(data, "items")
-    items = []
+    # 原話閘門（12-14 安全複查兩輪）：閘門的結果跟「這次的請求者」（cp、是不是本人驗過）與當下的不外顯名單有關，
+    # 快取不能沿用別人的閘門結果。所以有閘門的請求（state、events、items）每一次都用這次的閘門把每張卡（和 pinned.json）
+    # 開一次判斷——跟 main 一樣每張都問，只省掉重讀與解析；閘門說不行就丟 QuoteMoved（state 回 403、串流停）。
+    # 而且送的內容要對得上閘門檢查的那個檔：用閘門開的把手 fstat（時間、大小、檔案編號），對不上就從同一個把手重讀（12-14 複查三）。
+    # 另外 items 資料夾的真實位置變了（被換成 junction）→ 整份快取作廢重讀；讀完再看一次，讀的途中變了就不記簽名。peek 不設閘門、只回數字。
+    guarded = getattr(_read_guard, "fn", None) is not None
+    real = os.path.normcase(os.path.realpath(idir))
+    if c["real"] != real:
+        c.update(files={}, sig=None, real=real)
+    cur = console_sig(data)
+    if c["sig"] == cur:
+        if not guarded:
+            return c
+        if all(_card_gated(os.path.join(idir, n), v[0])[1] is _SAME for n, v in c["files"].items()):
+            _card_gated(os.path.join(data, "pinned.json"))
+            return c
+        c["sig"] = None   # 有檔對不上（被換掉、不見了）：整份重建
     try:
         names = sorted(n for n in os.listdir(idir) if n.endswith(".json"))
     except OSError:
         names = []
+    files, changed, complete = {}, [], True
     for n in names:
-        doc = console_json(os.path.join(idir, n))
-        if doc and isinstance(doc.get("id"), str):
-            items.append(doc)
+        old = c["files"].get(n)
+        if guarded:
+            k, doc = _card_gated(os.path.join(idir, n), old[0] if old else None)
+            if k is not None and doc is _SAME:
+                files[n] = old
+                continue
+        else:
+            k = _card_key(os.path.join(idir, n))
+            if old and k is not None and old[0] == k:
+                files[n] = old
+                continue
+            doc = console_json(os.path.join(idir, n))
+        if doc is None and k is not None:
+            complete = False   # 正在被換掉、讀不到：這一張先不收，下次再讀（快取不記這個簽名）
+            continue
+        files[n] = (k, doc)
+        if doc and isinstance(doc.get("id"), str) and not (old and old[1] == doc):
+            changed.append(doc["id"])
+    ids_now = {v[1]["id"] for v in files.values() if v[1] and isinstance(v[1].get("id"), str)}
+    ids_old = {v[1]["id"] for v in c["files"].values() if v[1] and isinstance(v[1].get("id"), str)}
+    gone = ids_old - ids_now
+    if changed or gone:
+        c["seq"] += 1
+        for i in changed:
+            c["iseq"][i] = c["seq"]
+            c["gone"].pop(i, None)
+        for i in gone:
+            c["gone"][i] = c["seq"]
+            c["iseq"].pop(i, None)
+    items = [v[1] for v in files.values() if v[1] and isinstance(v[1].get("id"), str)]
     items.sort(key=lambda d: str(d.get("created", "")))
     pin = console_json(os.path.join(data, "pinned.json"))
-    return items, (pin.get("id") if pin else None)
+    if os.path.normcase(os.path.realpath(idir)) != real:
+        complete = False   # 讀的途中 items 被換了位置：這次照讀到的送（有閘門的都過了閘門），快取不記簽名、下次整份重查
+        c["real"] = None
+    c.update(files=files, list=items, pin=(pin.get("id") if pin else None), sig=cur if complete else None)
+    return c
+
+
+_SAME = object()
+
+
+def _card_key_st(st):
+    return st.st_mtime_ns, st.st_size, st.st_ino
+
+
+def _card_key(p):
+    try:
+        return _card_key_st(os.stat(p))
+    except OSError:
+        return None
+
+
+def _card_gated(path, want=None):
+    """用這次請求的閘門開這個檔（閘門說不行就丟 QuoteMoved）→ (鍵, 內容)。鍵是這個把手的（時間、大小、檔案編號）；
+    鍵等於 want 時內容回 _SAME（快取的就是這個檔）；不一樣就從同一個把手讀出來。檔不見回 (None, None)。"""
+    k = None
+    for _ in range(3):
+        try:
+            with console_open(path, "rb") as f:
+                k = _card_key_st(os.fstat(f.fileno()))
+                if want is not None and k == want:
+                    return k, _SAME
+                d = json.loads(f.read().decode("utf-8"))
+            return k, (d if isinstance(d, dict) else None)
+        except FileNotFoundError:
+            return None, None
+        except (OSError, ValueError):
+            time.sleep(0.03)
+    return k, None
+
+
+def console_items(data):
+    """(items oldest first, pinned id)."""
+    with _ITEMS_LOCK:
+        c = _items_state(data)
+        return list(c["list"]), c["pin"]
+
+
+CONSOLE_RECENT_DAYS = 3                    # 效能 C：第一次載入只送沒結案的、這幾天內新建或更新的、釘選那張
+CONSOLE_CLOSED_STATUS = ("answered", "closed")
+
+
+def console_iv(data):
+    with _ITEMS_LOCK:
+        return "%s.%d" % (CONSOLE_EPOCH, _items_state(data)["seq"])
+
+
+def console_items_view(data, iv):
+    """頁面吃新格式（lite=1）時的卡片欄位。iv＝頁面上次拿到的「伺服器啟動代號.序號」：
+    對得上 → {"items_delta": {"changed": [有變的完整卡片], "gone": [不見的 id]}}；
+    沒帶或對不上（第一次載入、伺服器重開過）→ {"items": 部分卡片, "items_partial": True, "items_old": 沒送的張數}。都帶 pinned 與新的 iv。"""
+    with _ITEMS_LOCK:
+        c = _items_state(data)
+        cur = "%s.%d" % (CONSOLE_EPOCH, c["seq"])
+        ep, _, n = str(iv or "").partition(".")
+        if ep == CONSOLE_EPOCH and n.isdigit() and int(n) <= c["seq"]:
+            n = int(n)
+            changed = [d for d in c["list"] if c["iseq"].get(d["id"], 0) > n]
+            gone = sorted(i for i, g in c["gone"].items() if g > n)
+            return {"items_delta": {"changed": changed, "gone": gone}, "pinned": c["pin"], "iv": cur}
+        keep = console_items_recent(c["list"], c["pin"])
+        return {"items": keep, "items_partial": True, "items_old": len(c["list"]) - len(keep), "pinned": c["pin"], "iv": cur}
+
+
+def console_items_recent(items, pin):
+    from datetime import timedelta
+    cut = (datetime.now() - timedelta(days=CONSOLE_RECENT_DAYS)).strftime("%Y-%m-%dT%H:%M:%S")
+    return [d for d in items if d.get("status") not in CONSOLE_CLOSED_STATUS or d["id"] == pin
+            or max(str(d.get("updated") or ""), str(d.get("created") or "")) >= cut]
+
+
+CONSOLE_SEARCH_MAX = 200
+
+
+def _item_text(d):
+    """卡片裡給人看的字（標題、內文、選項、留言…）：所有字串值接起來，鍵名與 id、時間不算。"""
+    out = []
+
+    def walk(v, k=""):
+        if isinstance(v, str):
+            if k not in ("id", "created", "updated", "answered_at", "closed_at", "status", "kind", "file", "src", "url"):
+                out.append(v)
+        elif isinstance(v, dict):
+            for kk, vv in v.items():
+                walk(vv, kk)
+        elif isinstance(v, list):
+            for vv in v:
+                walk(vv, k)
+    walk(d)
+    return "\n".join(out).lower()
+
+
+def console_items_pick(data, ids=None, old=False, q=None):
+    """GET /__console/<專案>/items：ids＝指定幾張（找不到的列在 missing）；old＝第一次載入沒送的那些（舊卡）；
+    q＝搜尋（標題與內文，不分大小寫，新到舊最多 200 張，more＝還有更多）。"""
+    with _ITEMS_LOCK:
+        c = _items_state(data)
+        if q:
+            ql = q.lower()
+            hit = [d for d in reversed(c["list"]) if ql in _item_text(d)]
+            return {"items": hit[:CONSOLE_SEARCH_MAX], "more": len(hit) > CONSOLE_SEARCH_MAX, "iv": "%s.%d" % (CONSOLE_EPOCH, c["seq"])}
+        if ids is not None:
+            want = set(ids)
+            got = [d for d in c["list"] if d["id"] in want]
+            return {"items": got, "missing": sorted(want - {d["id"] for d in got}), "iv": "%s.%d" % (CONSOLE_EPOCH, c["seq"])}
+        recent = {d["id"] for d in console_items_recent(c["list"], c["pin"])}
+        return {"items": [d for d in c["list"] if d["id"] not in recent] if old else list(c["list"]),
+                "iv": "%s.%d" % (CONSOLE_EPOCH, c["seq"])}
 
 
 CONSOLE_STAMP_FILES = ("chat.jsonl", "feed.jsonl", "status.json", "read.json", "assets.json", "docs.json", "review_done.json",
@@ -683,7 +918,7 @@ def cf_warn(fresh=False):
     return w
 
 
-def console_state(data, chat_off, feed_off, sig, who, auth):
+def console_state(data, chat_off, feed_off, sig, who, auth, lite=False, iv=""):
     ver = console_version(data)  # taken before reading, so a change during the read is never missed
     proj = os.path.dirname(os.path.dirname(data))
     chat, chat_next, chat_reset = console_read_lines(os.path.join(data, "chat.jsonl"), chat_off)
@@ -701,7 +936,12 @@ def console_state(data, chat_off, feed_off, sig, who, auth):
            # lets the page skip requests that would only 404 (no _notes.json / no review board in this project)
            "has_notes": os.path.isfile(os.path.join(proj, "_notes.json")),
            "has_board": os.path.isfile(os.path.join(proj, "審圖台", "data.json"))}
-    if sig != cur:
+    if lite:   # 12-14 效能 C：頁面吃新格式；卡片沒變（iv 一樣）時什麼都不帶
+        if iv != console_iv(data) or sig != cur:
+            out.update(console_items_view(data, iv))
+        else:
+            out["iv"] = iv
+    elif sig != cur:
         out["items"], out["pinned"] = console_items(data)
     return out
 
@@ -1917,14 +2157,20 @@ class Handler(SimpleHTTPRequestHandler):
             if PM is None:
                 return
             try:
-                out = PM.overview()
+                # 12-14 效能 F：每次都重問 Herdr 要 107 ms；同一個專案 5 秒內再問就用上一次的結果（can_press 每次照這個請求重算）
+                hit = _PANES_CACHE.get(data)
+                if hit and time.monotonic() - hit[0] < PANES_CACHE_SECONDS:
+                    out = dict(hit[1])
+                else:
+                    out = PM.overview()
+                    _PANES_CACHE[data] = (time.monotonic(), dict(out))
             except (OSError, ValueError, subprocess.SubprocessError) as e:
                 self._json(500, {"error": "read failed: %s" % e})
                 return
             out["can_press"] = self._pane_can_press(me[2])
             self._json(200, out)
             return
-        if action not in ("state", "events", "peek"):
+        if action not in ("state", "events", "peek", "items"):
             self._json(405, {"error": "use POST"})
             return
         me = self._console_auth()
@@ -1946,10 +2192,26 @@ class Handler(SimpleHTTPRequestHandler):
             except OSError as e:
                 self._json(500, {"error": "read failed: %s" % e})
             return
+        lite, iv = q.get("lite") == "1", q.get("iv", "")
         _read_guard.fn = self._quote_guard()   # 第五輪：state、events、長輪詢每讀一個檔都用開著的把手再判斷一次
         try:
             if action == "events":
-                self._console_events(data, off("chat"), off("feed"), q.get("sig", ""), me)
+                self._console_events(data, off("chat"), off("feed"), q.get("sig", ""), me, lite, iv, q.get("v", ""))
+                return
+            if action == "items":   # 12-14 效能 C：?ids=a,b 指定幾張；?old=1 第一次載入沒送的舊卡；?q=字 搜尋；都沒帶＝全部
+                try:
+                    try:   # 只為了經過原話閘門（用開著的把手判斷這個資料夾），不讀內容
+                        with console_open(os.path.join(data, "chat.jsonl"), "rb"):
+                            pass
+                    except FileNotFoundError:
+                        pass
+                    ids = [i for i in q.get("ids", "").split(",") if CONSOLE_ID_RE.fullmatch(i)] if q.get("ids") else None
+                    self._json(200, console_items_pick(data, ids=ids[:500] if ids is not None else None, old=q.get("old") == "1",
+                                                       q=(q.get("q") or "").strip()[:200] or None))
+                except OSError as e:
+                    self._json(500, {"error": "read failed: %s" % e})
+                except QuoteMoved:
+                    self._json(403, {"error": "這個專案的資料夾現在指到本人直接對接的專案，原話只在那個專案自己的頁面顯示。", "private": True})
                 return
             try:
                 try:
@@ -1960,7 +2222,7 @@ class Handler(SimpleHTTPRequestHandler):
                     end = time.monotonic() + wait
                     while time.monotonic() < end and console_version(data) == q["v"]:
                         time.sleep(0.05)
-                out = console_state(data, off("chat"), off("feed"), q.get("sig", ""), me[1], me[2])
+                out = console_state(data, off("chat"), off("feed"), q.get("sig", ""), me[1], me[2], lite, iv)
             except OSError as e:
                 self._json(500, {"error": "read failed: %s" % e})
                 return
@@ -1971,7 +2233,7 @@ class Handler(SimpleHTTPRequestHandler):
         finally:
             _read_guard.fn = None
 
-    def _console_events(self, data, chat_off, feed_off, sig, me):
+    def _console_events(self, data, chat_off, feed_off, sig, me, lite=False, iv="", v=""):
         """Server-sent events: one `data:` message (same object as /state) the moment anything the page follows
         changes, an `event: ping` every 5 s otherwise. Files are watched by stat (20 / s), so lines appended by
         the console_*.py tools show up as fast as the page's own posts."""
@@ -1985,15 +2247,21 @@ class Handler(SimpleHTTPRequestHandler):
         stamp = isig = warn = None
         cur_isig, cur_warn, t_items, last, start = "", "", 0.0, 0.0, time.monotonic()
         try:
+            # 12-14 效能 D：新頁面（lite=1）重連時帶的 v 跟現在一樣＝手上那份就是最新的，開頭那一份不再整份送，先送一個 ping
+            if lite and v and v == console_version(data):
+                stamp, isig, warn = console_stamp(data), console_sig(data), cf_warn()
+                cur_isig, cur_warn, t_items = isig, warn, time.monotonic()
+                self.wfile.write(b"event: ping\ndata: {\"same\": true}\n\n")
+                last = time.monotonic()
             while time.monotonic() - start < CONSOLE_STREAM_SECONDS:
                 now = time.monotonic()
                 s = console_stamp(data)
                 if now - t_items >= 0.2:
                     t_items, cur_isig, cur_warn = now, console_sig(data), cf_warn()
                 if s != stamp or cur_isig != isig or cur_warn != warn:   # 12-06：cf_warn 變了也推一次（紅字即時出現／消失）
-                    out = console_state(data, chat_off, feed_off, sig, me[1], me[2])
+                    out = console_state(data, chat_off, feed_off, sig, me[1], me[2], lite, iv)
                     stamp, isig, warn = s, cur_isig, cur_warn
-                    chat_off, feed_off, sig = out["chat_next"], out["feed_next"], out["sig"]
+                    chat_off, feed_off, sig, iv = out["chat_next"], out["feed_next"], out["sig"], out.get("iv", iv)
                     self.wfile.write(b"data: " + json.dumps(out, ensure_ascii=False).encode("utf-8") + b"\n\n")
                     last = now
                 elif now - last >= 5:
@@ -2082,6 +2350,7 @@ class Handler(SimpleHTTPRequestHandler):
             self._console_upload(data)
             return
         if action == "pane_model":  # 工作單 17：換一格的模型（只有 本人 登入能按；在背景跑 console/pane_model.py，進度看 GET panes）
+            _PANES_CACHE.clear()   # 12-14 效能 F：按了換模型，下一次 panes 一定重問
             self._console_pane_model(data, me)
             return
         if action == "recall":  # 12-06 總監的監看不掉：總監頁「叫總監回來監看」（console/console_deliver.py recall_request；只收登入的本人）
@@ -2243,10 +2512,21 @@ class Handler(SimpleHTTPRequestHandler):
         self._fb_item = it
         return rec
 
+    def _gzip_ok(self, size):
+        """12-14 效能 E：瀏覽器收 gzip、這次不是 Range、內容夠大才壓。"""
+        if size < GZIP_MIN or self.headers.get("Range"):
+            return False
+        ae = (self.headers.get("Accept-Encoding") or "").lower()
+        return any(p.split(";")[0].strip() == "gzip" and "q=0" not in p.replace(" ", "") for p in ae.split(","))
+
     def _json(self, code, obj):
         body = json.dumps(obj, ensure_ascii=False).encode("utf-8")
         self.send_response(code)
         self.send_header("Content-Type", "application/json; charset=utf-8")
+        if self._gzip_ok(len(body)):
+            body = gzip.compress(body, GZIP_LEVEL)
+            self.send_header("Content-Encoding", "gzip")
+            self.send_header("Vary", "Accept-Encoding")
         self.send_header("Content-Length", str(len(body)))
         self.send_header("Cache-Control", "no-store")
         self.end_headers()
@@ -2534,8 +2814,20 @@ class Handler(SimpleHTTPRequestHandler):
                             self.end_headers()
                             f.close()
                             return None
+            ctype = self.guess_type(path)
+            gz = None
+            if self._gzip_ok(fs.st_size) and fs.st_size <= GZIP_MAX and ctype.split(";")[0].strip() in GZIP_TYPES:
+                gz = _gzip_cached(path, fs, f)   # 12-14 效能 E：文字檔壓過再送（同一版只壓一次）
             self.send_response(HTTPStatus.OK)
-            self.send_header("Content-type", self.guess_type(path))
+            self.send_header("Content-type", ctype)
+            if gz is not None:
+                f.close()
+                self.send_header("Content-Encoding", "gzip")
+                self.send_header("Vary", "Accept-Encoding")
+                self.send_header("Content-Length", str(len(gz)))
+                self.send_header("Last-Modified", self.date_time_string(fs.st_mtime))
+                self.end_headers()
+                return io.BytesIO(gz)
             self.send_header("Content-Length", str(fs.st_size))
             self.send_header("Last-Modified", self.date_time_string(fs.st_mtime))
             self.end_headers()

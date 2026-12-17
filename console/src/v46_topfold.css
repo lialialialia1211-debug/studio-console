@@ -1,11 +1,11 @@
 /* v46（12-06，本人 23:02 選示意版本 A、總監派）：手機頂列收放。
    只在手機寬度（頁面的手機判斷是 899px）且版面是「蘋果風」時生效；電腦寬度、「原本的」版面一條都不生效。
-   頂列右邊「N 個離線」「便利貼」（沒掛便利貼模組時是「＋記一筆」）「⋯」（還有「＋ 開新案」）收成一顆「⋯」，其餘整排給專案；點「⋯」從下面滑出抽屜。 */
+   頂列右邊「N 個離線」「便利貼」「⋯」（還有「＋ 開新案」）收成一顆「⋯」，其餘整排給專案；點「⋯」從下面滑出抽屜。 */
 #tfBtn,#tfSheet,#tfScrim,#tfTip{display:none}
 @media (max-width:899px){
   html[data-layout=apple]{--tf-fade:28px;--tf-btn:44px;--tf-badge:18px;--tf-row:52px;--tf-ic:30px;--tf-name:6.2em}
   /* 收進抽屜的：原本頂列右邊那幾顆 */
-  html[data-layout=apple] .top #monBtn,html[data-layout=apple] .top #dtNote,html[data-layout=apple] .top #stNote,html[data-layout=apple] .top #alMenu,html[data-layout=apple] .top #newProj{display:none!important}
+  html[data-layout=apple] .top #monBtn,html[data-layout=apple] .top #stNote,html[data-layout=apple] .top #alMenu,html[data-layout=apple] .top #newProj{display:none!important}
   html[data-layout=apple] .top.alopen::after{display:none}
   html[data-layout=apple] .top.alopen #helpLink,html[data-layout=apple] .top.alopen #cfg,html[data-layout=apple] .top.alopen #conn{display:none!important}
   /* 專案列：整排、可左右滑、右緣漸淡（最後一顆捲到底時不被淡掉） */

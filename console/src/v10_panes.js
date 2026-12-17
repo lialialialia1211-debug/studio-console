@@ -8,7 +8,7 @@ const PN_ST={busy:['工作中','busy'],idle:['閒著',''],shell:['待命，掛�
 {const w=el('div','v10pn');w.id='v10pn';w.hidden=true;const a=$('v9ms')||$('tabs');a.after(w);}
 async function pnLoad(){
   if(PN.busy)return;PN.busy=true;
-  try{const r=await fetch('home.json?t='+Date.now(),{cache:'no-store'});if(r.ok){const d=await r.json();if(d&&d.panes){PN.d=d.panes;PN.at=Date.now();PN.gen=d.generated_at||''}}}
+  try{const d=await homeGet();if(d&&d.panes){PN.d=d.panes;PN.at=Date.now();PN.gen=d.generated_at||''}}   // 12-14：三處共用一次讀取（v52_netslim.js）
   catch(e){/* keep the last copy */}
   finally{PN.busy=false}
   pnPaint();

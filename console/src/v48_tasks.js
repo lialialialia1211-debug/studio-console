@@ -14,7 +14,7 @@ const TK_KINDS=['提交','合併','檔案','網址','截圖'];
 const TK_ST={doing:['doing','進行中'],replied:['doing','你已回覆，等接手'],waiting_zhi:['wait','等你'],blocked:['stuck','卡住'],scheduled:['sched','排定'],done:['done','已完成']};
 const tkMulti=()=>typeof hasHome==='function'&&hasHome();
 function tkScope(){return (tkMulti()?PROJECTS.filter(p=>!p.readonly):PROJECTS.filter(p=>p.path===S.p))}
-const tkName=path=>{const p=PROJECTS.find(x=>x.path===path);return (p&&(p.name||p.path))||path};
+const tkName=path=>{const p=PROJECTS.find(x=>x.path===path),n=(p&&(p.name||p.path))||path;return typeof plOf==='function'?plOf(n):n};   // v51：顯示名加代號
 const tkMDHM=s=>{const m=/^\d{4}-(\d\d)-(\d\d)T(\d\d:\d\d)/.exec(String(s||''));return m?m[1]+'-'+m[2]+' '+m[3]:''};
 const tkCut=(s,n)=>{s=String(s||'').replace(/\s+/g,' ').trim();return s.length>n?s.slice(0,n)+'…':s};
 const tkKey=(p,t)=>p+'|'+t.id;

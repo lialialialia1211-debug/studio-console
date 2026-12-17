@@ -440,6 +440,64 @@ def provider():
     return get("ai.provider", "claude")
 
 
+# 12-14 總監裁決（讓操作者任選 AI 模型）：模型清單只有這一份，工作頁、AI 視窗、橋樑換模型都從這裡讀。
+# 清單＝設定檔 ai.models；沒寫或寫壞就用下面四個。舊工作紀錄與舊版工作頁用的簡稱 haiku／sonnet／opus 照收。
+# 清單外的名字：ai.allow_custom_model 不是 false 就收（使用者自己填型號），但名字只能是英文、數字和 . _ - [ ]，
+# 第一個字不能是符號（它會當成命令列的一個參數傳給 AI 程式；別台用 npm 裝時參數會經過 cmd.exe，所以不收其他符號）。
+MODELS_DEFAULT = ("claude-fable-5-2", "claude-opus-5-5", "claude-sonnet-5-5", "claude-haiku-5-5")
+MODEL_ALIASES = ("haiku", "sonnet", "opus")
+MODEL_RE = re.compile(r"^[A-Za-z0-9][A-Za-z0-9._\[\]-]{0,63}$")
+
+
+def models():
+    """可選的模型清單（照設定檔的順序）。"""
+    v = get("ai.models")
+    if isinstance(v, list):
+        out = [m.strip() for m in v if isinstance(m, str) and MODEL_RE.match(m.strip())]
+        if out:
+            return list(dict.fromkeys(out))
+    return list(MODELS_DEFAULT)
+
+
+def model_custom_ok():
+    """可不可以用清單外、使用者自己填的型號（ai.allow_custom_model，預設可以）。"""
+    return get("ai.allow_custom_model", True) is not False
+
+
+def model_problem(m):
+    """這個模型名稱能不能用：可以回 None，不行回一句白話原因。"""
+    if not isinstance(m, str) or not m.strip():
+        return "沒有選模型"
+    m = m.strip()
+    if not MODEL_RE.match(m):
+        return "模型名稱只能用英文、數字和 . _ - [ ]，第一個字要是英文或數字，最多 64 個字（例如 claude-opus-5-5）"
+    if m in models() or m in MODEL_ALIASES or model_custom_ok():
+        return None
+    return "這台設定成只能選清單裡的模型：%s" % "、".join(models())
+
+
+def model_ok(m):
+    return model_problem(m) is None
+
+
+def model_label(m):
+    """claude-haiku-5-5（可能帶日期或 [1m]）→ Haiku 5.5；簡稱 haiku → Haiku；認不得就原樣。"""
+    s = str(m or "")
+    mm = re.match(r"claude-([a-z]+)-(\d+)-(\d+)", s)
+    if mm:
+        return "%s %s.%s" % (mm.group(1).capitalize(), mm.group(2), mm.group(3))
+    return s.capitalize() if s in MODEL_ALIASES else (s or "不明")
+
+
+def model_default():
+    """沒指定時用的模型：ai.default_model；沒寫就用清單裡最省的（有 haiku 的那個），再沒有就清單第一個。"""
+    v = get("ai.default_model")
+    lst = models()
+    if isinstance(v, str) and model_ok(v):
+        return v.strip()
+    return next((m for m in lst if "haiku" in m), lst[0])
+
+
 if __name__ == "__main__" and sys.argv[1:] == ["--site-root-json"]:
     # 給看門程式（node）用：同一條規則檢查 paths.site_root，印一行 JSON {"root": 路徑或 null, "problem": 原因或 null}。
     try:

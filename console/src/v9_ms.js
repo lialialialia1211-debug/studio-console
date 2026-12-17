@@ -179,23 +179,19 @@ homeRender=function(){
     // 資料夾名是外來資料：伺服器已去掉控制字元並限長（label），送出的句子再用「」包起來
     // 12-07 重測：設定的掃描範圍被整份不採用（或有幾個被擋）時，這裡寫一句看得到的提示（文字是伺服器清過的）
     for(const w of T.baks_warn||[]){const c=el('div','v13t hot');c.appendChild(el('b','','散落備份的掃描範圍有問題'));c.appendChild(el('div','',w));sec.appendChild(c)}
-    if((T.baks||[]).length){const B=T.baks,tot=T.baks_total||{groups:B.length,n:B.reduce((s,g)=>s+g.n,0),mb:Math.round(B.reduce((s,g)=>s+g.mb,0)*10)/10};
-      sec.appendChild(el('div','v13sub','散落的備份檔：'+tot.groups+' 組、'+tot.n+' 個、'+tot.mb+' MB（超過 7 天沒動）'));
-      sec.appendChild(el('div','v13s','這些是 AI 改檔前自動留的舊副本，超過 7 天沒動；同意＝搬進備份區，不是刪除'));
-      const all=el('div','v13t');btns(all,'b|全部|'+tot.groups+'|'+tot.n,'全部','全部同意，收進備份區','〔整理〕同意收備份檔：全部（'+tot.groups+' 組，'+tot.n+' 個，'+tot.mb+' MB）');sec.appendChild(all);
-      const top=B.slice().sort((a,b)=>b.mb-a.mb).slice(0,5);
-      // 12-05 本人看不懂原本「N 個在 完整路徑（0.1 MB）」：先講是什麼、再講在哪；完整路徑與檔名例子收在點開後
-      const md=s=>{const t=Date.parse(s||'');if(!isFinite(t))return '';const d=new Date(t);return (d.getMonth()+1)+'-'+String(d.getDate()).padStart(2,'0')};
-      const size=g=>g.kb!=null?(g.kb>=1024?(Math.round(g.kb/102.4)/10)+' MB':g.kb+' KB'):(g.mb>0?g.mb+' MB':'不到 0.1 MB');
-      for(const g of top){const lb=g.label||g.dir;const c=el('div','v13t');
-        const who=g.code?(PJ[g.code]||g.code):(g.place||'');const kinds=(g.kinds&&g.kinds.length?g.kinds:['.bak']).join('、');
-        const a=md(g.oldest),z=md(g.newest||g.oldest),when=a?(z&&z!==a?a+' 到 '+z:a)+' 留下的':'';
-        const where=g.rel?'在 '+(g.code?'':(g.place?g.place+'的 ':''))+g.rel+' 資料夾':(g.place?'在'+g.place+'最上層':'在 '+lb);
-        c.appendChild(el('b','',(who?who+'：':'')+g.n+' 個舊的存檔副本（檔名帶 '+kinds+(when?'，'+when:'')+'），'+where+'，共 '+size(g)));
-        const dt=el('details','v13s');dt.appendChild(el('summary','','完整位置與檔名'));dt.appendChild(el('div','',lb));
-        dt.appendChild(el('div','','例如 '+(g.sample||[]).join('、')));c.appendChild(dt);
-        btns(c,'b|'+g.dir+'|'+g.n,lb,'同意，收進備份區','〔整理〕同意收備份檔：「'+lb+'」（'+g.n+' 個）');sec.appendChild(c)}
-      if(B.length>5){const rest=B.filter(g=>!top.includes(g));sec.appendChild(el('div','v13s','另外 '+rest.length+' 組，共 '+Math.round(rest.reduce((s,g)=>s+g.mb,0)*10)/10+' MB'))}}
+    // 12-14 本人卡 i20261214_172451_041 選「不用問我」：各專案 work 底下 AI 改檔前留的 .bak 每天快照後自動清（bak_clean.py），
+    // 這裡只寫一行結果，不再列一組一顆同意鈕、不算進數字。結果檔：總監 控制台\data\bak_clean.json
+    {const BC=window.BKCLEAN;
+      if(!BC||Date.now()-BC.t>600000){window.BKCLEAN={t:Date.now(),d:BC&&BC.d};
+        fetch('/'+enc('總監')+'/'+enc(CONSOLE)+'/data/bak_clean.json',{cache:'no-cache'}).then(r=>r.ok?r.json():null).then(d=>{window.BKCLEAN={t:Date.now(),d};if(d&&(!BC||JSON.stringify(BC.d)!==JSON.stringify(d)))homeRender()}).catch(()=>{})}
+      const d=BC&&BC.d,c=el('div','v13s');
+      const day=s=>{const t=Date.parse(s||'');if(!isFinite(t))return '';const x=new Date(t),n=new Date();return x.toDateString()===n.toDateString()?'今天':(x.getMonth()+1)+'-'+String(x.getDate()).padStart(2,'0')};
+      const gh=!!bkGh();   // 12-17：快照停用後，掛在它後面的自動清也沒有在跑
+      let line=gh?'AI 改檔前留的舊副本（.bak）：每日快照停用後，現在不會自動清':'AI 改檔前留的舊副本（.bak）每天備份後自動清，快照裡有同一個檔才清';
+      if(d&&d.at)line+=(gh?'。上一次：':'：')+day(d.at)+'清了 '+(d.cleaned||0)+' 個'+(d.cleaned?'、'+d.cleaned_mb+' MB':'')+(d.kept_n?'；'+d.kept_n+' 個對不上快照、沒清':'');
+      c.appendChild(el('div','',line));
+      if(d&&d.kept_n&&(d.kept||[]).length){const dt=el('details','');dt.appendChild(el('summary','','沒清的是哪些'));for(const k of d.kept.slice(0,50))dt.appendChild(el('div','',k.path+'（'+k.reason+'）'));c.appendChild(dt)}
+      sec.appendChild(c)}
     // 12-06 總監：工作室最上層多出來的，每一項寫是什麼、建議去處，和一顆「同意，搬過去」（送一句給總監，由總監動手搬；沒有刪除）
     // 說明一樣的併成一張（例如十幾個公開包報告）；舊版 home.json 沒有 studio_extra_info 時照舊只列名字
     if((T.studio_extra||[]).length){
@@ -214,8 +210,9 @@ homeRender=function(){
     side.insertBefore(sec,side.firstChild);
    }}
   // 工作單 02 甲：總覽右欄 THIS PC 底下一行「備份：今天 04:30，共 N 份」
-  {const B=d&&d.backup,pc=root.querySelector('.v8hside .v11pc');
-   if(B&&B.ok&&pc){const p=n=>String(n).padStart(2,'0'),t=B.last_ok?new Date(B.last_ok):null;
+  {const B=bkGh()?Object.assign({ok:true},bkGh()):d&&d.backup,pc=root.querySelector('.v8hside .v11pc');
+   if(B&&B.ok&&pc&&B.mode==='github'){const s=el('small','v8faint v13bk','備份：GitHub（'+bkGhHow(B).replace(/[（）]/g,' ').trim()+'）最後推送 '+(bkIso(B.pushed_at)||'讀不到')+'，大檔 '+(bkIso(B.packed_at)?bkIso(B.packed_at)+' 打包':'打包時間讀不到'));s.style.display='block';pc.parentNode.appendChild(s)}
+   else if(B&&B.ok&&pc){const p=n=>String(n).padStart(2,'0'),t=B.last_ok?new Date(B.last_ok):null;
     let when='還沒有成功的';
     if(t&&isFinite(t)){const today=new Date();today.setHours(0,0,0,0);const days=Math.round((today-new Date(t.getFullYear(),t.getMonth(),t.getDate()))/86400000);
       when=(days===0?'今天':days===1?'昨天':(t.getMonth()+1)+'/'+t.getDate())+' '+p(t.getHours())+':'+p(t.getMinutes())}
@@ -226,19 +223,10 @@ homeRender=function(){
    if(R&&R.ok&&pc){const sz=b=>b>=107374182?(Math.round(b/107374182.4)/10)+' GB':(Math.round(b/104857.6)/10)+' MB';
     if(!R.batches){const s=el('small','v8faint v13rj','落選區：空的');s.style.display='block';pc.parentNode.appendChild(s)}
     else{const nx=new Date(R.next+'T00:00'),md=(nx.getMonth()+1)+'/'+nx.getDate();
-     const det=el('details','v13rj'),sum=el('summary','','落選區：'+R.batches+' 批，'+sz(R.bytes)+'，下次 '+md+' 清 '+R.next_count+' 批');det.appendChild(sum);
+     const det=el('details','v13rj'),off=!!bkGh(),sum=el('summary','','落選區：'+R.batches+' 批，'+sz(R.bytes)+(off?(bkGh().auto?'，每天清空一次':'，自動清除沒有在跑'):'，下次 '+md+' 清 '+R.next_count+' 批'));det.appendChild(sum);
      const ul=el('ul');for(const p of R.projects||[])ul.appendChild(el('li','',p.name+'：'+p.batches+' 批、'+p.files+' 個檔、'+sz(p.bytes)));det.appendChild(ul);
-     det.appendChild(el('div','v13s',R.next_count?md+' 會清掉：'+R.next_batches.map(b=>b.project+'/'+b.batch+'（'+b.files+' 個）').join('、'):md+' 沒有滿 30 天的批次'));
+     det.appendChild(el('div','v13s',off?(bkGh().auto?'跟著每天的自動備份一起清空':'每月清除原本跟著每日快照跑，快照停用後沒有在跑'):R.next_count?md+' 會清掉：'+R.next_batches.map(b=>b.project+'/'+b.batch+'（'+b.files+' 個）').join('、'):md+' 沒有滿 30 天的批次'));
      pc.parentNode.appendChild(det)}}}
-  // 專案卡：有 milestone 才加一條
-  if(P&&P.ok&&Array.isArray(P.items)){
-    const cards=root.querySelectorAll('.v8hmain .v8pcard');
-    P.items.forEach((p,i)=>{const c=cards[i],m=p&&p.milestone;if(!c||!m||typeof m.name!=='string')return;
-      const pct=typeof m.pct==='number'?m.pct:0,b=el('div','v9pms');
-      const t=el('div','t');t.appendChild(el('span','lb',m.state==='doing'?'里程碑':m.state==='todo'?'下一個里程碑':'里程碑'));t.appendChild(el('span','nm',m.name));
-      t.appendChild(el('span','pc',(m.total?m.done+'/'+m.total+'・':'')+pct+'%'+(m.target?'・目標 '+msDay(m.target):'')+(typeof m.stale_since==='string'?'・'+m.stale_since.slice(11)+' 的資料，現在讀不到':'')));b.appendChild(t);b.appendChild(msBar(pct));
-      const ps=c.querySelector('.panes');c.insertBefore(b,ps||null)});
-  }
   // 右欄：「總監的事」換成「網站與社群」，總監正在做接在下面
   const sd=root.querySelector('.v8duty');
   const sec=el('section','v9grow');sec.appendChild(el('h3','v8h3','網站與社群'));

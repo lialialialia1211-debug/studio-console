@@ -46,11 +46,14 @@ def info():
         ver, ok = jobs_core.claude_version(s["claude"])
         _info = {"claude_found": bool(s["claude"]), "claude_version": ver, "version_tested": ok,
                  "tested_version": ".".join(map(str, jobs_core.TESTED_VERSION)), "roots": s["roots"],
-                 "models": list(jobs_core.MODELS),
                  "accounts": [a[0] for a in s["accounts"]], "default_account": s["default_account"], "levels": {k: v["label"] for k, v in jobs_core.LEVELS.items()}}
     # 允許的資料夾每次現查（設定頁改了立刻生效）
     # backend：中控台設定檔的 pane_backend.kind（jobs 或 herdr）；前端 v25_work 只在 jobs 時接手「AI 視窗」分頁
-    return dict(_info, roots=jobs_core.current_roots(settings()), folders=jobs_core.folders(), backend=backend())
+    # 模型清單每次現查（12-14：改設定檔 ai.models 不用重開）；labels 給頁面顯示，custom＝可不可以自己填型號
+    ms = jobs_core.model_list()
+    return dict(_info, roots=jobs_core.current_roots(settings()), folders=jobs_core.folders(), backend=backend(),
+                models=ms, model_labels={m: jobs_core.model_label(m) for m in ms}, model_default=jobs_core.model_default(),
+                model_custom=jobs_core.model_custom_ok())
 
 
 OFF_MSG = "這台目前用 Herdr 開 AI 視窗，工作頁與設定頁的動作都關著（中控台設定 pane_backend.kind 改成 jobs 才會打開）"
@@ -269,7 +272,7 @@ def handle(h):
         _send(h, {"error": "要用 JSON 送"}, 400)
         return True
     if action == "open":
-        job, err = J.open(d.get("name"), d.get("cwd"), d.get("model") or "haiku", d.get("level") or "read", d.get("account") or None)
+        job, err = J.open(d.get("name"), d.get("cwd"), d.get("model") or jobs_core.model_default(), d.get("level") or "read", d.get("account") or None)
         _send(h, job if job else {"error": err}, 200 if job else 400)
     elif action == "send":
         code, err = J.send(_job_id(d.get("job")), d.get("text"))

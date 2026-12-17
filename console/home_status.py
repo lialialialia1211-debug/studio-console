@@ -1224,6 +1224,10 @@ def get_backup():
     cfg = backup_config()
     st = load_json(state_path(), None)
     dest = cfg["dest"]
+    from backup_api import github_backup   # 12-17：快照停用、備份改放 GitHub 時只回那一份的時間，不亮快照警示
+    gh = github_backup(snap_dest=dest)
+    if gh:
+        return dict(gh, alert=False, run_alert=False, space_alert=None)
     snaps = list_snapshots(dest)
     used, unknown = 0, 0
     for n in snaps:

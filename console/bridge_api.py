@@ -444,7 +444,7 @@ def handle(h):
         return _send(h, 403, {"error": "這個動作只限這台電腦直接開中控台"})
     if path == "/__bridge/remote":   # 外部權限開關：只有本機直連看得到、改得到
         return _remote_switches(h, me)
-    if path == "/__bridge/model" and h.command == "POST":  # 換模型（橋樑在背景等閒才換、接回原對話；模型只收 pane_model.MODELS 裡的）
+    if path == "/__bridge/model" and h.command == "POST":  # 換模型（橋樑在背景等閒才換、接回原對話；模型照中控台設定檔 ai.models＋自己填的規則，console_config.model_problem）
         if (h.headers.get("Content-Type") or "").split(";")[0].strip().lower() != "application/json":
             return _send(h, 415, {"error": "要用 JSON 送"})
         try:
@@ -452,11 +452,15 @@ def handle(h):
             b = json.loads(h.rfile.read(n).decode("utf-8") or "{}") if 0 <= n <= MAX_BODY else None
         except (ValueError, UnicodeDecodeError):
             b = None
-        import pane_model
+        import console_config
         m = PANE_RE.match(str((b or {}).get("pane", "")))
         model = (b or {}).get("model")
-        if not m or model not in pane_model.MODELS:
-            return _send(h, 400, {"error": "格號或模型不對"})
+        model = model.strip() if isinstance(model, str) else model
+        if not m:
+            return _send(h, 400, {"error": "格號不對"})
+        bad = console_config.model_problem(model)
+        if bad:
+            return _send(h, 400, {"error": bad})
         try:
             job, why = pane_backend.bridge_switch(m.group(1), model, by="本機中控台")
         except Exception as e:  # noqa: BLE001

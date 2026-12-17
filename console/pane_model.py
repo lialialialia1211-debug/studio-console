@@ -37,7 +37,13 @@ HERDR = os.path.join(os.environ.get("LOCALAPPDATA", ""), "Programs", "Herdr", "b
 BACKUP = _cfg.path("backup_dir", os.path.join(os.path.expanduser("~"), "console_backup"))
 if _cfg.pane_backend() == "jobs" and not isinstance(_cfg.get("paths.backup_dir"), str):   # 12-10 OSS-1：工作頁模式沒寫就放家目錄，不退回工作室磁碟
     BACKUP = os.path.join(os.path.expanduser("~"), "console_backup")
-MODELS = {"claude-fable-5-2": "Fable 5.2", "claude-opus-5-5": "Opus 5.5", "claude-sonnet-5-5": "Sonnet 5.5", "claude-haiku-5-5": "Haiku 5.5"}
+def models():
+    """可選模型 {編號: 顯示名}：照中控台設定檔 ai.models（console_config.models；12-14 總監裁決：三處白名單合成這一份）。"""
+    return {m: _cfg.model_label(m) for m in _cfg.models()}
+
+
+def label(m):
+    return _cfg.model_label(m)
 def no_swap():
     """{格: 叫法}：不能換模型的格（設定檔 pane_model.no_swap；沒設就沒有）。"""
     v = _cfg.get("pane_model.no_swap", {})
@@ -187,8 +193,9 @@ def running_job(me=()):
 
 def check(pane, new, me=()):
     """送出前的檢查：回傳 (錯誤說明 或 None, roles)。任何一項不過就不動任何東西。"""
-    if new not in MODELS:
-        return "只能選 %s" % "、".join(MODELS.values()), None
+    bad = _cfg.model_problem(new)
+    if bad:
+        return bad, None
     import console_config  # 12-06 C8 驗收 G5：這條路只給 Herdr；工作頁模式沒有格子、橋樑模式走 /__bridge/model，都不叫 Herdr
     if console_config.pane_backend() != "herdr":
         if console_config.pane_backend() == "jobs":
@@ -201,7 +208,7 @@ def check(pane, new, me=()):
     if not isinstance(roles, dict) or pane not in roles:
         return "roles.json 裡沒有 %s" % pane, None
     if (roles[pane].get("model") or "") == new:
-        return "%s 已經是 %s" % (pane, MODELS[new]), None
+        return "%s 已經是 %s" % (pane, label(new)), None
     if not (load_json(REGISTRY, {}).get(pane) or {}).get("sessionId"):
         return "registry.json 沒有 %s 的對話編號，接不回去，不換" % pane, None
     if claude_argv(pane) is None:
@@ -301,9 +308,9 @@ def overview():
             job = pane_backend.bridge_switch_job()
         except Exception:  # noqa: BLE001
             job = None
-        return {"panes": rows, "models": MODELS, "job": job, "at": L.now_ts(), "points_at": None, "points_busy": False, "backend": "bridge"}
+        return {"panes": rows, "models": models(), "model_custom": _cfg.model_custom_ok(), "job": job, "at": L.now_ts(), "points_at": None, "points_busy": False, "backend": "bridge"}
     if H.BACKEND == "jobs":  # 12-06 C8 驗收 G5：工作頁模式沒有常駐格子，回空清單，不叫 Herdr
-        return {"panes": [], "models": MODELS, "job": None, "at": L.now_ts(), "points_at": None, "points_busy": False, "backend": "jobs",
+        return {"panes": [], "models": models(), "model_custom": _cfg.model_custom_ok(), "job": None, "at": L.now_ts(), "points_at": None, "points_busy": False, "backend": "jobs",
                 "note": "這台用工作頁（pane_backend=jobs），沒有常駐的 AI 格子；要派事請到工作頁開一件工作"}
     roles = load_json(ROLES, {}) or {}
     reg = load_json(REGISTRY, {}) or {}
@@ -336,7 +343,7 @@ def overview():
     job = load_json(JOB, None)
     if job and job.get("state") == "running" and not running_job():
         job.update(state="failed", error=job.get("error") or "換模型的程式中途結束了（沒有寫完進度）")
-    return {"panes": rows, "models": MODELS, "job": job, "at": L.now_ts(), "points_at": _PT["at"], "points_busy": _PT["busy"]}
+    return {"panes": rows, "models": models(), "model_custom": _cfg.model_custom_ok(), "job": job, "at": L.now_ts(), "points_at": _PT["at"], "points_busy": _PT["busy"]}
 
 
 RE_PANE = re.compile(r"w[0-9A-Za-z]+:p[0-9A-Za-z]+")
@@ -354,7 +361,8 @@ def _boss_of(boss, proj, members, roles):
         if pj and title.startswith(pj):
             title = title[len(pj):].strip()
             break
-    if not title or title.startswith("Zhi") or title == _owner():
+    own = _owner()   # 12-17 總監：本人的稱呼讀設定，不寫死名字（公開版）；空的不算，免得每個職稱都被當成本人
+    if not title or (own and title.startswith(own)):
         return None
     hit = [p for p in members if str((roles.get(p) or {}).get("identity") or "").startswith(title)]
     return hit[0] if len(hit) == 1 else None
@@ -417,7 +425,7 @@ def main():
     L.utf8_stdout()
     ap = argparse.ArgumentParser(description="換一格 AI 視窗的模型（五步全自動）")
     ap.add_argument("pane")
-    ap.add_argument("model", choices=sorted(MODELS))
+    ap.add_argument("model")   # 能不能用由 check()（console_config.model_problem）判斷，原因寫白話
     ap.add_argument("--by", default="總監")
     a = ap.parse_args()
     pane, new = a.pane, a.model
@@ -439,7 +447,8 @@ def main():
         n = 1
         job.step(1, "now")
         os.makedirs(BACKUP, exist_ok=True)
-        bak = os.path.join(BACKUP, "herdr_roles.json.bak_%s_%s" % (datetime.now().strftime("%Y%m%d_%H%M%S"), pane.replace(":", "")))
+        os.makedirs(os.path.join(BACKUP, "設定改動前備份"), exist_ok=True)   # 12-14 總監：備份資料夾最上層只留四個資料夾
+        bak = os.path.join(BACKUP, "設定改動前備份", "herdr_roles.json.bak_%s_%s" % (datetime.now().strftime("%Y%m%d_%H%M%S"), pane.replace(":", "")))
         shutil.copy2(ROLES, bak)
         roles = load_json(ROLES, None)  # 備份後重讀一次再改，只改這一格的 model
         roles[pane]["model"] = new
@@ -492,12 +501,12 @@ def main():
         n = 5
         job.step(5, "now")
         if "--model" not in argv or argv[argv.index("--model") + 1] != new:
-            raise Stop("這格的 AI 開起來了，但不是用 %s（實際參數：%s）" % (MODELS[new], " ".join(argv[1:])[:200]))
+            raise Stop("這格的 AI 開起來了，但不是用 %s（實際參數：%s）" % (_cfg.model_label(new), " ".join(argv[1:])[:200]))
         t = time.time()
         while time.time() - t < 5:  # 接不回對話時 claude 會開起來又馬上結束：要撐過 5 秒、而且沒停在問答畫面才算換好
             if claude_argv(pane) is None:
                 raise Stop("用 %s 開起來又馬上結束了，多半是接不回原本的對話。這格現在停在指令列，沒有 AI。畫面最後幾行：%s"
-                           % (MODELS[new], screen_tail(pane)))
+                           % (_cfg.model_label(new), screen_tail(pane)))
             time.sleep(0.5)
         scr = subprocess.run([HERDR, "pane", "read", pane], capture_output=True, text=True, encoding="utf-8", errors="replace",
                              timeout=30, creationflags=NOWIN).stdout
@@ -509,12 +518,12 @@ def main():
         job.step(5, "ok")
         job.finish(True)
         log_line("〔換模型〕%s %s：%s → %s，%s 秒（%s 按的；roles.json 備份 %s）"
-                 % (pane, label, MODELS.get(old, old), MODELS[new], job.d["total_secs"], a.by, os.path.basename(bak)))
+                 % (pane, label, _cfg.model_label(old), _cfg.model_label(new), job.d["total_secs"], a.by, os.path.basename(bak)))
         print("ok %s %s -> %s %.1fs" % (pane, old, new, job.d["total_secs"]))
     except Stop as e:
         job.step(n, "fail", str(e))
         job.finish(False, str(e))
-        log_line("〔換模型沒成功〕%s %s：%s → %s，停在第 %d 步「%s」：%s" % (pane, label, MODELS.get(old, old), MODELS[new], n, STEPS[n - 1], e))
+        log_line("〔換模型沒成功〕%s %s：%s → %s，停在第 %d 步「%s」：%s" % (pane, label, _cfg.model_label(old), _cfg.model_label(new), n, STEPS[n - 1], e))
         sys.exit("停在第 %d 步：%s" % (n, e))
     except Exception as e:  # 程式自己的錯也照樣寫進進度，頁面不會一直轉
         job.step(n or 1, "fail", repr(e))

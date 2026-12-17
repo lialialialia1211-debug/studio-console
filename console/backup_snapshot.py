@@ -489,6 +489,13 @@ def cmd_snapshot(cfg):
             rejected_purge.run(apply=True, reason="每月自動")
     except Exception as e:  # noqa: BLE001 -- 落選區清除失敗不影響快照結果，記下來
         update_state(rejected_error=f"{now_str()} {type(e).__name__}: {e}")
+    # 12-14 本人卡 i20261214_172451_041：各專案 work 底下 AI 改檔前留的 .bak（超過 7 天）用剛拍好的這份快照核對，對得上的清掉（bak_clean.py）
+    try:
+        import bak_clean
+        rec, _ = bak_clean.run(os.path.join(dest, state["snapshot"]), apply=True)
+        update_state(bak_clean={k: rec[k] for k in ("at", "mode", "cleaned", "cleaned_mb", "kept_n")})
+    except Exception as e:  # noqa: BLE001 -- 清 .bak 失敗不影響快照結果，記下來
+        update_state(bak_clean_error=f"{now_str()} {type(e).__name__}: {e}")
     return 0
 
 

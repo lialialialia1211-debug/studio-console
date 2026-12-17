@@ -60,11 +60,35 @@ function bkPaintTab(){const t=document.querySelector('.tab[data-tab="backup"]');
 function bkPane(){const pane=$('pane-backup');if(!pane)return null;let r=pane.querySelector('.v20bk');if(!r){r=el('div','v20bk');pane.replaceChildren(r)}return r}
 function bkMsg(t,cls){const r=bkPane();if(!r)return;r.replaceChildren(el('h1','','備份'),el('div',cls||'wait',t))}
 async function bkJson(url){const r=await fetch(url,{cache:'no-store'});const j=await r.json().catch(()=>({}));if(!r.ok)throw new Error(j.error||('HTTP '+r.status));return j}
+// 12-17 總監：每日快照停用、備份改放 GitHub：只顯示最後推送與大檔打包時間，不列快照、不出現「拿回來」。
+// 資料問備份 API（被問到時當場讀，不靠 home_status 重開）；API 還是舊的就看 home.json 的 backup.mode
+const BKG={d:null,at:0};
+const bkGh=()=>{const B=HOME.d&&HOME.d.backup;return BKG.d||(B&&B.ok&&B.mode==='github'?B:null)};
+async function bkGhLoad(){   // 總覽與備份分頁開著時每 5 分鐘問一次；快照還在用的電腦（home.json 的 backup 正常）不問
+  const B=HOME.d&&HOME.d.backup;if(!hasHome()||!B||(B.ok&&B.mode!=='github')||Date.now()-BKG.at<300000)return;
+  BKG.at=Date.now();let j;try{j=await bkJson(api('backup'))}catch(e){j=null}
+  // 伺服器還載著舊的備份程式（沒重開過）：改讀 backup_api.py --write 寫的狀態檔（每次推送後寫）
+  if(!(j&&j.mode)&&(!j||(j.last_ok&&!j.count)))try{const r=await fetch('/'+enc('總監')+'/'+enc(CONSOLE)+'/data/github_backup.json',{cache:'no-cache'});if(r.ok)j=await r.json()}catch(e){}
+  const old=JSON.stringify(BKG.d);BKG.d=j&&j.mode==='github'?j:null;if(JSON.stringify(BKG.d)!==old&&hasHome()){try{homeRender()}catch(e){}}}
+setInterval(()=>{if(S.tab==='home'||S.tab==='backup')bkGhLoad()},2000);
+const bkIso=s=>{const t=new Date(s||'');if(!s||!isFinite(t))return '';const p=n=>String(n).padStart(2,'0');return bkDay(t.getFullYear()+'-'+p(t.getMonth()+1)+'-'+p(t.getDate())+' '+p(t.getHours())+':'+p(t.getMinutes()))};
+let bkGhKey='';const bkGhSig=B=>[B.pushed_at,B.packed_at,B.auto,B.auto_ok].join('|');
+const bkGhHow=B=>B.auto?'每天自動推送'+(B.auto_ok===false?'（上次自動跑沒成功）':''):'目前手動';
+function bkGhRender(B){
+  const r=bkPane();if(!r)return;clearTimeout(BK.timer);BK.seq++;bkGhKey=bkGhSig(B);
+  const line=(k,v)=>{const d=el('div','sum');d.append(k,el('b','',v));return d};
+  r.replaceChildren(el('h1','','備份'),line('備份在 ','GitHub 私人倉庫'),line(bkGhHow(B)+'，最後推送時間 ',bkIso(B.pushed_at)||'讀不到'),line('大檔最後打包 ',bkIso(B.packed_at)||'讀不到'),
+    el('div','empty','要找回舊檔，到 GitHub 那份備份裡找。'))}
+setInterval(()=>{if(S.tab!=='backup'||!hasHome())return;const B=bkGh();if(B&&bkGhKey!==bkGhSig(B))bkGhRender(B)},3000);
 async function bkOpen(){
   if(!hasHome())return;
+  for(let i=0;i<20&&!HOME.d&&!HOME.err;i++){if(!i)bkMsg('讀取備份狀態…');await new Promise(r=>setTimeout(r,250));if(S.tab!=='backup'||!hasHome())return}   // 直接開這一頁時首頁資料還沒到
+  await bkGhLoad();if(S.tab!=='backup'||!hasHome())return;
+  {const B=bkGh();if(B){bkGhRender(B);return}}
   if(!BK.ov){bkMsg('讀取快照清單…');
-    try{BK.ov=await bkJson(api('backup'))}catch(e){bkMsg(/not a project console/.test(e.message)?'備份資料要等網站伺服器重開一次後才讀得到（已請總監安排）。':'讀不到備份資料：'+e.message,'empty');return}
+    try{BK.ov=await bkJson(api('backup'))}catch(e){bkMsg(/not a project console/.test(e.message)?'備份資料要等網站伺服器重開一次後才讀得到。':'讀不到備份資料：'+e.message,'empty');return}
     const s=BK.ov.snapshots||[];BK.snap=s.length?s[s.length-1].name:null}
+  if(!BK.snap&&BK.ov.last_ok){bkMsg('目前沒有任何快照（可能被清掉或搬走了），這裡沒有東西可以拿回。','empty');return}   // 以前備份過、現在一份都不剩
   bkDiff()}
 async function bkDiff(){ // 每次切日期或重新整理都換一個序號；舊的回應晚到就丟掉，頁面不會被舊結果蓋過或卡住
   clearTimeout(BK.timer);const my=++BK.seq;
@@ -81,6 +105,7 @@ async function bkDiff(){ // 每次切日期或重新整理都換一個序號；�
   BK.diff=j;bkRender()}
 function bkPick(k,v){if(BK[k]===v)return;BK[k]=v;if(k==='snap')BK.diff=null;else if(BK.diff)BK.diff.groups=null;bkDiff()}
 function bkRender(){
+  if(bkGh())return;
   const r=bkPane();if(!r||!BK.ov)return;const sc=r.scrollTop,O=BK.ov,D=BK.diff,rt=O.retention||{};
   const f=document.createDocumentFragment();f.append(el('h1','','備份'));
   const sum=el('div','sum'),add=(t,b)=>{const s=el('span');s.append(t);if(b!=null)s.append(el('b','',b));sum.append(s)};

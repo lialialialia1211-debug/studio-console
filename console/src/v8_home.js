@@ -70,8 +70,8 @@ const SINCE=(()=>{let v=0;try{v=+localStorage.getItem('v12seen')||0}catch(e){}co
 {const mark=()=>{try{localStorage.setItem('v12seen',String(Date.now()))}catch(e){}};addEventListener('pagehide',mark);document.addEventListener('visibilitychange',()=>{if(document.hidden)mark()})}
 async function homeLoad(){
   if(HOME.busy)return;HOME.busy=true;
-  try{const r=await fetch('home.json?t='+Date.now(),{cache:'no-store'});if(!r.ok)throw new Error('http '+r.status);
-    const d=await r.json();if(!d||typeof d!=='object')throw new Error('bad');HOME.d=d;HOME.okAt=Date.now();HOME.err=''}
+  // 12-14：總覽、格子狀態、帳號用量三處共用一次讀取（v52_netslim.js 的 homeGet）
+  try{const d=await homeGet();if(!d||typeof d!=='object')throw new Error('bad');HOME.d=d;HOME.okAt=Date.now();HOME.err=''}
   catch(e){HOME.err=String(e&&e.message||e)}
   finally{HOME.busy=false}
   if(S.tab==='home')homeRender();
@@ -94,57 +94,6 @@ function homeRender(){
   }
   root.appendChild(head);
   const main=el('div','v8hmain'),side=el('div','v8hside');root.appendChild(main);root.appendChild(side);
-  // 從你離開到現在（開工清單 A3）：跟上次開著這一頁的時間比，純程式整理
-  const SN=d&&d.since;
-  if(SN&&SN.ok&&Array.isArray(SN.items)){
-    const since=SINCE.from/1000,box=el('section','v12since');
-    box.appendChild(el('h3','v8h3','從你上次離開到現在'+(SINCE.first?'（第一次用，先看最近 24 小時）':'（'+fmtT(new Date(SINCE.from).toISOString())+' 之後）')));
-    let any=false;
-    for(const p of SN.items){
-      const b=(p.builds||[]).filter(x=>x.t>since),a=(p.assets||[]).filter(x=>x.t>since),c=(p.commits||[]).filter(t=>t>since);
-      const pj=(d.projects&&d.projects.items||[]).find(x=>x.key===p.key),w=pj&&pj.waiting||0;
-      if(!b.length&&!a.length&&!c.length&&!w)continue;any=true;
-      const target=PROJECTS.find(x=>x.path===p.console),row=el('div','row'+(target?' go':''));
-      if(target){row.tabIndex=0;row.setAttribute('role','button');row.onclick=e=>{if(e.target.tagName!=='A')switchProject(target.path)}}
-      row.appendChild(el('b','',p.name));
-      const bits=el('span','bits');
-      if(w)bits.appendChild(el('em','w',w+' 件等你'));
-      if(b.length)bits.appendChild(el('em','',b.length+' 個新版可以玩'));
-      if(a.length)bits.appendChild(el('em','',a.length+' 張新圖'));
-      if(c.length)bits.appendChild(el('em','dim',c.length+' 筆修改'));
-      row.appendChild(bits);
-      if(b.length){const last=b[b.length-1],l=el('div','note');const lk=el('a','','玩最新這一版');lk.href=last.url;lk.target='_blank';lk.rel='noopener';l.appendChild(lk);if(last.note)l.appendChild(document.createTextNode('　'+last.note));row.appendChild(l)}
-      box.appendChild(row);
-    }
-    // 12-05 盤點第 3 件：專案清單讀不到時，等你件數是「不知道」，不是 0；不可以寫「沒有事情等你」
-    const PW=d&&d.projects,pwOk=!!(PW&&PW.ok&&Array.isArray(PW.items));
-    if(!pwOk)box.appendChild(el('div','none','等你處理的件數讀不到（'+lastTxt(PW)+'），先到各專案的待我處理看'));
-    else if(!any)box.appendChild(el('div','none','沒有新東西，也沒有事情等你'));
-    main.appendChild(box);
-  }
-  // 進行中的專案
-  const P=d&&d.projects;
-  main.appendChild(el('h3','v8h3','進行中的專案（點進去就是那一案的頁面）'));
-  if(!P||!P.ok||!Array.isArray(P.items))noData(main,lastTxt(P));
-  else if(P.panes_error){const n=el('div','v8none','各格狀態讀不到，等你件數照常');n.appendChild(el('small','',P.panes_error+'・'+lastTxt(P)));main.appendChild(n)}
-  else for(const p of P.items){
-    const target=PROJECTS.find(x=>x.path===p.console);
-    const c=el('div','v8pcard'+(target?' go':''));c.style.setProperty('--c',p.color||'#737d8d');
-    if(target){c.tabIndex=0;c.setAttribute('role','button');c.onkeydown=e=>{if(e.key==='Enter')switchProject(target.path)}}
-    const nm=el('div','nm');nm.appendChild(el('i'));nm.appendChild(el('span','',p.name||p.key));if(p.role)nm.appendChild(el('small','',p.role));c.appendChild(nm);
-    c.appendChild(el('div','st',p.status||(p.console?'':'沒有接中控台')));
-    const go=el('div','gol');
-    if(p.waiting!=null){const n=el('em','n v8n',String(p.waiting));n.title='等你處理 '+p.waiting+' 件';if(!p.waiting)n.classList.add('zero');go.appendChild(n)}
-    if(target)go.appendChild(el('span','','進入 →'));c.appendChild(go);
-    const ps=el('div','panes');
-    if(!p.panes||!p.panes.length)ps.appendChild(el('span','v8faint','沒有開著的格子'));
-    for(const x of p.panes||[]){const s=el('span');s.title=x.pane+'：'+({busy:'工作中',idle:'閒著',shell:'待命，掛著背景程式',waiting:'等指示（等本人回覆或核准，那格停著）',error:'上一輪沒正常結束'}[x.state]||x.state)+(x.idle_min!=null?'；'+x.idle_min+' 分鐘沒動':'')+(x.reported_at?'；最後回報 '+Math.max(0,Math.round((Date.now()/1000-x.reported_at)/60))+' 分鐘前':'')+(x.account?'；帳號 '+x.account:'')+(x.model?'；'+x.model:'');
-      s.appendChild(el('i','d '+(x.state==='busy'?'busy':x.state==='shell'?'sh':x.state==='waiting'?'wait':'')));s.appendChild(document.createTextNode(x.label));ps.appendChild(s)}
-    c.appendChild(ps);
-    if(target)c.onclick=()=>switchProject(target.path);
-    main.appendChild(c);
-  }
-  if(P&&P.ok){const n=(P.items||[]).reduce((a,p)=>a+(p.panes||[]).length,0);main.appendChild(el('div','v8foot',P.backend==='jobs'?'開著的工作 '+n+' 件。':'卡片上共 '+n+' 格開著；全部開著的格子 '+(P.running_total??'?')+' 格（含產圖工作室、總監'+((P.unlisted||[]).length?'、沒登記專案的格子':'')+'）。'))}  // 工作單 20：jobs 模式不寫這台 Herdr 的格子組成
   // GitHub 與 Linear 的狀態（開工清單 B6，只讀）
   const X=d&&d.external;
   if(X&&X.ok&&Array.isArray(X.items))for(const it of X.items){
@@ -176,11 +125,7 @@ function homeRender(){
     if(list.childElementCount)box.appendChild(list);
     if(doing.length>8)box.appendChild(el('small','v8faint','還有 '+(doing.length-8)+' 張進行中的工單沒列出'));
     main.appendChild(box)}
-  // 封存
-  const A=d&&d.archive,off=X=>!!X&&X.configured===false;   // 12-09：這台沒設定的區塊整區不顯示（別人的電腦不出現我們這台的東西）
-  if(!off(A)){main.appendChild(el('h3','v8h3 gap','封存專案'+(A&&A.ok&&A.items?'（'+A.items.length+' 個）':'')));
-  if(!A||!A.ok||!Array.isArray(A.items)||!A.items.length)noData(main,lastTxt(A));
-  else{const w=el('div','v8arch');for(const a of A.items)w.appendChild(el('span',a.key?'key':'',a.name));main.appendChild(w)}}
+  const off=X=>!!X&&X.configured===false;   // 12-09：這台沒設定的區塊整區不顯示（別人的電腦不出現我們這台的東西）
   // 額度
   const U=d&&d.usage,sq=el('section');sq.appendChild(el('h3','v8h3','USAGE'));if(!off(U))side.appendChild(sq);
   if(off(U)){}else if(!U||!U.ok||!Array.isArray(U.accounts)||!U.accounts.length)noData(sq,lastTxt(U));

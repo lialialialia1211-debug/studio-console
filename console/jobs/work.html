@@ -66,7 +66,7 @@ details .raw{display:block;margin:4px 0 2px;padding:6px 9px;background:var(--bg)
   <h1>開一件工作</h1>
   <label for="name">名稱</label><input id="name" value="試跑" maxlength="60">
   <label for="cwd">資料夾（這台電腦上的完整路徑）</label><input id="cwd" placeholder="例如 D:\專案\試跑專案（要在允許的範圍內）"><select id="cwd-pick" hidden></select>
-  <label for="model">模型</label><select id="model"><option value="haiku">Haiku（最省）</option><option value="sonnet">Sonnet</option><option value="opus">Opus</option></select>
+  <label for="model">模型</label><select id="model"><option value="haiku">Haiku（最省）</option><option value="sonnet">Sonnet</option><option value="opus">Opus</option></select><input id="model-own" hidden maxlength="64" placeholder="型號，例如 claude-opus-5-5">
   <label for="level">權限</label><select id="level"><option value="read">只看不改</option><option value="edit">可以改這個資料夾的檔</option></select>
   <div id="acc-row" hidden><label for="account">帳號（用量算在這個帳號）</label><select id="account"></select></div>
   <button class="btn primary" id="open">開工作</button>
@@ -83,7 +83,9 @@ details .raw{display:block;margin:4px 0 2px;padding:6px 9px;background:var(--bg)
 <script>
 const B = '/__jobs/';
 const LABEL = { busy: '執行中', idle: '閒置', error: '出錯' };
-const MODEL = { haiku: 'Haiku', sonnet: 'Sonnet', opus: 'Opus' };
+// 模型顯示名：伺服器 info 給（照設定檔 ai.models，12-14）；沒拿到前用簡稱
+let MODEL = { haiku: 'Haiku', sonnet: 'Sonnet', opus: 'Opus' };
+const OWN = '__own';   // 選單最後一項「其他（自己填型號）」
 // 連續同一種動作合併成一行：動詞代號 → (件數, 名稱清單) 的說法
 const MERGE = {
   read: (n, a) => n === 1 ? '讀了檔案：' + a[0] : '讀了 ' + n + ' 個檔：' + a.join('、'),
@@ -183,7 +185,7 @@ async function tick() {
   timer = setTimeout(tick, jobs.some((x) => x.state === 'busy') ? 1000 : 4000);
 }
 $('open').onclick = async () => {
-  const j = await api('open', { name: $('name').value, cwd: folders.length ? $('cwd-pick').value : $('cwd').value.trim(), model: $('model').value, level: $('level').value, account: multi ? $('account').value : undefined });
+  const j = await api('open', { name: $('name').value, cwd: folders.length ? $('cwd-pick').value : $('cwd').value.trim(), model: $('model').value === OWN ? $('model-own').value.trim() : $('model').value, level: $('level').value, account: multi ? $('account').value : undefined });
   if (j.error) return alert(j.error);
   pick(j.id);
 };
@@ -201,6 +203,16 @@ $('stop').onclick = async () => { if (cur) { await api('stop', { job: cur }); ti
   const i = await api('info');
   const w = [];
   if (i.levels) levels = i.levels;
+  // 12-14 總監裁決（讓操作者任選 AI 模型）：選單照伺服器給的清單（設定檔 ai.models），最省的排第一當預設；可以自己填型號時最後多一項
+  if (Array.isArray(i.models) && i.models.length) {
+    MODEL = Object.assign({}, MODEL, i.model_labels || {});
+    const sel = $('model'); sel.textContent = '';
+    const list = i.models.slice().sort((a, b) => (b === i.model_default) - (a === i.model_default));
+    for (const m of list) { const o = document.createElement('option'); o.value = m; o.textContent = (MODEL[m] || m) + (m === i.model_default ? '（預設）' : ''); sel.appendChild(o); }
+    if (i.model_custom) { const o = document.createElement('option'); o.value = OWN; o.textContent = '其他（自己填型號）'; sel.appendChild(o); }
+    sel.value = i.model_default || list[0];
+    sel.onchange = () => { $('model-own').hidden = sel.value !== OWN; if (sel.value === OWN) $('model-own').focus(); };
+  }
   // 帳號：只有一個時不顯示這一欄（用量自然算在那個帳號）
   multi = (i.accounts || []).length > 1;
   if (multi) {

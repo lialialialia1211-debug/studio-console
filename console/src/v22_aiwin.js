@@ -7,7 +7,7 @@ PANES.push('aiwin');
  const b=el('button','tab','AI 視窗');b.dataset.tab='aiwin';b.setAttribute('role','tab');b.hidden=true;b.onclick=()=>setTab('aiwin');
  const a=tabs.querySelector('[data-tab="backup"]')||tabs.querySelector('[data-tab="log"]')||tabs.querySelector('[data-tab="todo"]');a.before(b);
  const p=el('div','pane flush');p.id='pane-aiwin';stage.appendChild(p)}
-const AW={d:null,pick:{},ask:null,err:'',timer:0,seq:0,sending:false,shownJob:''};
+const AW={d:null,pick:{},ask:null,err:'',timer:0,seq:0,sending:false,shownJob:'',cust:{},custOn:{},custErr:{}};   // cust：12-14 自己填的型號（每格一份）
 const AW_STATE={busy:['busy','工作中'],idle:['idle','閒著'],waiting:['waiting','等指示'],shell:['shell','待命']};
 const awShort=m=>(AW.d&&AW.d.models&&AW.d.models[m])||m||'沒指定';
 function awPaintTab(){const t=document.querySelector('.tab[data-tab="aiwin"]');if(t)t.hidden=!hasHome()}
@@ -52,9 +52,25 @@ function awRow(x,max,job){
   const sel=el('select');sel.setAttribute('aria-label',x.label+' 的模型');
   for(const [k,v] of Object.entries(AW.d.models)){const o=el('option','',v);o.value=k;sel.append(o)}
   if(!AW.d.models[x.model]){const o=el('option','',x.model||'沒指定');o.value=x.model;sel.prepend(o)}
-  sel.value=want||x.model;sel.disabled=!!x.blocked||mine;
-  sel.onchange=()=>{AW.pick[x.pane]=sel.value;awRender()};
+  // 12-14 總監裁決「任選模型」第一層：伺服器給 model_custom 時，最後多一項「其他（自己填型號）」，選了出現輸入框
+  const CUST='__custom__',custOk=!!AW.d.model_custom;
+  if(custOk){const o=el('option','','其他（自己填型號）');o.value=CUST;sel.append(o)}
+  if(want&&![...sel.options].some(o=>o.value===want)){const o=el('option','',want);o.value=want;sel.insertBefore(o,sel.lastChild)}   // 自己填過的型號留在選單裡
+  sel.value=custOk&&AW.custOn[x.pane]?CUST:(want||x.model);sel.disabled=!!x.blocked||mine;
+  sel.onchange=()=>{if(sel.value===CUST){AW.custOn[x.pane]=true;AW.custFocus=x.pane}else{AW.custOn[x.pane]=false;AW.custErr[x.pane]='';AW.pick[x.pane]=sel.value}awRender()};
   const sw=el('div','sel');sw.append(sel);if(x.blocked)sw.append(el('small','blk',x.blocked));
+  if(custOk&&AW.custOn[x.pane]&&!sel.disabled){
+    const inp=el('input','awcust');inp.type='text';inp.maxLength=64;inp.placeholder='型號，例如 claude-opus-5-5';inp.value=AW.cust[x.pane]||'';inp.dataset.pane=x.pane;
+    inp.setAttribute('aria-label',x.label+' 自己填的型號');inp.spellcheck=false;inp.autocomplete='off';
+    inp.oninput=()=>{AW.cust[x.pane]=inp.value};
+    const ok=el('button','btn','用這個');ok.type='button';
+    const take=()=>{const v=inp.value.trim();AW.cust[x.pane]=v;
+      // 跟伺服器同一條規則先擋一次（伺服器還會再檢查，不合會回白話原因）
+      AW.custErr[x.pane]=!v?'先填型號':v.length>64?'型號最多 64 個字':!/^[A-Za-z0-9][A-Za-z0-9._\-\[\]]*$/.test(v)?'型號只能用英文、數字和 . _ - [ ]，第一個字要是英文或數字':'';
+      if(!AW.custErr[x.pane]){AW.custOn[x.pane]=false;AW.pick[x.pane]=v}awRender()};
+    ok.onclick=take;inp.onkeydown=e=>{if(e.key==='Enter'){e.preventDefault();take()}else if(e.key==='Escape'){AW.custOn[x.pane]=false;awRender()}};
+    const box=el('div','awcustrow');box.append(inp,ok);sw.append(box);
+    if(AW.custErr[x.pane])sw.append(el('small','blk',AW.custErr[x.pane]))}
   sw.append(el('small','eff','思考程度：'+(x.effort||'—')));   // 12-09：對話紀錄最後一筆回覆實際用的（讀不到是「—」）
   const c=el('div','cost');c.append(x.points==null?el('span','faint','計算中'):String(Math.round(x.points))+' 點');
   const bar=el('div','bar'),i=el('i');i.style.width=Math.round(100*(x.points||0)/max)+'%';bar.append(i);c.append(bar);
@@ -102,3 +118,9 @@ setTab=function(t,k){if(t==='aiwin'&&!hasHome())t='todo';setTab22(t,k);awPaintTa
 const switch22=switchProject;
 switchProject=function(path){switch22(path);awPaintTab();if(S.tab==='aiwin'&&!hasHome())setTab('todo')};
 awPaintTab();
+// 12-14：AI 視窗每 8 秒重畫一次；正在填型號時重畫完把游標放回輸入框（不然打到一半會被洗掉焦點）
+const awRenderCust=awRender;
+awRender=function(){const a=document.activeElement,p=a&&a.classList&&a.classList.contains('awcust')?a.dataset.pane:(AW.custFocus||null),ss=a&&a.selectionStart,se=a&&a.selectionEnd;AW.custFocus=null;
+  const r=awRenderCust.apply(this,arguments);
+  if(p){const i=document.querySelector('.v22aw input.awcust[data-pane="'+CSS.escape(p)+'"]');if(i){i.focus({preventScroll:true});if(ss!=null)try{i.setSelectionRange(ss,se)}catch(e){}}}
+  return r};

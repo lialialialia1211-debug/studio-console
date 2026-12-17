@@ -1,12 +1,10 @@
 
-// ======================= v5：待我處理——篩選、排序、未送出、改答案、總回覆 =======================
-const T={type:'',old:false,dirty:{},want:null,gsync:null,doneType:'',doneDay:''};
+// ======================= v5：待我處理——篩選、排序、未送出、改答案 =======================
+const T={type:'',old:false,dirty:{},want:null,doneType:'',doneDay:''};
 const TKIND={review:['images','board'],doc:['doc'],ask:['ask'],pick:['pick']};
 function unsent(e){
   if(T.dirty[e.key])return true;
   if(e.kind==='images'){const it=e.item;return !!(it.overall||it.images.some(im=>im.ok!=null||im.note))}
-  if(e.kind==='board'){const f=rSrvItem(e.b.id);
-    return !!(f.note||Object.values(f.images||{}).some(x=>x.ok||x.note)||Object.keys(R.pend).some(k=>k.startsWith(e.b.id+'\u0001')))}
   return false;
 }
 function todoView(all){let es=T.type?all.filter(e=>TKIND[T.type].includes(e.kind)):all.slice();if(T.old)es.reverse();return es}
@@ -21,10 +19,9 @@ function renderTodo(){
     const old=byId(S.sel.slice(2)),nk=old&&old.replaced_by?'i:'+old.replaced_by:'';
     if(nk&&es.some(e=>e.key===nk)){S.sel=nk;toast('這一項已更新成新版',true)}
   }
-  if(S.sel!=='full'&&!es.some(e=>e.key===S.sel)){S.sel=(!isMobile()&&es[0])?es[0].key:null;if(!S.sel)S.mOpen=false}
+  if(!es.some(e=>e.key===S.sel)){S.sel=(!isMobile()&&es[0])?es[0].key:null;if(!S.sel)S.mOpen=false}
   list.textContent='';
   const lh=el('div','lh');lh.appendChild(el('b','','待我處理'+(all.length?'（'+all.length+'）':'')));
-  if(R.data){const f=el('button','mini','完整審圖台');f.title='原本的審圖台整頁（含進度矩陣、逐格動畫），在這一頁裡開';f.onclick=()=>{S.sel='full';S.mOpen=true;renderTodo()};lh.appendChild(f)}
   list.appendChild(lh);
   if(!S.loaded){list.appendChild(el('div','loading-box','讀取中…'));host.dataset.id='';host.className='tdetail';host.textContent='';host.appendChild(el('div','loading-box','讀取中…'));return}
   if(all.length>1){
@@ -47,25 +44,23 @@ function renderTodo(){
   const back=()=>{S.mOpen=false;S.sel=isMobile()?null:S.sel;renderTodo()};
   if(!S.sel){
     badges();
-    host.dataset.id='';host.className='tdetail';host.textContent='';T.gsync=null;
+    host.dataset.id='';host.className='tdetail';host.textContent='';
     host.appendChild(all.length?emptyBox('點左邊的一項開始處理','也可以用鍵盤 ↑ ↓ 切換。'):emptyBox('都處理完了','回過的項目在「紀錄」的已處理裡，可以回去看或改答案。'));
     return;
   }
-  const cur=S.sel==='full'?null:es.find(e=>e.key===S.sel);
+  const cur=es.find(e=>e.key===S.sel);
   if(host.dataset.id!==S.sel){
-    host.textContent='';host.dataset.id=S.sel;T.gsync=null;
-    host.className='tdetail'+((S.sel==='full'||cur.kind==='doc')?' flush':'');
-    if(S.sel==='full')host._ui=buildFull(host,back);
-    else if(cur.kind==='board')host._ui=buildBoard(host,cur.b.id,back);
-    else host._ui=build(host,cur.item,back);
+    host.textContent='';host.dataset.id=S.sel;
+    host.className='tdetail'+(cur.kind==='doc'?' flush':'');
+    host._ui=build(host,cur.item,back);
     host.scrollTop=0;
   }
-  host._ui(cur&&(cur.item||cur.b));
+  host._ui(cur.item);
   badges();
 }
 // 已經動過但還沒送出：看目前畫面上有沒有選取或打了字
 function dirtyCheck(){
-  const host=$('tDetail');if(!host)return;const key=host.dataset.id;if(!key||key==='full'||key.startsWith('b:'))return;
+  const host=$('tDetail');if(!host)return;const key=host.dataset.id;if(!key)return;
   const d=!!host.querySelector('.card.on,.ocard.on')||[...host.querySelectorAll('input,textarea')].some(i=>i.value.trim()&&i.value.trim()!==(i.dataset.saved||''));
   if(d!==!!T.dirty[key]){if(d)T.dirty[key]=true;else delete T.dirty[key];renderTodo()}
 }
@@ -80,25 +75,7 @@ document.addEventListener('click',e=>{
   e.stopImmediatePropagation();e.preventDefault();
   confirmBox('還有 '+n+' 張沒表態','沒按「可以」或「不行」的圖會記成「未表態」。要直接送出嗎？','直接送出').then(y=>{if(y){b._ok=true;b.click();b._ok=false}});
 },true);
-// 審圖台項目的處理畫面加「總回覆」
-const buildBoard0=buildBoard;
-buildBoard=function(host,id,back){
-  const ui=buildBoard0(host,id,back),send=host._box.querySelector('.rvsend');
-  const lab=el('label','','給主企劃的總回覆（整個審圖台共用的一格，不只這一項）'),ta=el('textarea','gen'),sv=el('span','sv');
-  ta.rows=2;ta.placeholder='例如：這一批整體偏暗';ta.setAttribute('aria-label','總回覆');
-  const second=send.querySelectorAll('label')[1];send.insertBefore(lab,second);send.insertBefore(ta,second);send.insertBefore(sv,second);
-  ta.addEventListener('input',e=>{e.stopPropagation();rQueue({id:'__general__',note:ta.value})});
-  const sync=force=>{if(!ta.isConnected)return;const key=RK('__general__',null),v=rItemNote('__general__');
-    if(force||(document.activeElement!==ta&&!(R.pend[key]&&'note' in R.pend[key])))if(ta.value!==v)ta.value=v;
-    rIndicator(sv,key,rSrvItem('__general__').updated)};
-  sync(true);T.gsync=sync;
-  return x=>{ui(x);sync()};
-};
-const refreshBoard0=refreshBoard;
-refreshBoard=function(f){refreshBoard0(f);if(T.gsync)T.gsync()};
 // 改答案：已處理的項目重新打開，下一次送出會標〔更正〕，前一次的答案留著
-const bDone0=bDone;
-bDone=function(b){const d=S.reviewDone[b.id];if(d&&d.reopened)return false;return bDone0(b)};
 function ansText(it,h){
   if(it.type==='images'){const im=h.images||[];return '可以：'+(im.map((x,i)=>x.ok===true?i+1:0).filter(Boolean).join('、')||'（無）')+'　不行：'+(im.map((x,i)=>x.ok===false?i+1:0).filter(Boolean).join('、')||'（無）')+'　整體留言：'+(h.overall||'（無）')}
   if(it.type==='pick')return '選了：'+((h.choice_labels||[]).join('、')||'都不選')+'　整體留言：'+(h.overall||'（無）');
@@ -112,7 +89,7 @@ viewDone=function(host,e){
   const w=host.querySelector('.ro');if(!w)return;
   const again=fn=>{const b=el('button','btn','改答案');b.title='重新打開這一項；再送出時主企劃會收到一則〔更正〕';b.style.marginTop='14px';
     b.onclick=async()=>{b.classList.add('busy');const r=await fn();b.classList.remove('busy');if(r){toast('已重新打開，回到「待我處理」改完再送出',true);setTab('todo');if(isMobile())setMode('todo')}};w.appendChild(b)};
-  if(e.kind==='board'){if(rItem(e.id))again(()=>{T.want='b:'+e.id;return post('board',{id:e.id,action:'reopen'})});return}
+  if(e.kind==='board')return;   // 12-17：審圖台不在待我處理，重新打開會沒地方回，只能看
   const it=e.item;
   for(const h of (it.history||[]).slice().reverse()){const d=el('div','hist');d.appendChild(el('b','','更正前的答案（'+md(h.answered_at)+' '+hm(h.answered_at)+'）'));d.appendChild(document.createTextNode(ansText(it,h)));w.appendChild(d)}
   if(!e.closed)again(()=>{T.want='i:'+it.id;return post('reply',{item:it.id,action:'reopen'})});

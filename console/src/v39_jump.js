@@ -1,7 +1,7 @@
 // v39（12-05 總監派）：一鍵定位。
 // 1. 網址認得專案＋分頁＋卡片：#p=專案&t=分頁&i=卡片id（只有 #p= 的舊連結照舊）。換分頁、開卡片時網址跟著改，重新整理或貼連結回到同一個位置。
 //    分頁用頁面裡的代號：todo（待我處理）、log（紀錄）、data（規格書）、home（總覽）、play（試玩）、mod_code（程式）…；手機在對話時是 chat。
-// 2. 首頁主線檢查的紅標：點了直接開那個專案的「程式」分頁（mod_code）。
+// 2. 程式分頁（mod_code）從總覽「協作」區的連結開（v46_collab.js）。
 // 3. 任務監控裡「等你決定」的工作：點了開到它在等的那張卡（tasks.json 的 waiting_item，console_show.py 寫）。
 // 4. 專案卡、專案列：那個專案有待處理就停在「待我處理」，沒有就照舊（總監首頁照舊進總覽）。手機同樣。
 const JP={want:null};
@@ -17,7 +17,8 @@ function jpTick(){
   if(Date.now()-w.at>20000){JP.want=null;return}           // 等不到（專案讀不到、模組清單拿不到）就放棄，不卡住
   if(w.p&&w.p!==S.p)return;
   if(!S.loaded)return;
-  if(w.i){JP.want=null;if(byId(w.i))openItem(w.i);else{toast('找不到這張卡（可能已撤回），先開待我處理');jpTab('todo')}return}
+  if(w.i){JP.want=null;const go=ok=>{if(ok)openItem(w.i);else{toast('找不到這張卡（可能已撤回），先開待我處理');jpTab('todo')}};   // 12-14：新格式只先拿近的卡，手上沒有時 itemEnsure 向伺服器要這一張（v54_lite.js）
+    if(byId(w.i))go(true);else if(typeof itemEnsure==='function')itemEnsure(w.i).then(go);else go(false);return}
   if(w.pend){JP.want=null;if(entries().length)jpTab('todo');return}
   if(w.t){
     // 12-05 總監：分頁代號可以不帶 mod_（t=code＝程式分頁）；不認得的代號（模組清單到了還是沒有；清單拿不到最多等 4 秒）就退回預設：有待處理停待我處理，否則留在原本的分頁，網址改回實際分頁
@@ -60,15 +61,6 @@ addEventListener('hashchange',()=>{const w=jpParse(location.hash);if(w.t||w.i)jp
   const bar=$('projs');if(bar)bar.addEventListener('click',e=>{const b=e.target.closest('.proj');if(!b||!b.dataset.p||!bar.contains(b))return;e.stopPropagation();jpProj(b.dataset.p)},true);
   const sel=$('projSel');if(sel)sel.onchange=()=>jpProj(sel.value);
 },300)}
-// ---- 首頁：專案卡＋主線檢查紅標 ----
-{const a=homeRender;homeRender=function(){a.apply(this,arguments);
-  const d=HOME.d,P=d&&d.projects;if(!P||!P.ok||P.panes_error||!Array.isArray(P.items))return;
-  const cards=[...document.querySelectorAll('#pane-home .v8pcard')];   // 跟 v37 一樣：卡片順序＝items 順序
-  P.items.forEach((p,i)=>{const c=cards[i];if(!c||!c.classList.contains('go')||!p.console)return;
-    c.onclick=()=>jpProj(p.console);c.onkeydown=e=>{if(e.key==='Enter')jpProj(p.console)};
-    const g=c.querySelector('.v37gate');if(g){g.classList.add('jpgo');g.title='點了打開這個專案的「程式」分頁看檢查輸出';
-      g.onclick=e=>{e.stopPropagation();jpGo({p:p.console,t:'mod_code'})}}});
-}}
 // ---- 任務監控：「等你決定」連到那張卡 ----
 {const a=monCard;monCard=function(s,t){const c=a(s,t);
   if(t&&t.state==='waiting_zhi'&&t.waiting_item){
@@ -76,4 +68,4 @@ addEventListener('hashchange',()=>{const w=jpParse(location.hash);if(w.t||w.i)jp
     const b=el('button','btn monask','打開那張卡');b.type='button';b.onclick=go;c.appendChild(b);
     c.classList.add('jpgo');c.title='點了打開它在等你決定的那張卡';c.onclick=go}
   return c}}
-document.head.appendChild(el('style','','.v37gate.jpgo,.moncard.jpgo{cursor:pointer}.v37gate.jpgo:hover{text-decoration:underline}'));
+document.head.appendChild(el('style','','.moncard.jpgo{cursor:pointer}'));

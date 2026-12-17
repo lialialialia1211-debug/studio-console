@@ -76,7 +76,7 @@ homeRender=function(){
     const a=el('div','act'),b=el('button','v28btn','從第一件開始');b.type='button';
     b.onclick=()=>{const p=wait[0],t=PROJECTS.find(x=>x.path===p.console);if(t)v28OpenFirst(t.path)};
     const all=el('button','v28lnk','看全部專案 ›');all.type='button';
-    all.onclick=()=>{const c=root.querySelector('.v8pcard');if(c)c.scrollIntoView({behavior:'smooth',block:'start'})};
+    all.onclick=()=>{const c=root.querySelector('.v49proj');if(c)c.scrollIntoView({behavior:'smooth',block:'start'})};
     a.appendChild(b);a.appendChild(all);h.appendChild(a)}
   const head=root.querySelector('.v8hhead');(head||root.firstChild).after(h);
 };

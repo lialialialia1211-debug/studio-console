@@ -1,7 +1,7 @@
 // ======================= v46（12-06，本人 23:02 選示意版本 A、總監派）：手機頂列收放 =======================
-// 手機寬度＋蘋果風版面時，頂列右邊「N 個離線」「便利貼」（沒掛便利貼模組時是「＋記一筆」）「⋯」（和「＋ 開新案」）收成一顆「⋯」，整排給專案。
+// 手機寬度＋蘋果風版面時，頂列右邊「N 個離線」「便利貼」「⋯」（和「＋ 開新案」）收成一顆「⋯」，整排給專案。
 // 「⋯」上的紅色數字＝主企劃離線的專案數；變多時那顆閃三下、頂列下面滑出一行字，4 秒自己收。
-// 點「⋯」從下面滑出抽屜：離線提醒（點了開原本的任務監控面板）→ 便利貼（或記一筆）→ 原本「⋯」裡的使用說明、設定、連線狀態 → 開新案。
+// 點「⋯」從下面滑出抽屜：離線提醒（點了開原本的任務監控面板）→ 便利貼→ 原本「⋯」裡的使用說明、設定、連線狀態 → 開新案。
 // 抽屜裡的每一列都是呼叫原本那顆按鈕的功能，原本的按鈕還在頁面上（只是手機藏起來），電腦寬度與「原本的」版面完全不變。
 const TF={off:null,pop:false,backing:false,len:0};
 const tfOn=()=>isMobile()&&document.documentElement.dataset.layout==='apple';
@@ -27,7 +27,6 @@ function tfOpen(on){
   if(on){
     if(document.activeElement&&document.activeElement!==document.body&&!sh.contains(document.activeElement))document.activeElement.blur();  // 鍵盤開著就先收起
     if($('monP')&&!$('monP').hidden)monClose();
-    if($('dtP')&&!$('dtP').hidden&&typeof dtOpen==='function')dtOpen(false);
     if($('stP')&&!$('stP').hidden&&typeof stOpen==='function')stOpen(false);
     tfDraw()}
   document.body.classList.toggle('tfopen',on);b.setAttribute('aria-expanded',String(on));sh.setAttribute('aria-hidden',String(!on));
@@ -92,9 +91,8 @@ function tfDraw(){
   const r1=tfRow(names.length?'!':'✓',names.length?'red':'ok','離線提醒',sub,()=>tfMonGo());r1.id='tfMon';
   if(names.length){const k=el('span','tfnum',String(names.length));k.setAttribute('aria-label',names.length+' 個專案離線');r1.appendChild(k)}
   r1.appendChild(el('span','tfch','›'));g1.appendChild(r1);sh.appendChild(g1);
-  // 二、便利貼（便利貼模組有開時；沒開時是開發者待辦的「記一筆」，兩個都沒開就沒有這一列）
+  // 二、便利貼（便利貼模組有開時才有這一列）
   if($('stNote')&&typeof stOpen==='function'){const g=el('div','tfgrp'),r=tfRow('✎','org','便利貼','想法、連結、截圖先丟上來',()=>stOpen(true));r.id='tfNote';r.appendChild(el('span','tfch','›'));g.appendChild(r);sh.appendChild(g)}
-  else if($('dtNote')){const g=el('div','tfgrp'),r=tfRow('＋','org','記一筆','記一件事進開發者待辦（不用選專案）',()=>dtOpen(true));r.id='tfNote';r.appendChild(el('span','tfch','›'));g.appendChild(r);sh.appendChild(g)}
   // 三、原本「⋯」裡的：使用說明、設定、連線狀態
   const g3=el('div','tfgrp'),h=$('helpLink');
   if(h){const r=tfRow('?','','使用說明','這個中控台怎麼用（新分頁打開）',()=>{},'a');r.id='tfHelp';r.href=h.href;r.target='_blank';r.rel='noopener';r.appendChild(el('span','tfch','›'));g3.appendChild(r)}
@@ -111,7 +109,7 @@ function tfPaint(){
   const b=$('tfBtn'),n=$('tfBadge');if(!b||!n)return;
   const {names,t}=tfOffList(),off=names.length;
   n.hidden=!off;n.textContent=off?String(off):'';
-  b.setAttribute('aria-label','更多：離線提醒、'+($('stNote')?'便利貼':'記一筆')+'、說明、設定'+(off?'（'+off+' 個專案主企劃離線）':''));
+  b.setAttribute('aria-label','更多：離線提醒'+($('stNote')?'、便利貼':'')+'、說明、設定'+(off?'（'+off+' 個專案主企劃離線）':''));
   if(MON.at){
     if(TF.off!==null&&off>TF.off&&tfOn()){
       b.classList.remove('tfpulse');void b.offsetWidth;b.classList.add('tfpulse');

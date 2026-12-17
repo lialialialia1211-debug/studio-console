@@ -166,7 +166,7 @@ function msgNode(m){
     const go=()=>openItem(m.item);b.onclick=go;b.onkeydown=e=>{if(e.key==='Enter')go()};
     w.appendChild(b);return w;
   }
-  if(m.reply){const q=el('button','quote',(m.reply.who||'')+'：'+(m.reply.text||''));q.title='跳到被回覆的那一則';
+  if(m.reply){const q=el('button','quote');q.appendChild(el('span','',(m.reply.who||'')+'：'+(m.reply.text||'')));q.title='跳到被回覆的那一則';
     q.onclick=()=>{const t=$('msgs').querySelector('.msg[data-id="'+CSS.escape(m.reply.id)+'"]');if(t){t.scrollIntoView({block:'center'});t.classList.add('flash');setTimeout(()=>t.classList.remove('flash'),1600)}else toast('那一則在更早的訊息裡，請到「紀錄」搜尋')};b.appendChild(q)}
   if(m.text)b.appendChild(linkify(m.text));
   if(m.data&&m.data.op==='send_to_lead'&&typeof m.data.detail==='string'){  // 模組交辦：完整指令收合，預設不展開（總監 12-05）
