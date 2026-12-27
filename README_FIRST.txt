@@ -16,11 +16,11 @@ What this is
   4. Chrome or Edge.
 
 2. Download and unzip
-  1. Download console_min_<date>.zip.
+  1. Download studio-console-main.zip (on the GitHub project page: "Code" -> "Download ZIP").
   2. Right-click the zip -> "Extract All", and choose a place under Documents, e.g. Documents\Console.
-  You're on track when: there is a console_min folder inside, and opening it shows "啟動中控台.cmd" (start),
+  You're on track when: there is a studio-console-main folder inside, and opening it shows "啟動中控台.cmd" (start),
   "停止中控台.cmd" (stop), README_FIRST.txt and a console folder.
-  "This folder" below always means console_min.
+  "This folder" below always means studio-console-main.
 
 3. Start
   Double-click "啟動中控台.cmd" (Start Console).
@@ -52,13 +52,19 @@ What this is
 
 6. Stopping and next time
   Stop: double-click "停止中控台.cmd" (Stop Console), or close the black window.
+        The stop window ends with "Press any key to continue . . ."; that means it is done. Press any key to close it.
   Next time: double-click "啟動中控台.cmd" again; it starts in seconds without reinstalling.
 
 7. Uninstall (or start over)
   1. Double-click "停止中控台.cmd".
-  2. Move the whole folder (e.g. Documents\Console\console_min) to the Recycle Bin. That removes everything:
-     settings, data and job history all live inside this folder (the 資料 "data" subfolder).
-  3. Python and Claude Code are separate installs the Console never touches; remove them from Windows
+  2. Move the whole folder (e.g. Documents\Console\studio-console-main) to the Recycle Bin.
+     The Console's own settings, data and job history all live inside it (the 資料 "data" subfolder) and go with it.
+  3. A few files stay in your user folder (C:\Users\<your name>). Claude Code and GitHub CLI wrote them:
+     .claude.json and the .claude folder: Claude Code's settings, backups and sign-in, plus the conversations from
+     the jobs you ran. If you still use Claude Code, keep them; deleting them signs you out.
+     AppData\Local\GitHub CLI\device-id: only if GitHub CLI is installed.
+     Leaving them there does no harm.
+  4. Python and Claude Code are separate installs the Console never touches; remove them from Windows
      Settings -> Apps if you no longer need them.
   To reinstall: delete the folder and start again from step 2.
 

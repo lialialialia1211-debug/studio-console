@@ -15,10 +15,10 @@
   4. Chrome 或 Edge 瀏覽器。
 
 二、下載與解開
-  1. 下載壓縮檔 console_min_<日期>.zip。
+  1. 下載壓縮檔 studio-console-main.zip（GitHub 專案頁按「Code」→「Download ZIP」）。
   2. 在壓縮檔上按右鍵 →「全部解壓縮」，位置選「文件」底下，例如 文件\中控台。
-  看到什麼算對：解開後裡面有一個 console_min 資料夾，打開它，看得到「啟動中控台.cmd」「停止中控台.cmd」「先讀我.txt」和一個 console 資料夾。
-  之後說的「這個資料夾」都是指 console_min。
+  看到什麼算對：解開後裡面有一個 studio-console-main 資料夾，打開它，看得到「啟動中控台.cmd」「停止中控台.cmd」「先讀我.txt」和一個 console 資料夾。
+  之後說的「這個資料夾」都是指 studio-console-main。
 
 三、啟動
   雙擊「啟動中控台.cmd」。
@@ -46,13 +46,19 @@
 
 六、結束與下次使用
   結束：雙擊「停止中控台.cmd」，或直接關掉黑底視窗。
+        停止的視窗最後會停在英文「Press any key to continue . . .」，表示已經停好，按任意鍵就會關掉。
   下次：再雙擊「啟動中控台.cmd」，幾秒就開好，不會重裝。
 
 七、裝壞了或不想用了：移除
   1. 雙擊「停止中控台.cmd」。
-  2. 把整個資料夾（例如 文件\中控台\console_min）送進資源回收筒。這樣就移除乾淨了：
-     設定、資料、工作紀錄都只放在這個資料夾裡（資料 子資料夾）。
-  3. Python 與 Claude Code 是你自己另外裝的，中控台不會動它們；不需要的話照一般方式從 Windows「設定 → 應用程式」移除。
+  2. 把整個資料夾（例如 文件\中控台\studio-console-main）送進資源回收筒。
+     中控台自己的設定、資料、工作紀錄都在這個資料夾裡（資料 子資料夾），會一起移除。
+  3. 你的使用者資料夾（C:\Users\你的名字）裡還會留下一些檔，是 Claude Code 和 GitHub CLI 寫的：
+     .claude.json 與 .claude 資料夾：Claude Code 的設定、備份、登入資料，還有你派工作時的對話紀錄。
+     還要用 Claude Code 就不要刪，刪了要重新登入。
+     AppData\Local\GitHub CLI\device-id：電腦有裝 GitHub CLI 才會有。
+     留著不影響使用。
+  4. Python 與 Claude Code 是你自己另外裝的，中控台不會動它們；不需要的話照一般方式從 Windows「設定 → 應用程式」移除。
   想重裝：刪掉資料夾後，從「二、下載與解開」重來。
 
 安全
