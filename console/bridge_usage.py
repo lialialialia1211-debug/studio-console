@@ -74,35 +74,36 @@ def today(rows, state_path, now=None):
                 off = 0
             if off == size:
                 continue
-            with open(path, "rb") as f:
+            with open(path, "rb") as f:   # 一行一行讀：對話檔有 3 GB 的，整個讀進來再切行要用到三倍記憶體（12-28）
                 f.seek(off)
-                chunk = f.read()
-            end = chunk.rfind(b"\n") + 1   # 只讀完整的行
-            for line in chunk[:end].splitlines():
-                if b'"usage"' not in line:
-                    continue
-                try:
-                    d = json.loads(line.decode("utf-8", "replace"))
-                except ValueError:
-                    continue
-                msg = d.get("message") or {}
-                u = msg.get("usage")
-                ts = d.get("timestamp") or ""
-                if not isinstance(u, dict) or d.get("type") != "assistant" or not ts:
-                    continue
-                try:   # 這則回覆在本地時間的哪一天
-                    t = time.mktime(time.strptime(ts[:19], "%Y-%m-%dT%H:%M:%S")) - time.timezone
-                except ValueError:
-                    continue
-                if t < start:
-                    continue
-                k = (msg.get("id") or "") + (d.get("requestId") or "")
-                if k in seen:   # 同一則回覆每個內容段都會寫一次
-                    continue
-                seen.add(k)
-                p = project_of(d.get("cwd"), st["cwds"])
-                st["by"][p] = st["by"].get(p, 0.0) + points(msg.get("model"), u)
-            st["files"][path] = off + end
+                for line in f:
+                    if not line.endswith(b"\n"):
+                        break   # 還在寫的最後一行，下一輪再讀
+                    off += len(line)
+                    if b'"usage"' not in line:
+                        continue
+                    try:
+                        d = json.loads(line.decode("utf-8", "replace"))
+                    except ValueError:
+                        continue
+                    msg = d.get("message") or {}
+                    u = msg.get("usage")
+                    ts = d.get("timestamp") or ""
+                    if not isinstance(u, dict) or d.get("type") != "assistant" or not ts:
+                        continue
+                    try:   # 這則回覆在本地時間的哪一天
+                        t = time.mktime(time.strptime(ts[:19], "%Y-%m-%dT%H:%M:%S")) - time.timezone
+                    except ValueError:
+                        continue
+                    if t < start:
+                        continue
+                    k = (msg.get("id") or "") + (d.get("requestId") or "")
+                    if k in seen:   # 同一則回覆每個內容段都會寫一次
+                        continue
+                    seen.add(k)
+                    p = project_of(d.get("cwd"), st["cwds"])
+                    st["by"][p] = st["by"].get(p, 0.0) + points(msg.get("model"), u)
+            st["files"][path] = off
     st["seen"] = list(seen)[-200000:]
     tmp = state_path + ".tmp"
     with open(tmp, "w", encoding="utf-8") as f:
