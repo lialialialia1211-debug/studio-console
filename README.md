@@ -26,6 +26,15 @@ Console is a web page that runs on your own computer and puts everything that is
 - You want an AI to do the work while you only make the decisions, without reading terminal output.
 - You are not a programmer but want to direct coding agents. The author is not an engineer and uses this every day to run a small game studio with about twenty sessions.
 
+## Why it is built this way
+
+- **One window for the work.** My core starting point was a console that is as friendly as possible to a solo developer. Switching to one window to check images, another to look at code, and somewhere else to look things up is a real nuisance for me. I want to get most of my work done in a single window.
+- **Questions become cards.** When something I need to decide is asked in the middle of a chat, it is easy to miss. So it goes into "For You", where I can look at it properly. One decision is one card, not two.
+- **What needs me comes first.** The most visible spot belongs to whatever is waiting for my answer or my review. The list shows only what I have not dealt with yet, and when a newer question replaces an old one, the old one should go. Everything else sits somewhere less prominent.
+- **Keep only what is useful.** I don't want duplicate features. Similar ones get merged, and anything useless or out of date should not stay. Too much information on the screen is hard for me to read.
+- **You choose.** I let Claude Code merge code on its own. But if other people are going to use this, how far the AI may go and which model it runs should be up to them.
+- **It should work on my phone too.** When I am at the office I want to carry on from my phone, so the setup I use myself opens on both my computer and my phone. This version opens only on your own computer.
+
 ## What it is not (yet)
 
 This is the **minimal version**: decision cards, review cards, chat, and jobs. The fuller console the author uses has more (such as duties that wake a session at set times); those parts are not in this release. The page itself works on a phone: at phone width the layout rearranges and long sections fold away. A few extra tabs are visible but unfinished, and you can ignore them.
@@ -127,6 +136,15 @@ This version bundles no third-party code. It can optionally use Pillow (MIT-CMU)
 - 你同時開兩個以上的 Claude Code，時間都花在視窗之間切換。
 - 你想讓 AI 做事、自己只做決定，不想讀終端機的輸出。
 - 你不是工程師，但想指揮寫程式的 AI。作者自己不是工程師，每天用這套帶二十個左右的工作經營一間小型遊戲工作室。
+
+## 為什麼這樣設計
+
+- **一個視窗做完**：我最核心的出發點，是做一個對單人開發者最友善的中控台，一下要切去看算圖，一下要切去看程式，一下又要去外面找資料，對我來說非常麻煩，我希望大部分的工作在同一個視窗裡就能完成。
+- **問題做成卡片**：要我決定的事，直接在對話裡問很容易漏掉，所以要放進「待我處理」讓我仔細看，一個決定就一張卡，不要拆成兩張。
+- **先看到要回的**：最顯眼的位置，要留給等我回、等我審的東西，待處理只列我還沒處理的，問題已經被新的取代了，舊的就要撤掉，剩下的放到比較不顯眼的地方。
+- **只留有用的**：我不要重複的功能，相近的就合併，沒有用的、過時的不要留著，畫面上訊息太多，我讀起來很吃力。
+- **讓你自己選**：我自己會讓 Claude Code 直接合併程式，但這套要給別人用，AI 可以做到哪一步、要用哪個模型，就應該讓用的人自己決定。
+- **手機也要能用**：我去公司也想用手機接著用，所以我自己用的那套電腦和手機都能開，這一版只開在你自己的電腦上。
 
 ## 這一版還沒有的
 
