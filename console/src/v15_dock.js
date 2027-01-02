@@ -21,6 +21,7 @@
     };
     return b;
   }
+  if(SR15)window.v15Mic=mic15;   // 12-22：對話欄第二窗（v56）用同一顆「說」
   // 對話輸入框旁邊加「說」（手機與電腦都有）
   const cin=$('input'),csend=$('send');
   if(cin&&csend&&SR15)csend.parentNode.insertBefore(mic15(()=>cin,'mic15'),csend);
@@ -35,7 +36,7 @@
 
   let target=null,tkey='',sticky=false;const drafts=new Map();
   const SEL='textarea,input:not([type]),input[type=text],input[type=search]';
-  const ours=f=>f&&f.matches&&f.matches(SEL)&&f.id!=='input'&&f.id!=='dk15ta'&&!f.closest('#dock15')&&!f.closest('.composer')&&!f.disabled;
+  const ours=f=>f&&f.matches&&f.matches(SEL)&&f.id!=='input'&&f.id!=='dk15ta'&&!f.closest('#dock15')&&!f.closest('.composer')&&!f.closest('.ci-bar')&&!f.disabled;   // 圈一下重畫那格在大圖裡，輸入列會被大圖蓋住，所以自己打字
   const nameOf=f=>f.getAttribute('aria-label')||f.placeholder||'留言';
   const keyOf=f=>(S&&S.p||'')+'|'+(S&&S.sel||'')+'|'+nameOf(f)+'|'+[...document.querySelectorAll(SEL)].filter(x=>nameOf(x)===nameOf(f)&&ours(x)).indexOf(f);
   const grow=()=>{ta.style.height='auto';ta.style.height=Math.min(ta.scrollHeight,132)+'px';place()};
@@ -95,7 +96,8 @@
       const had=document.activeElement===ta;target=null;
       if(again){bind(again,had)}else if(!had)unbind();
     }
-    const p=primary();
+    // 便利貼框開著時不預設指到待處理那張卡的留言格：不然收起鍵盤後，輸入列會悄悄換成在寫那張卡（12-22）
+    const st=$('stP'),p=st&&!st.hidden?null:primary();
     document.querySelectorAll('.dk-hide').forEach(x=>{if(x!==p)x.classList.remove('dk-hide')});
     if(p){p.classList.add('dk-hide');   // 這一格已經搬到下面的輸入列，上面那個重複的收起來，把位置讓給內容
       sticky=true;if(!target||(document.activeElement!==ta&&target!==p&&!target.closest('#tDetail')))bind(p,false);else if(dock.hidden)bind(target,false)}

@@ -1,0 +1,152 @@
+
+/* v59（12-25 本人 03:02 選「可以，照這樣換上」）：視覺細節，只有字級、行距、對比、對齊，版面不動。
+   定稿與目標圖：director\work\中控台調整_1224\視覺細節\。
+   只在電腦版寬度、外觀選「原本的」時生效（他看過的是這一種）；深色、淺色主題與蘋果風、手機版照舊。
+   :not(#_) 沒有對應的元素，只是讓這一層穩穩蓋過前面各版的規則，不必每條寫強制。
+   字級：14 輔助／16 內文／18 區塊標題／20 題目／24 大標；清單標題維持 14.5，總覽最右一欄維持 13（只有 238 寬，放大會多截字）。 */
+@media (min-width:900px){
+  /* 共用 */
+  html:not(#_):not([data-theme]):not([data-layout]){--faint:#8b95a5; --vd-t1:#e8eaef; --vd-t2:#a0a8b6; --vd-t3:#8b95a5; --vd-line:#1c2129; --vd-ctl:#2a313c; --vd-ctl2:#3a4352; --vd-raise:#1f242d; --vd-hover:#171b22}
+  html:not(#_):not([data-theme]):not([data-layout]){font-variant-numeric:tabular-nums}
+  html:not(#_):not([data-theme]):not([data-layout]) body{font-size:16px;line-height:1.5;letter-spacing:.01em}
+  html:not(#_):not([data-theme]):not([data-layout]) button,html:not(#_):not([data-theme]):not([data-layout]) input,html:not(#_):not([data-theme]):not([data-layout]) textarea,html:not(#_):not([data-theme]):not([data-layout]) select{letter-spacing:inherit;font-variant-numeric:inherit}
+  html:not(#_):not([data-theme]):not([data-layout]) ::-webkit-scrollbar{width:8px;height:8px}
+  html:not(#_):not([data-theme]):not([data-layout]) ::-webkit-scrollbar-thumb{background:#2a313c;border:2px solid transparent;background-clip:content-box;border-radius:4px}
+  html:not(#_):not([data-theme]):not([data-layout]) ::-webkit-scrollbar-thumb:hover{background:#4a5466;background-clip:content-box}
+  html:not(#_):not([data-theme]):not([data-layout]) .n{font-size:14px;line-height:calc(20px*var(--k,1));min-width:20px;padding:0 4px}
+  html:not(#_):not([data-theme]):not([data-layout]) .n.late{color:#240c08}
+  html:not(#_):not([data-theme]):not([data-layout]) .mic12,html:not(#_):not([data-theme]):not([data-layout]) .mic15{font-size:14px;line-height:calc(20px*var(--k,1));padding:0 8px}
+  html:not(#_):not([data-theme]):not([data-layout]) .mic12{margin-left:8px}
+  /* 分頁列 */
+  html:not(#_):not([data-theme]):not([data-layout]) .tabs{gap:4px}
+  html:not(#_):not([data-theme]):not([data-layout]) .tabs .tab,html:not(#_):not([data-theme]):not([data-layout]) .tabs .v49sys{font-size:16px;line-height:calc(28px*var(--k,1));padding:4px 16px}
+  html:not(#_):not([data-theme]):not([data-layout]) .tabs .tab.on{outline:1px solid var(--vd-ctl2);outline-offset:-1px}
+  html:not(#_):not([data-theme]):not([data-layout]) .tabs .n{margin-left:8px}
+  /* 里程碑兩條 */
+  html:not(#_):not([data-theme]):not([data-layout]) #v9ms .v9msh{padding:8px 20px;gap:12px}
+  html:not(#_):not([data-theme]):not([data-layout]) #v9ms .v9msh>*{font-size:14px;line-height:calc(20px*var(--k,1))}
+  html:not(#_):not([data-theme]):not([data-layout]) #v10pn{padding:8px 20px;gap:8px 12px}
+  html:not(#_):not([data-theme]):not([data-layout]) #v10pn>*,html:not(#_):not([data-theme]):not([data-layout]) #v10pn .v32sum>*{font-size:14px;line-height:calc(20px*var(--k,1))}
+  html:not(#_):not([data-theme]):not([data-layout]) #v10pn .v32tg{line-height:calc(22px*var(--k,1));padding:0 8px;border-color:var(--vd-ctl)}
+  /* 待我處理清單 */
+  html:not(#_):not([data-theme]):not([data-layout]) aside#tList{padding:16px 8px;gap:4px;border-right-color:var(--vd-line)}
+  html:not(#_):not([data-theme]):not([data-layout]) #tList .lh{padding:0 12px;margin:0 0 8px}
+  html:not(#_):not([data-theme]):not([data-layout]) #tList .lh b{font-size:18px;line-height:calc(24px*var(--k,1));letter-spacing:.02em}
+  html:not(#_):not([data-theme]):not([data-layout]) #tList .tfilter{padding:0 12px 12px;gap:8px}
+  html:not(#_):not([data-theme]):not([data-layout]) #tList .chipb{font-size:14px;line-height:calc(22px*var(--k,1));padding:4px 8px;border-radius:6px;border-color:var(--vd-ctl)}
+  html:not(#_):not([data-theme]):not([data-layout]) #tList .chipb.on{background:var(--vd-raise);border-color:var(--vd-ctl2);color:var(--vd-t1)}
+  html:not(#_):not([data-theme]):not([data-layout]) #tList .entry{padding:12px;gap:4px;border-radius:10px}
+  html:not(#_):not([data-theme]):not([data-layout]) #tList .entry .l1{gap:8px}
+  html:not(#_):not([data-theme]):not([data-layout]) #tList .entry .t{font-size:14.5px;line-height:calc(22px*var(--k,1));text-wrap:pretty}
+  html:not(#_):not([data-theme]):not([data-layout]) #tList .entry .tag{font-size:13px;line-height:calc(24px*var(--k,1));padding:0 8px;border-radius:6px}
+  html:not(#_):not([data-theme]):not([data-layout]) #tList .entry .l2{font-size:13px;line-height:calc(20px*var(--k,1));color:var(--vd-t3)}
+  html:not(#_):not([data-theme]):not([data-layout]) #tList .entry:hover{background:var(--vd-hover)}
+  html:not(#_):not([data-theme]):not([data-layout]) #tList .entry.on{background:var(--vd-raise);outline:1px solid var(--vd-ctl2);outline-offset:-1px}
+  /* 卡片標頭 */
+  html:not(#_):not([data-theme]):not([data-layout]) #tDetail .tag{font-size:14px;line-height:calc(22px*var(--k,1));padding:0 8px;border-radius:6px}
+  html:not(#_):not([data-theme]):not([data-layout]) #tDetail .tag.proj{gap:4px}
+  html:not(#_):not([data-theme]):not([data-layout]) #tDetail .when{font-size:14px;line-height:calc(20px*var(--k,1));color:var(--vd-t3)}
+  /* 決定題 */
+  html:not(#_):not([data-theme]):not([data-layout]) #tDetail .item-head{gap:8px;margin-bottom:12px}
+  html:not(#_):not([data-theme]):not([data-layout]) #tDetail .item-head h2{font-size:24px;line-height:calc(32px*var(--k,1));letter-spacing:.02em;text-wrap:balance}
+  html:not(#_):not([data-theme]):not([data-layout]) #tDetail .ask .ctx{font-size:16px;line-height:calc(26px*var(--k,1));padding:12px 16px;margin:0 0 16px;color:#b3bac6;max-width:656px}
+  html:not(#_):not([data-theme]):not([data-layout]) #tDetail .ask .q{font-size:20px;line-height:calc(32px*var(--k,1));margin:8px 0 16px}
+  html:not(#_):not([data-theme]):not([data-layout]) #tDetail .opts{gap:12px;margin-bottom:16px}
+  html:not(#_):not([data-theme]):not([data-layout]) #tDetail .opt{font-size:16px;line-height:calc(24px*var(--k,1));padding:12px 20px;min-height:56px;border-color:var(--vd-ctl)}
+  html:not(#_):not([data-theme]):not([data-layout]) #tDetail .opt>*{font-size:16px;line-height:calc(24px*var(--k,1))}
+  html:not(#_):not([data-theme]):not([data-layout]) #tDetail .ask textarea{font-size:16px;line-height:calc(24px*var(--k,1));padding:12px 16px}
+  html:not(#_):not([data-theme]):not([data-layout]) #tDetail .foot .btn{font-size:16px;line-height:calc(24px*var(--k,1));padding:4px 16px;min-height:40px}
+  html:not(#_):not([data-theme]):not([data-layout]) #tDetail .state{font-size:14px;line-height:calc(20px*var(--k,1))}
+  /* 文件卡外框（文件本身不動） */
+  html:not(#_):not([data-theme]):not([data-layout]) .docwrap>.doctop{padding:12px 16px;gap:8px}
+  html:not(#_):not([data-theme]):not([data-layout]) .docwrap>.doctop h2{font-size:18px;line-height:calc(24px*var(--k,1));letter-spacing:.02em;text-wrap:balance}
+  html:not(#_):not([data-theme]):not([data-layout]) .docwrap>.doctop+.doctop{background:#101318;color:#c3c8d1}
+  html:not(#_):not([data-theme]):not([data-layout]) .docwrap>.doctop+.doctop,html:not(#_):not([data-theme]):not([data-layout]) .docwrap>.doctop+.doctop>*{font-size:16px;line-height:calc(24px*var(--k,1))}
+  html:not(#_):not([data-theme]):not([data-layout]) .docwrap>.docfoot{padding:12px 16px;gap:8px}
+  html:not(#_):not([data-theme]):not([data-layout]) .docwrap>.docfoot input{font-size:16px;line-height:calc(24px*var(--k,1));height:40px;min-height:40px;padding:0 12px;border-radius:6px}
+  html:not(#_):not([data-theme]):not([data-layout]) .docwrap>.docfoot .btn{font-size:16px;line-height:calc(24px*var(--k,1));padding:4px 16px;min-height:40px}
+  html:not(#_):not([data-theme]):not([data-layout]) .docwrap>.docfoot .mic12{margin-left:0}
+  /* 聊天欄 */
+  html:not(#_):not([data-theme]):not([data-layout]) #v8who{padding:12px 16px;gap:12px}
+  html:not(#_):not([data-theme]):not([data-layout]) #v8nm{font-size:16px;line-height:calc(24px*var(--k,1))}
+  html:not(#_):not([data-theme]):not([data-layout]) #v8st{font-size:14px;line-height:calc(20px*var(--k,1));gap:8px}
+  html:not(#_):not([data-theme]):not([data-layout]) #v8av{font-size:14px;line-height:calc(20px*var(--k,1))}
+  html:not(#_):not([data-theme]):not([data-layout]) #v19sub{gap:8px}
+  html:not(#_):not([data-theme]):not([data-layout]) #v19sub .mini{font-size:14px;line-height:calc(22px*var(--k,1));padding:4px 12px}
+  html:not(#_):not([data-theme]):not([data-layout]) #rcBar{padding:4px 16px 8px;gap:8px;align-items:center}
+  html:not(#_):not([data-theme]):not([data-layout]) #rcBar .rct{font-size:14px;line-height:calc(20px*var(--k,1))}
+  html:not(#_):not([data-theme]):not([data-layout]) #rcBtn{font-size:14px;line-height:calc(22px*var(--k,1));padding:0 12px;border-color:var(--vd-ctl2)}
+  html:not(#_):not([data-theme]):not([data-layout]) #msgs{padding:16px 16px 12px;gap:16px}
+  html:not(#_):not([data-theme]):not([data-layout]) #msgs .day{font-size:14px;line-height:calc(20px*var(--k,1))}
+  html:not(#_):not([data-theme]):not([data-layout]) #msgs .msg .meta,html:not(#_):not([data-theme]):not([data-layout]) #msgs .msg .meta *{font-size:14px;line-height:calc(20px*var(--k,1))}
+  html:not(#_):not([data-theme]):not([data-layout]) #msgs .msg .meta{gap:8px}
+  html:not(#_):not([data-theme]):not([data-layout]) #msgs .msg:not(.sys)>.bubble{font-size:16px;line-height:calc(26px*var(--k,1));padding:12px 16px}
+  html:not(#_):not([data-theme]):not([data-layout]) #msgs .msg.lead:not(.sys)>.bubble{border-radius:4px 12px 12px 12px}
+  html:not(#_):not([data-theme]):not([data-layout]) #msgs .msg.boss:not(.sys)>.bubble{border-radius:12px 4px 12px 12px}
+  html:not(#_):not([data-theme]):not([data-layout]) #msgs .msg.pin{margin:0}
+  html:not(#_):not([data-theme]):not([data-layout]) #msgs .msg.pin>.bubble{padding:12px 16px;gap:12px}
+  html:not(#_):not([data-theme]):not([data-layout]) #msgs .msg.pin>.bubble span{font-size:16px;line-height:calc(24px*var(--k,1))}
+  html:not(#_):not([data-theme]):not([data-layout]) #msgs .msg.pin>.bubble em{font-size:14px;line-height:calc(20px*var(--k,1))}
+  html:not(#_):not([data-theme]):not([data-layout]) #msgs .msg.sys:not(.pin){padding:4px 8px}
+  html:not(#_):not([data-theme]):not([data-layout]) #msgs .msg.sys:not(.pin),html:not(#_):not([data-theme]):not([data-layout]) #msgs .msg.sys:not(.pin) *{font-size:14px;line-height:calc(20px*var(--k,1))}
+  html:not(#_):not([data-theme]):not([data-layout]) #msgs .msg.nudge,html:not(#_):not([data-theme]):not([data-layout]) #msgs .msg.nudge *{color:var(--vd-t3);opacity:1}
+  html:not(#_):not([data-theme]):not([data-layout]) .composer{padding:12px 16px;gap:8px}
+  html:not(#_):not([data-theme]):not([data-layout]) .composer textarea{font-size:16px;line-height:calc(26px*var(--k,1));padding:8px 16px;border-color:var(--vd-ctl)}
+  html:not(#_):not([data-theme]):not([data-layout]) .composer #send{font-size:16px;line-height:calc(24px*var(--k,1));height:44px;min-height:44px;padding:0 20px}
+  html:not(#_):not([data-theme]):not([data-layout]) .chat .hint{font-size:14px;line-height:calc(20px*var(--k,1));padding:0 16px 8px}
+  html:not(#_):not([data-theme]):not([data-layout]) #rcBar>i{margin:0;align-self:center}
+  /* 總覽 */
+  html:not(#_):not([data-theme]):not([data-layout]) .v8home.v49{padding:16px 36px 40px}
+  html:not(#_):not([data-theme]):not([data-layout]) .v49box{padding:16px 36px 28px}
+  html:not(#_):not([data-theme]):not([data-layout]) .v49sec{margin-bottom:16px}
+  html:not(#_):not([data-theme]):not([data-layout]) .v49sec>.hd{padding:12px 16px 8px;gap:8px 12px}
+  html:not(#_):not([data-theme]):not([data-layout]) .v49sec>.hd h2{font-size:18px;line-height:calc(24px*var(--k,1));letter-spacing:.02em}
+  html:not(#_):not([data-theme]):not([data-layout]) .v49sec>.hd .big{font-size:24px;line-height:calc(24px*var(--k,1))}
+  html:not(#_):not([data-theme]):not([data-layout]) .v49sec>.hd .sub,html:not(#_):not([data-theme]):not([data-layout]) .v49sec>.hd .go{font-size:14px;line-height:calc(20px*var(--k,1))}
+  html:not(#_):not([data-theme]):not([data-layout]) .v49todo .chips{padding:0 16px 12px;gap:8px}
+  html:not(#_):not([data-theme]):not([data-layout]) .v49todo .chip{font-size:14px;line-height:calc(22px*var(--k,1));padding:0 12px}
+  html:not(#_):not([data-theme]):not([data-layout]) .v49todo .chip b{font-size:14px;line-height:calc(22px*var(--k,1))}
+  html:not(#_):not([data-theme]):not([data-layout]) .v49it{font-size:16px;line-height:calc(24px*var(--k,1));padding:8px 16px;gap:12px}
+  html:not(#_):not([data-theme]):not([data-layout]) .v49it .t,html:not(#_):not([data-theme]):not([data-layout]) .v49it .chev{font-size:16px;line-height:calc(24px*var(--k,1))}
+  html:not(#_):not([data-theme]):not([data-layout]) .v49it .tag{font-size:14px;line-height:calc(22px*var(--k,1));padding:0 8px;border-radius:6px;border-color:transparent}
+  html:not(#_):not([data-theme]):not([data-layout]) .v49it .m{font-size:14px;line-height:calc(20px*var(--k,1))}
+  html:not(#_):not([data-theme]):not([data-layout]) .v49p{padding:12px 16px;gap:4px 12px}
+  html:not(#_):not([data-theme]):not([data-layout]) .v49p .nm,html:not(#_):not([data-theme]):not([data-layout]) .v49p .nm b,html:not(#_):not([data-theme]):not([data-layout]) .v49p .wait{font-size:16px;line-height:calc(24px*var(--k,1))}
+  html:not(#_):not([data-theme]):not([data-layout]) .v49p .nm small,html:not(#_):not([data-theme]):not([data-layout]) .v49p .ms .l{font-size:14px;line-height:calc(20px*var(--k,1))}
+  html:not(#_):not([data-theme]):not([data-layout]) .v49p .who{font-size:13px;line-height:calc(20px*var(--k,1));letter-spacing:0}
+  html:not(#_):not([data-theme]):not([data-layout]) .v49p .ms .bar{background:#232a35}
+  html:not(#_):not([data-theme]):not([data-layout]) .v49row>summary,html:not(#_):not([data-theme]):not([data-layout]) button.v49row{padding:8px 16px;gap:12px}
+  html:not(#_):not([data-theme]):not([data-layout]) .v49row .t,html:not(#_):not([data-theme]):not([data-layout]) .v49row .chev{font-size:16px;line-height:calc(24px*var(--k,1))}
+  html:not(#_):not([data-theme]):not([data-layout]) .v49row .k,html:not(#_):not([data-theme]):not([data-layout]) .v49row .mv,html:not(#_):not([data-theme]):not([data-layout]) .v49row .w{font-size:14px;line-height:calc(20px*var(--k,1))}
+  html:not(#_):not([data-theme]):not([data-layout]) .v49row .mv{padding:0 8px}
+  html:not(#_):not([data-theme]):not([data-layout]) .v49foot{padding:4px 0;gap:4px 12px}
+  html:not(#_):not([data-theme]):not([data-layout]) .v49foot,html:not(#_):not([data-theme]):not([data-layout]) .v49foot *{font-size:14px;line-height:calc(20px*var(--k,1))}
+}
+/* 頂列字變大會多佔約 85 寬：視窗夠寬才套，窄的照舊，免得換行或擠掉右邊的按鈕 */
+@media (min-width:1900px){
+  /* 頂列 */
+  html:not(#_):not([data-theme]):not([data-layout]) .top{gap:8px;padding:4px 16px;min-height:52px}
+  html:not(#_):not([data-theme]):not([data-layout]) .top .brand{font-size:16px;line-height:calc(24px*var(--k,1));letter-spacing:.04em}
+  html:not(#_):not([data-theme]):not([data-layout]) .top .proj{padding:0 12px;height:36px;border-radius:18px}
+  html:not(#_):not([data-theme]):not([data-layout]) .top .proj .tfn{font-size:16px;line-height:calc(24px*var(--k,1))}
+  html:not(#_):not([data-theme]):not([data-layout]) .top .proj.on{border-color:var(--vd-ctl2)}
+  html:not(#_):not([data-theme]):not([data-layout]) .top .pb b,html:not(#_):not([data-theme]):not([data-layout]) .top .pb i{font-size:14px;line-height:calc(20px*var(--k,1));font-weight:700;min-width:20px;text-align:center}
+  html:not(#_):not([data-theme]):not([data-layout]) .top .pb b{padding:0 4px}
+  html:not(#_):not([data-theme]):not([data-layout]) .top .pb i{padding:0 8px}
+  html:not(#_):not([data-theme]):not([data-layout]) .top .mini{font-size:14px;line-height:calc(22px*var(--k,1));padding:4px 12px}
+  html:not(#_):not([data-theme]):not([data-layout]) .top .mini *{font-size:14px;line-height:calc(22px*var(--k,1))}
+  html:not(#_):not([data-theme]):not([data-layout]) .top .conn{gap:8px}
+  html:not(#_):not([data-theme]):not([data-layout]) .top .conn,html:not(#_):not([data-theme]):not([data-layout]) .top .conn *{font-size:14px;line-height:calc(20px*var(--k,1))}
+}
+/* 對話裡回答過、撤回的卡：上面題目一行、下面答案寫完整（每種外觀都一樣） */
+@media (min-width:900px){
+  html:not(#_):not(#_) #msgs .msg.sys.pin.csoff>.bubble{flex-direction:column;align-items:stretch;justify-content:flex-start;gap:4px}
+  html:not(#_):not(#_) #msgs .msg.sys.pin.csoff>.bubble span{display:block;flex:none;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  html:not(#_):not(#_) #msgs .msg.sys.pin.csoff>.bubble em{flex:none;max-width:none;white-space:normal;overflow:visible;overflow-wrap:anywhere}
+}
+/* 視窗矮（1512 筆電）時決定題的留言框縮矮，免得下緣被送出鈕那列蓋到（12-25 總監） */
+@media (min-width:900px) and (max-height:819px){
+  html:not(#_):not([data-theme]):not([data-layout]) #tDetail .ask>textarea{height:48px;min-height:48px;padding:10px 16px;vertical-align:middle}
+  html:not(#_):not([data-theme]):not([data-layout]) #tDetail .ask.txt>textarea:has(+.mic12){width:calc(100% - 60px)!important}
+  html:not(#_):not([data-theme]):not([data-layout]) #tDetail .ask.txt>.foot{padding:8px 0 12px;margin-top:4px}
+}

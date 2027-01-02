@@ -1,9 +1,7 @@
 // v39（12-05 總監派）：一鍵定位。
 // 1. 網址認得專案＋分頁＋卡片：#p=專案&t=分頁&i=卡片id（只有 #p= 的舊連結照舊）。換分頁、開卡片時網址跟著改，重新整理或貼連結回到同一個位置。
-//    分頁用頁面裡的代號：todo（待我處理）、log（紀錄）、data（規格書）、home（總覽）、play（試玩）、mod_code（程式）…；手機在對話時是 chat。
-// 2. 程式分頁（mod_code）從總覽「協作」區的連結開（v46_collab.js）。
-// 3. 任務監控裡「等你決定」的工作：點了開到它在等的那張卡（tasks.json 的 waiting_item，console_show.py 寫）。
-// 4. 專案卡、專案列：那個專案有待處理就停在「待我處理」，沒有就照舊（總監首頁照舊進總覽）。手機同樣。
+//    分頁用頁面裡的代號：todo（待我處理）、log（紀錄）、docs（規格書）、assets（美術資產）、home（總覽）、play（試玩）…；手機在對話時是 chat。
+// 2. 專案卡、專案列：那個專案有待處理就停在「待我處理」，沒有就照舊（總監首頁照舊進總覽）。手機同樣。
 const JP={want:null};
 function jpParse(h){const q=new URLSearchParams(String(h||'').replace(/^#/,''));return {p:q.get('p')||'',t:q.get('t')||'',i:q.get('i')||''}}
 function jpTab(t){if(isMobile())setMode(t);else if(t!=='chat')setTab(t)}
@@ -21,7 +19,8 @@ function jpTick(){
     if(byId(w.i))go(true);else if(typeof itemEnsure==='function')itemEnsure(w.i).then(go);else go(false);return}
   if(w.pend){JP.want=null;if(entries().length)jpTab('todo');return}
   if(w.t){
-    // 12-05 總監：分頁代號可以不帶 mod_（t=code＝程式分頁）；不認得的代號（模組清單到了還是沒有；清單拿不到最多等 4 秒）就退回預設：有待處理停待我處理，否則留在原本的分頁，網址改回實際分頁
+    // 12-05 總監：分頁代號可以不帶 mod_（t=keys＝金鑰分頁）；不認得的代號（模組清單到了還是沒有；清單拿不到最多等 4 秒）就退回預設：有待處理停待我處理，否則留在原本的分頁，網址改回實際分頁
+    if(w.t==='data')w.t='docs';   // 12-25 以前的網址把規格書、美術資產都寫成 data
     const has=k=>k==='chat'||!!document.querySelector('.tab[data-tab="'+k+'"]');
     if(!has(w.t)&&has('mod_'+w.t))w.t='mod_'+w.t;
     if(!has(w.t)){if(!MD.list.length&&Date.now()-(w.t0||0)<4000)return;   // 模組清單還沒到才等
@@ -42,7 +41,7 @@ function jpProj(path){   // 專案卡、專案列：有待處理就停在待我�
 let jpT=0;
 function jpHash(){clearTimeout(jpT);jpT=setTimeout(()=>{
   if(JP.want||!S||!S.p)return;
-  const m=$('app').dataset.m,t=(isMobile()&&m==='chat')?'chat':(S.tab||'');let i='';
+  const m=$('app').dataset.m,t=(isMobile()&&m==='chat')?'chat':(viewNow()||'');let i='';   // 12-25：規格書、美術資產共用 data 面板，網址要寫各自的代號，重新整理才回得來
   if(t==='todo'&&S.sel&&String(S.sel).startsWith('i:')&&(!isMobile()||S.mOpen))i=S.sel.slice(2);
   if(t==='log'&&S.logMode==='done'&&S.doneOpen&&String(S.doneSel||'').startsWith('i:'))i=S.doneSel.slice(2);
   const h='#p='+encodeURIComponent(S.p)+(t?'&t='+encodeURIComponent(t):'')+(i?'&i='+encodeURIComponent(i):'');
@@ -61,11 +60,4 @@ addEventListener('hashchange',()=>{const w=jpParse(location.hash);if(w.t||w.i)jp
   const bar=$('projs');if(bar)bar.addEventListener('click',e=>{const b=e.target.closest('.proj');if(!b||!b.dataset.p||!bar.contains(b))return;e.stopPropagation();jpProj(b.dataset.p)},true);
   const sel=$('projSel');if(sel)sel.onchange=()=>jpProj(sel.value);
 },300)}
-// ---- 任務監控：「等你決定」連到那張卡 ----
-{const a=monCard;monCard=function(s,t){const c=a(s,t);
-  if(t&&t.state==='waiting_zhi'&&t.waiting_item){
-    const go=e=>{if(e)e.stopPropagation();monClose();jpGo({p:s.p.path,i:t.waiting_item})};
-    const b=el('button','btn monask','打開那張卡');b.type='button';b.onclick=go;c.appendChild(b);
-    c.classList.add('jpgo');c.title='點了打開它在等你決定的那張卡';c.onclick=go}
-  return c}}
-document.head.appendChild(el('style','','.moncard.jpgo{cursor:pointer}'));
+

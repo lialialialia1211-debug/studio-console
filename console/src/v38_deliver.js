@@ -15,7 +15,7 @@ async function dvWake(btn){
   setTimeout(dvLoad,3000);setTimeout(dvLoad,15000);
 }
 function dvItems(){return DV.p===S.p&&DV.d&&DV.d.items||{}}
-function dvShort(via){return /續接/.test(via||'')?'續接一輪送進那一格（它關著）':'直接送進那一格（監看斷了）'}
+function dvShort(via){return /直接叫醒/.test(via||'')?'一分鐘沒人收，已直接叫醒那一格':/續接/.test(via||'')?'續接一輪送進那一格（它關著）':'直接送進那一格（監看斷了）'}
 const receipts38=receipts;
 receipts=function(){receipts38();const it=dvItems();
   for(const n of S.bossNodes||[]){const x=it[String(n.o)];if(!x)continue;
@@ -28,7 +28,7 @@ receipts=function(){receipts38();const it=dvItems();
 const v8Paint38=v8Paint;
 v8Paint=function(){v8Paint38();const st=$('v8st');if(!st||st.hidden||!S.p)return;
   if(!(DV.p===S.p&&DV.d&&DV.d.on===true))return;// 投遞沒開（預設關，總監 12-05）就不說會直接送，維持原本的字
-  const s=(typeof monSum==='function'&&typeof PROJ!=='undefined'&&PROJ&&MON.d[S.p])?monSum(PROJ):null;if(!s||s.online)return;
+  const s=(typeof monSum==='function'&&typeof PROJ!=='undefined'&&PROJ&&MON.d[S.p])?monSum(PROJ):null;if(!s||s.online||s.deaf)return;
   const it=Object.values(dvItems()),bad=it.filter(x=>x.state==='failed'||x.state==='unsure').length;
   st.textContent='';st.appendChild(el('i'));
   st.appendChild(document.createTextNode(s.aliveAgo==null?'這一格沒有掛監看；你送的話 25 秒沒人讀，中控台會直接送進去':

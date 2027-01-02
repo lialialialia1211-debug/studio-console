@@ -201,6 +201,8 @@ def check(pane, new, me=()):
         if console_config.pane_backend() == "jobs":
             return "這台用工作頁（pane_backend=jobs），沒有常駐的 AI 格子，這裡不能換模型；要換模型請在工作頁開工作時選", None
         return "這台的 AI 格子不是用 Herdr 開的（pane_backend=%s），這裡不能換模型" % console_config.pane_backend(), None
+    if str(pane).startswith("bridge:") or pane in console_config.moved_panes():
+        return "這一格已經搬到橋樑，換模型請到橋樑頁", None
     ns = no_swap()
     if pane in ns:
         return "這格不能自己換自己（%s %s：換到一半會把下指令的那格關掉）" % (ns[pane], pane), None
@@ -235,12 +237,19 @@ def start(pane, new, by):
 
 
 # ---------------- 頁面的格子清單（GET /__console/總監/panes） ----------------
-_COST = {}  # 對話紀錄檔 -> {"day","off","pts","seen"}：只讀新增的部分
+_COST = {}  # 對話編號 -> {"day","off":{檔案:讀到哪},"pts","seen"}：只讀新增的部分
 USAGE_DIR = os.path.join(os.path.expanduser("~"), "Tools", "claude_usage")
 
 
+def _file_id(path):
+    """這個路徑實際是哪個檔。各帳號的 projects 可能是同一個資料夾（捷徑），同一個檔會從好幾個路徑找到。"""
+    st = os.stat(path)
+    return (st.st_dev, st.st_ino) if st.st_ino else os.path.normcase(os.path.realpath(path))
+
+
 def _today_points(sid):
-    """這段對話今天花的點數（算法同首頁「今天各專案」：claude_usage/usage_by_project.points）。"""
+    """這段對話今天花的點數（算法同首頁「今天各專案」：claude_usage/usage_by_project.points）。
+    12-26：同一個檔只讀一次、同一則回覆只算一次。以前每個帳號資料夾各算一遍再加總，多算成 3 倍以上。"""
     if not sid or _cfg.pane_backend() == "jobs":   # 12-10 OSS-1：工作頁模式（開源最小版沒有 claude_usage）不算、也不 import
         return None
     if USAGE_DIR not in sys.path:
@@ -249,38 +258,44 @@ def _today_points(sid):
     import glob
     day = time.strftime("%Y-%m-%d")
     start = time.mktime(time.strptime(day, "%Y-%m-%d"))
-    total, found = 0.0, False
+    files = {}
     for d in config_dirs():
-        for path in glob.glob(os.path.join(d, "projects", "*", "%s.jsonl" % sid)):
-            found = True
-            c = _COST.get(path)
-            if not c or c["day"] != day or os.path.getsize(path) < c["off"]:
-                c = _COST[path] = {"day": day, "off": 0, "pts": 0.0, "seen": set()}
-            with open(path, "rb") as f:
-                f.seek(c["off"])
-                for raw in f:
-                    if not raw.endswith(b"\n"):
-                        break  # 還在寫的最後一行下次再讀
-                    c["off"] += len(raw)
-                    if b'"usage"' not in raw:
-                        continue
-                    try:
-                        x = json.loads(raw.decode("utf-8", "replace"))
-                    except ValueError:
-                        continue
-                    m = x.get("message") or {}
-                    u, ts = m.get("usage"), x.get("timestamp") or ""
-                    if x.get("type") != "assistant" or not isinstance(u, dict) or not ts:
-                        continue
-                    if time.mktime(time.strptime(ts[:19], "%Y-%m-%dT%H:%M:%S")) - time.timezone < start:
-                        continue
-                    k = (m.get("id") or "") + (x.get("requestId") or "")
-                    if k in c["seen"]:
-                        continue
-                    c["seen"].add(k)
-                    c["pts"] += points(m.get("model"), u)
-            total += c["pts"]
-    return round(total, 1) if found else None
+        for path in glob.glob(os.path.join(glob.escape(d), "projects", "*", "%s.jsonl" % sid)):
+            files.setdefault(_file_id(path), path)
+    if not files:
+        return None
+    c = _COST.get(sid)
+    if not c or c["day"] != day:
+        c = _COST[sid] = {"day": day, "off": {}, "pts": 0.0, "seen": set()}
+    for fid, path in files.items():
+        off = c["off"].get(fid, 0)
+        if os.path.getsize(path) < off:
+            off = 0   # 檔變短＝重寫過，從頭讀；算過的回覆記在 seen，不會再算一次
+        with open(path, "rb") as f:
+            f.seek(off)
+            for raw in f:
+                if not raw.endswith(b"\n"):
+                    break  # 還在寫的最後一行下次再讀
+                off += len(raw)
+                c["off"][fid] = off
+                if b'"usage"' not in raw:
+                    continue
+                try:
+                    x = json.loads(raw.decode("utf-8", "replace"))
+                except ValueError:
+                    continue
+                m = x.get("message") or {}
+                u, ts = m.get("usage"), x.get("timestamp") or ""
+                if x.get("type") != "assistant" or not isinstance(u, dict) or not ts:
+                    continue
+                if time.mktime(time.strptime(ts[:19], "%Y-%m-%dT%H:%M:%S")) - time.timezone < start:
+                    continue
+                k = (m.get("id") or "") + (x.get("requestId") or "")
+                if k in c["seen"]:
+                    continue
+                c["seen"].add(k)
+                c["pts"] += points(m.get("model"), u)
+    return round(c["pts"], 1)
 
 
 def _effort(r):
@@ -326,7 +341,10 @@ def overview():
         raise ValueError("roster.js 讀不到各格狀態（結束碼 %d）：%s" % (r.returncode, r.stderr.decode("utf-8", "replace")[:160].strip()))
     roster = {x["pane"]: x for x in json.loads(r.stdout.decode("utf-8", "replace") or "[]")}
     rows = []
+    moved = _cfg.moved_panes()
     for pane, ro in roles.items():
+        if pane in moved:   # 搬到橋樑的格由下面 moved_rows 列，不算兩次
+            continue
         st = (roster.get(pane) or {}).get("status") or "not running"
         lp = live.get(pane) or {}
         if st == "not running" and lp.get("agent") != "claude":
@@ -338,12 +356,17 @@ def overview():
                      "account": ro.get("account") or "", "model": ro.get("model") or "", "state": state,
                      "points": _POINTS.get((reg.get(pane) or {}).get("sessionId")),
                      "blocked": "這格不能自己換自己" if pane in no_swap() else ""})
+    more, bad = H.moved_rows()   # 12-22 一格一格搬：已經搬到橋樑的格一起列；換模型在橋樑頁
+    rows += [{"pane": r["pane"], "label": r["label"], "project": names.get(r["project"], r["project"]), "identity": r["identity"],
+              "account": r["account"], "model": r["model"], "state": r["state"], "points": None, "effort": _effort(r),
+              "blocked": "這一格已經搬到橋樑，換模型請到橋樑頁"} for r in more]
     lead_sort(rows, roles)
     _refresh_points([(reg.get(x["pane"]) or {}).get("sessionId") for x in rows])
     job = load_json(JOB, None)
     if job and job.get("state") == "running" and not running_job():
         job.update(state="failed", error=job.get("error") or "換模型的程式中途結束了（沒有寫完進度）")
-    return {"panes": rows, "models": models(), "model_custom": _cfg.model_custom_ok(), "job": job, "at": L.now_ts(), "points_at": _PT["at"], "points_busy": _PT["busy"]}
+    return {"panes": rows, "models": models(), "model_custom": _cfg.model_custom_ok(), "job": job, "at": L.now_ts(), "points_at": _PT["at"], "points_busy": _PT["busy"],
+            **({"bridge_error": bad} if bad else {})}
 
 
 RE_PANE = re.compile(r"w[0-9A-Za-z]+:p[0-9A-Za-z]+")

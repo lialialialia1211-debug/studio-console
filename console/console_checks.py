@@ -6,6 +6,7 @@ console_show.py 與 console_asset.py 在動手前呼叫這裡的函式；不合�
 import os
 import re
 import sys
+from urllib.parse import unquote
 
 # 站內文件連結：沒寫主機、或主機是自己的網站／本機
 _LINK = re.compile(r"(?:https?://([^/\s]+))?(/?[^\s\"'<>（）()，。；、]*\.html?)(?=$|[\s，。；、）)\"'<>?#])")
@@ -45,6 +46,39 @@ def check_doc_is_html(doc):
         sys.exit(
             "沒有送出。--doc 只收網頁格式（.html）：%s\n"
             "給 %s 看的報告一律做成網頁，不給純文字或 Markdown 檔。請先轉成 HTML 再送。" % (doc, _owner()))
+
+
+def check_doc_exists(project, doc):
+    """規則：送出去的文件，檔案要真的在（12-27 總監：網址多寫一層專案名照樣送出，點開是 404）。
+    ? 和 # 後面不算；指到資料夾就看裡面的 index.html。回傳那個檔的路徑；別人網站的網址對不了檔，回 None。"""
+    import console_lib as L
+    raw = doc.replace("\\", "/")
+    path, tail = re.match(r"([^?#]*)(.*)", raw, re.S).groups()
+    m = re.match(r"https?://([^/]+)(/.*|$)", path)
+    if m or path.startswith("//"):
+        host = m.group(1) if m else ""
+        if not (host.endswith(_OWN_HOSTS[0]) or host.startswith(_OWN_HOSTS[1])):
+            return None
+        path = m.group(2) or "/"
+    elif not path.startswith("/"):
+        path = "/%s/%s" % (project, path)
+    parts = [x for x in unquote(path).split("/") if x and x != "."]
+
+    def find(ps):
+        p = os.path.join(L.remote_root(), *ps)
+        if os.path.isdir(p):
+            p = os.path.join(p, "index.html")
+        return p, ".." not in ps and os.path.isfile(p)
+
+    p, there = find(parts)
+    if there:
+        return p
+    own = [x for x in project.split("/") if x]
+    n = len(own)
+    hint = "請先把檔案放好，或改成對的網址再送。"
+    if n and parts[:n * 2] == own * 2 and find(parts[n:])[1]:
+        hint = "專案名多寫了一層。正確的寫法：--doc %s" % ("/".join(parts[n * 2:]) + tail)
+    sys.exit("沒有送出。--doc 指到的檔案不在這台電腦上：%s\n找過的位置：%s\n%s" % (doc, os.path.normpath(p), hint))
 
 
 def check_asset_is_final(status):

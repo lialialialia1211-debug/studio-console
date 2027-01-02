@@ -1,6 +1,6 @@
 /* v40（12-05）：試玩除錯面板。只在有數值表的專案（.v37row 那些）出現；沒開時畫面跟原本一樣 */
 #v8ver .v40b.on{border-color:var(--boss);color:var(--boss)}
-@media (min-width:900px){.v8play .v37row.v40on>.v37p{display:none}.v8play.v40wide{grid-template-columns:minmax(0,1fr)}.v8play.v40wide>.qa{display:none}}   /* 電腦：開著時取代數值欄；手機數值欄照舊在遊戲下方 */
+@media (min-width:900px){.v8play .v37row.v40on>.v37p{display:none}}   /* 電腦：開著時取代數值欄；手機數值欄照舊在遊戲下方 */
 .v40p{width:380px;flex:none;display:flex;flex-direction:column;border:1px solid var(--line);border-left:0;border-radius:0 var(--radius) var(--radius) 0;background:var(--panel);min-height:0;overflow:hidden;color:var(--text)}
 .v40p[hidden]{display:none}
 .v40h{flex:none;padding:12px 14px 10px;border-bottom:1px solid var(--line)}
@@ -81,6 +81,7 @@
   .v40p.v40dr:not(.v40op){height:auto}
   .v40p.v40dr:not(.v40op) .v40h{border-bottom:0;padding-top:2px}
   .v40p.v40dr.v40op{top:50%}
+  .v8play:has(.v37row.v40on){padding-bottom:60vh}   /* 12-26：下面的回饋區拿掉後這一頁太短，收鍵盤時捲動頂到底、頁首一收一放，「收合」鈕會在手指下移開；除錯面板開著時下面留空 */
   .v40r{grid-template-columns:1fr 84px 26px;padding-right:12px}
   .v40r input{width:84px}
   body.pfson .v40p.v40dr{display:none}

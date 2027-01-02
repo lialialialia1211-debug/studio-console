@@ -76,6 +76,7 @@ document.addEventListener('keydown',e=>{
   else if(e.key==='0'){e.preventDefault();vwFit()}else if(e.key==='1'){e.preventDefault();vwSet(1)}
 });
 addEventListener('resize',()=>{if(V.root)vwFit()});
+addEventListener('vvsync',()=>{if(V.root&&CI.on)vwFit()});
 
 // ======================= v5：聊天——貼圖與附檔、連結、回覆、長訊息收合、送出鍵 =======================
 const CH={files:[],reply:null,limit:300,lines:[]};
@@ -119,7 +120,7 @@ async function send(){
   const urls=[];let ok=true;
   for(const f of CH.files){const r=await uploadImg(f,'chat');if(!r){ok=false;break}urls.push(r.url)}
   if(ok){
-    const r=await post('say',{text,images:urls,reply:CH.reply});
+    const r=await post('say',{text:(typeof playTag==='function'?playTag():'')+text,images:urls,reply:CH.reply});
     if(r){input.value='';fit();CH.files=[];CH.reply=null;chatExtra()}else ok=false;
   }
   if(!ok)toast('沒送出去。打好的字和附件都還在，請再按一次「送出」。');

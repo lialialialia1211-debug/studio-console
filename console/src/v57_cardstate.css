@@ -1,0 +1,17 @@
+
+/* v57（12-22）：撤回、回答過的卡 */
+.msg.sys.pin.csoff .bubble,html[data-theme] .msg.sys.pin.csoff .bubble{color:var(--muted);background:transparent;border-color:var(--line);box-shadow:none}
+.msg.sys.pin.csoff .bubble em,html[data-theme] .msg.sys.pin.csoff .bubble em{color:var(--muted);flex:0 1 auto;max-width:58%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.csban{display:flex;flex-wrap:wrap;align-items:center;gap:4px 12px;padding:12px 16px;margin:0 0 14px;border-radius:12px;border:1px solid var(--line2);background:var(--panel2);color:var(--text)}
+.csban b{font-size:17px;flex:1 1 100%;overflow-wrap:anywhere}
+.csban span{flex:1 1 auto;color:var(--muted);font-size:14px;overflow-wrap:anywhere}
+.csban.x{border-color:var(--no);background:color-mix(in srgb,var(--no) 14%,var(--panel))}
+.csban.ok{border-color:var(--ok);background:color-mix(in srgb,var(--ok) 12%,var(--panel))}
+.csban .btn{min-height:44px}
+/* 唯讀的選項：純列表，不像按鈕 */
+.ro .opts{display:block;margin:4px 0 12px;padding:0}
+.ro .opts .opt,html[data-theme] .ro .opts .opt{display:block;width:auto;min-height:0;margin:0;padding:5px 0 5px 20px;position:relative;border:0;border-radius:0;background:none;box-shadow:none;color:var(--muted);font-weight:400;text-align:left;cursor:default;transform:none}
+.ro .opts .opt::before{content:'・';position:absolute;left:4px;border:0;background:none}
+.ro .opts .opt.on,html[data-theme] .ro .opts .opt.on{color:var(--text);font-weight:700}
+.ro .opts .opt.on::before{content:'✓';left:0;color:var(--ok)}
+.ro .opts .opt .mark{margin-left:10px;color:var(--ok);font-size:13px;font-weight:400}

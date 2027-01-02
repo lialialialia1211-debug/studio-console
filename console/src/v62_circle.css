@@ -1,0 +1,14 @@
+/* v62（12-25）：看大圖時「圈一下重畫」 */
+/* 手機鍵盤出來時，大圖縮到鍵盤上面，輸入格才看得到 */
+@media (max-width:899px){.vw.ci{top:var(--vvt,0px);bottom:auto;height:var(--vvh,100%)}}
+.ci-go{border-color:var(--boss);color:var(--boss)}
+.ci-ink{position:absolute;touch-action:none;cursor:crosshair;z-index:2}
+.vw.ci .vw-nav,.vw.ci .vw-bar .mini:not(.ci-go):not([data-a=x]){display:none}
+.ci-bar{flex:none;padding:8px 12px calc(12px + env(safe-area-inset-bottom));background:#11141a;border-top:1px solid var(--line)}
+.ci-tip{text-align:center;color:#d9dce3;font-size:14px;padding:0 0 8px}
+.ci-row{display:flex;gap:8px;max-width:900px;margin:0 auto}
+.ci-row input{flex:1;min-width:0;min-height:44px;border-radius:var(--radius);border:1px solid var(--line2);background:#0b0c10;color:#fff;padding:0 14px;font:inherit;font-size:16px;outline:0}
+.ci-row input:focus{border-color:var(--boss)}
+.ci-row .btn{flex:none;min-height:44px}
+.ci-row .mic15{height:44px}
+@media (max-width:600px){.ci-row{flex-wrap:wrap}.ci-row input{order:-1;flex:1 1 100%}.ci-row .btn{flex:1}}

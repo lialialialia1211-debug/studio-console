@@ -4,3 +4,4 @@
 .v50none{color:var(--muted);font-size:13px;margin-top:6px}
 .v50g{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:0 24px}
 .v50a{margin:0 0 4px}
+.v50pj{color:var(--muted);font-size:13px;margin-top:10px;line-height:1.6}

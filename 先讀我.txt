@@ -53,7 +53,7 @@
   1. 雙擊「停止中控台.cmd」。
   2. 把整個資料夾（例如 文件\中控台\studio-console-main）送進資源回收筒。
      中控台自己的設定、資料、工作紀錄都在這個資料夾裡（資料 子資料夾），會一起移除。
-  3. 你的使用者資料夾（C:\Users\你的名字）裡還會留下一些檔，是 Claude Code 和 GitHub CLI 寫的：
+  3. 你的使用者資料夾（C:\Users\<你的名字>）裡還會留下一些檔，是 Claude Code 和 GitHub CLI 寫的：
      .claude.json 與 .claude 資料夾：Claude Code 的設定、備份、登入資料，還有你派工作時的對話紀錄。
      還要用 Claude Code 就不要刪，刪了要重新登入。
      AppData\Local\GitHub CLI\device-id：電腦有裝 GitHub CLI 才會有。

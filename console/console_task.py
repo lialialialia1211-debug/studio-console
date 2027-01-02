@@ -42,6 +42,16 @@
     console_task.py mine [--pane 格號]   列出所有專案裡交給這一格（預設：這一格自己的 HERDR_PANE_ID）還沒結案的工作。
     migrate [--alias 對照.json] [--dry-run]   舊資料補欄位：標題裡「（你 MM-DD HH:MM）」補 said.at（對得到唯一一則本人訊息才補 chat_id）、
           owner 照對照表補 pane；對不上的不猜、不動。
+你交辦的事（2027-01-02）：本人講的話自動列成一筆「還沒人接」（state＝unclaimed，console_asks.py 每分鐘掃）。接手三種寫法：
+    update <id> --owner 誰 --pane 格號 --note "怎麼做"     直接接那一筆（沒寫誰做就記主企劃）
+    open "標題" --msg 編號 …                              那則話還沒人接就接那一筆，不會多一筆；已經有人接了才另開一件
+    skip <id> --why "原因"                                這句不用做（本人在頁面看得到，可以改回要做）
+    split <id> --part "標題 | 誰做 | 格號 | 原話片段" --part …   一則話拆成幾件（後三格可以不寫；原話片段要照抄）
+    hold <id> --quote "本人說先等等的那句話"                停著，不催不標紅；update <id> --state doing 恢復
+    steps <id> --step "做第一段" --step "本人:看並排" --step …    設步驟，「本人:」開頭的要本人打勾；不帶 --step 就印出現在的步驟
+    step <id> --note "進度"                               現在這一步做完、往下一步；停在等本人打勾時會被擋（打勾只有本人在中控台按才算）
+                                                         送打勾卡：console_show.py … --options "可以" "退回，再改" --task <id> --tick-option "可以"
+    review-list [專案]／<專案> review <訊息編號> --none 或 --add "漏掉的原話片段"      便利貼判讀格複查漏件
 歸檔：結案時整筆寫一行進 data\\tasks_archive\\YYYY-MM.jsonl（只追加、永久留著）；寫成功才記 archived_at。
       結案超過 24 小時、而且已經歸檔的，才從 tasks.json 拿掉（歸檔寫不進去就留在 tasks.json，下次再試）。
       同一筆之後又有變動（例如驗收確認）就再追加一行，讀的時候同一個 id 以最後一行為準。
@@ -59,11 +69,11 @@ import console_lib as L
 from console_config import owner_name as _owner  # 12-04 C4：本人的稱呼讀設定
 import console_config as _cfg  # noqa: E402  12-10 OSS：工作頁模式判斷
 
-STATES = ("doing", "waiting_zhi", "blocked", "done", "replied", "todo", "scheduled")  # todo：開發者待辦還沒交出去（不催、不進任務監控）  # replied：本人已回覆，等這格接手（伺服器回答當下設；console_nudge 每分鐘補救，12-08）
+STATES = ("doing", "waiting_zhi", "blocked", "done", "replied", "todo", "scheduled", "unclaimed", "hold")  # unclaimed：本人講的、還沒人接（console_asks.py 列入）  # todo：開發者待辦還沒交出去（不催、不進任務監控）  # replied：本人已回覆，等這格接手（伺服器回答當下設；console_nudge 每分鐘補救，12-08）
 OPEN_STATES = ("doing", "waiting_zhi", "blocked", "scheduled")  # 指令列 open／update 可以設的（scheduled＝排定，12-07 交辦清單）
 KINDS = ("改程式", "改規格", "兩者都改", "不用改")  # 12-04 P7：試玩回饋交辦的工作，主企劃標明怎麼處理
 STATE_ZH = {"todo": "未交辦", "doing": "進行中", "waiting_zhi": "等你", "blocked": "卡住", "done": "已完成", "replied": _owner() + " 已回覆，等這格接手",
-            "scheduled": "排定"}
+            "scheduled": "排定", "unclaimed": "還沒人接", "hold": "停著"}
 RESULT_KINDS = ("提交", "合併", "檔案", "網址", "截圖")
 NOTES_MAX = 50
 ARCHIVE_DIR = "tasks_archive"
@@ -173,10 +183,10 @@ def assign(project, tid, to_project, owner="", by="", sig=None):
                 dtasks.append(t)
                 L.write_json(os.path.join(dst, "tasks.json"), dtasks)
             L.write_json(os.path.join(src, "tasks.json"), tasks)
-            who = "" if owner in ("主企劃", L.lead_name(to_project)) else "（負責：%s；請轉給它）" % owner
+            who = "" if owner in ("主企劃", L.lead_name(to_project)) or L.window_for(dst, task=t) != dst else "（負責：%s；請轉給它）" % owner
             # 12-05 總監：身分照實標。指令列（各格、測試）呼叫沒帶 by＝本機，不冒用本人的名字
             who_by = by or "local"
-            L.append_line(dst, "chat.jsonl", {"id": L.new_id("m"), "at": now, "from": "boss", "who": who_by, "by": "", "kind": "chat", "auto": True,
+            L.append_window(dst, task=t, rec={"id": L.new_id("m"), "at": now, "from": "boss", "who": who_by, "by": "", "kind": "chat", "auto": True,
                 "text": "〔開發者待辦〕%s 交辦：%s%s\n已開工作 %s（專案頁最上面的任務）。進度用 python console_task.py %s update %s --note \"進度\"；做完用 done。"
                         % ("本機指令" if who_by == "local" else who_by, t["title"], who, tid, to_project, tid),
                 "data": {"task": tid, "op": "dev_todo_assign", "owner": owner}, **({"auth": "local"} if who_by in ("local", "本機") else {"auth": "cf", "cf_sig": "ok"})})
@@ -193,7 +203,7 @@ class _Null:
 
 def record_done(project, t):
     """開發者待辦那一筆結案：在該專案對話寫一行（紀錄頁查得到）。"""
-    L.append_line(L.data_dir(project), "chat.jsonl", {"id": L.new_id("s"), "at": L.now_ts(), "from": "system", "who": "系統", "kind": "dev_todo_done",
+    L.append_window(L.data_dir(project), task=t, rec={"id": L.new_id("s"), "at": L.now_ts(), "from": "system", "who": "系統", "kind": "dev_todo_done",
         "text": "〔開發者待辦〕已完成：%s%s（工作 %s，%s）。這一行是系統自動寫的。" % (
             t.get("title") or "", "；" + t["note"] if t.get("note") and t.get("note") != "剛交辦" else "", t.get("id"),
             # 12-05 總監：沒交辦過的不寫「主企劃 交辦」；交辦過的寫實際交給誰
@@ -642,7 +652,8 @@ def close_item(data, iid, why, at):
     it.update(status="closed", closed_at=at, closed_by="本人按掉交辦", closed_note=str(why)[:200], updated=at)
     if was == "answered":
         it["closed_after_answer"] = True
-    L.write_json(os.path.join(data, "items", iid + ".json"), it)
+    home = L.item_data(data, iid) or data   # 12-22：卡可能在第二窗的資料夾
+    L.write_json(os.path.join(home, "items", iid + ".json"), it)
     return True
 
 
@@ -650,25 +661,25 @@ def close_linked_open(data, tid, at):
     """工作結案時（12-08 本人選「做這三項」）：用 --task 連到這件工作、還沒回（status＝open）的卡一律撤回。
     已回答、已撤回的不動。回撤掉的卡號清單。呼叫端已拿著 DataLock。"""
     out = []
-    d = os.path.join(data, "items")
-    try:
-        names = sorted(os.listdir(d))
-    except OSError:
-        return out
-    for n in names:
-        if not n.endswith(".json"):
+    for d in [os.path.join(x, "items") for x in [data] + [s for _, s in L.split_windows(data)]]:   # 12-22：第二窗送的卡也算
+        try:
+            names = sorted(os.listdir(d))
+        except OSError:
             continue
-        it = read_item(data, n[:-5])
-        if not it or it.get("task") != tid or it.get("status") != "open":
-            continue
-        it.update(status="closed", closed_at=at, closed_by="工作結案自動撤回", closed_note="工作 %s 已結案，這張卡還沒回，自動撤回" % tid, updated=at)
-        L.write_json(os.path.join(d, n), it)
-        out.append(n[:-5])
+        for n in names:
+            if not n.endswith(".json"):
+                continue
+            it = read_item(data, n[:-5])
+            if not it or it.get("task") != tid or it.get("status") != "open":
+                continue
+            it.update(status="closed", closed_at=at, closed_by="工作結案自動撤回", closed_note="工作 %s 已結案，這張卡還沒回，自動撤回" % tid, updated=at)
+            L.write_json(os.path.join(d, n), it)
+            out.append(n[:-5])
     return out
 
 
-def _sys_line(data, text, tid, op, at, **extra):
-    L.append_line(data, "chat.jsonl", {"id": L.new_id("s"), "at": at, "from": "system", "who": "系統", "kind": "task_" + op,
+def _sys_line(data, text, tid, op, at, task=None, **extra):
+    L.append_window(data, task=task, rec={"id": L.new_id("s"), "at": at, "from": "system", "who": "系統", "kind": "task_" + op,
                                        "text": text + "這一行是系統自動寫的。", "data": dict({"task": tid, "op": "task_" + op}, **extra)})
 
 
@@ -684,7 +695,7 @@ def boss_close(data, tasks, t, how, who, at):
     add_note(t, "%s 按了「%s」，結案%s" % (who, BOSS_HOW[how], "；那張卡已撤回" if closed else ""), at)
     t.update(state="done", closed_at=at, updated_at=at, done_by=who, boss_closed=how)
     _sys_line(data, "〔交辦〕%s 按了「%s」：%s（工作 %s）%s。" % (who, BOSS_HOW[how], " ".join(str(t.get("title") or "").split())[:80], t.get("id"),
-              "，對應的卡 %s 已撤回" % iid if closed else ""), t.get("id"), "boss_" + how, at, item=iid if closed else "")
+              "，對應的卡 %s 已撤回" % iid if closed else ""), t.get("id"), "boss_" + how, at, task=t, item=iid if closed else "")
     return {"closed_item": iid if closed else ""}
 
 
@@ -720,8 +731,8 @@ def boss_move(project, tid, to_project, who):
             L.write_json(os.path.join(src, "tasks.json"), [x for x in tasks if x is not t])
             title = " ".join(str(t.get("title") or "").split())[:80]
             _sys_line(src, "〔交辦〕%s 把「%s」（工作 %s）移到別的專案%s。" % (who, title, tid, "，對應的卡 %s 已撤回" % iid if closed else ""),
-                      tid, "boss_move", at, item=iid if closed else "")
-            _sys_line(dst, "〔交辦〕%s 把「%s」（工作 %s）從別的專案移過來，還是在等你。" % (who, title, tid), tid, "boss_move_in", at)
+                      tid, "boss_move", at, task=t, item=iid if closed else "")
+            _sys_line(dst, "〔交辦〕%s 把「%s」（工作 %s）從別的專案移過來，還是在等你。" % (who, title, tid), tid, "boss_move_in", at, task=t)
     return t
 
 def all_projects():
@@ -807,6 +818,8 @@ def private_projects(r=None):
         panes = by.get(_norm(p["path"]), []) + by.get(str(p.get("name") or ""), [])
         if panes and not any(pane_ok(x, r) for x in panes):
             out.add(_norm(p["path"]))
+    # 12-22：對話欄第二窗（split 子項）是上層專案那一頁的一部分：一律不外顯，不管那一筆有沒有標 quote_private
+    out |= {_norm(p["path"]) for p in sp if "split" in p}
     return sorted(out)
 
 
@@ -879,17 +892,33 @@ def read_item(data, iid):
     if not isinstance(iid, str) or not re.fullmatch(r"[\w.-]+", iid):
         return None
     try:
-        with open(os.path.join(data, "items", iid + ".json"), encoding="utf-8") as f:
+        p = os.path.join(data, "items", iid + ".json")
+        if not os.path.isfile(p):   # 12-22：第二窗那一格送的卡存在它自己的資料夾
+            p = os.path.join(L.item_data(data, iid) or data, "items", iid + ".json")
+        with open(p, encoding="utf-8") as f:
             it = json.load(f)
     except (OSError, ValueError):
         return None
     return it if isinstance(it, dict) else None
 
 
+OLD_REPLY_MIN = 10   # 分鐘。回答和改回等你差不到這麼久：可能是那一格還不知道就改了，當成新回覆
+
+
+def old_reply(t, iid, it):
+    """等你的工作還連著答過的舊卡：是不是早就收過的舊回覆。要兩個都成立才算，其他都當新的（寧可多記、不能漏）：
+    伺服器回答當下已記過這張卡（replied_item），而且比改回等你早 OLD_REPLY_MIN 分鐘以上。"""
+    if t.get("replied_item") != iid:
+        return False
+    a, w = _ts(it.get("answered_at")), _ts(t.get("waiting_since") or t.get("updated_at"))
+    return bool(a and w) and (w - a).total_seconds() >= OLD_REPLY_MIN * 60
+
+
 def sync_replied(data, tasks, now_iso=None):
     """任務在等的那張卡（waiting_item）本人已回答：等你→「已回覆，等這格接手」，回答寫進進度。
     伺服器回答當下已會改 state（沒寫回答內容），這裡補內容，也補救伺服器沒改到的（例如之後又被改回等你）。
-    每張卡只同步一次（記在 synced_item），之後有人刻意改回等你就不再動。不結案。回傳改到的 [(工作, 卡, 回答)]。"""
+    每張卡只同步一次（記在 synced_item），之後有人刻意改回等你就不再動。不結案。回傳改到的 [(工作, 卡, 回答)]。
+    12-31（本人同意）：改回等你以前就答過、伺服器當下也記過的舊回覆不再記、不改狀態（old_reply）。"""
     now_iso = now_iso or L.now_ts()
     out = []
     for t in tasks:
@@ -902,6 +931,8 @@ def sync_replied(data, tasks, now_iso=None):
             continue
         it = read_item(data, iid)
         if not it or it.get("status") != "answered":
+            continue
+        if t.get("state") == "waiting_zhi" and old_reply(t, iid, it):
             continue
         ans = answer_text(it)
         if t.get("state") == "waiting_zhi":
@@ -969,7 +1000,7 @@ def digest_due(data, tasks, now=None, dry=False):
         pass
     out = []
     for t in tasks:
-        if not isinstance(t, dict) or t.get("state") in ("done", "scheduled"):
+        if not isinstance(t, dict) or t.get("state") in ("done", "scheduled", "unclaimed", "hold"):   # unclaimed：還沒人接的另外催一次，不進每日清單
             continue
         d = _ts(t.get("updated_at")) or _ts(t.get("opened_at"))
         if d and now - d.timestamp() > DIGEST_STALE_H * 3600:
@@ -1059,6 +1090,12 @@ def migrate(project, alias=None, dry=False):
     return rep
 
 
+def asked(t):
+    """本人按了「問一下進度」、之後還沒更新過的：在 mine 那一行最後標出來。"""
+    a, u = _ts(t.get("asked_at")), _ts(t.get("updated_at")) or _ts(t.get("opened_at"))
+    return "\t在問進度（%s）" % str(t["asked_at"])[5:16].replace("T", " ") if a and (not u or a > u) else ""
+
+
 def main_mine(argv):
     ap = argparse.ArgumentParser(prog="console_task.py mine", description="列出交給這一格、還沒結案的工作（所有專案）")
     ap.add_argument("--pane", default=os.environ.get("HERDR_PANE_ID", ""))
@@ -1070,11 +1107,43 @@ def main_mine(argv):
         print("%s 手上沒有還沒結案的工作" % a.pane)
     for p, t in rows:
         print("%s\t%s\t%s\t%s\t更新於 %s\t預計 %s\t%s" % (p, t.get("id"), STATE_ZH.get(t.get("state"), t.get("state")), t.get("title"),
-                                                     ago(t.get("updated_at")), t.get("eta") or "-", t.get("note") or ""))
+                                                     ago(t.get("updated_at")), t.get("eta") or "-", (t.get("note") or "") + asked(t)))
+
+
+class _Say:
+    """console_asks 丟的 TaskError 印成一句話就結束。（這支當主程式跑時是 __main__，那邊的 TaskError 是另一份類別，所以看名字）"""
+
+    def __enter__(self):
+        return self
+
+    def __exit__(self, kind, e, tb):
+        if kind is not None and kind.__name__ == "TaskError":
+            sys.exit(str(e))
+        return False
+
+
+def main_review_list(projects):
+    """印待複查的幾則；沒指定專案就印全部給看的專案。"""
+    import console_asks
+    n = 0
+    for p in projects or [p["path"] for p in L.site_projects() if not p.get("archived") and console_asks.may_review(p["path"])]:
+        with _Say():
+            rows = console_asks.review_list(p)
+        for r in rows:
+            n += 1
+            print("【%s】%s　%s\n原話：%s" % (r["project"], r["msg"], tkmd(r["at"]), r["text"]))
+            for i, t, st, told in r["rows"]:
+                print("  已列：%s　%s（%s）" % (i, t, st))
+                for x in told:
+                    print("      %s" % x)
+            print("  寫回：python console_task.py %s review %s --none　或　--add \"漏掉的那一段原話\"（可重複）\n" % (r["project"], r["msg"]))
+    print("待複查 %d 則" % n)
 
 
 def main():
     L.utf8_stdout()
+    if sys.argv[1:] == ["review-list"]:
+        return main_review_list([])
     if sys.argv[1:2] == ["mine"]:
         return main_mine(sys.argv[2:])
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
@@ -1111,6 +1180,30 @@ def main():
         d.add_argument("--note")
         d.add_argument("--kind", choices=KINDS)
         d.add_argument("--result", action="append", default=[])
+    sk = sub.add_parser("skip", help="本人講的這句不用做（自動列入的那幾筆）")
+    sk.add_argument("id")
+    sk.add_argument("--why", required=True, help="為什麼不用做（本人看得到）")
+    sp = sub.add_parser("split", help="本人的一則話拆成幾件")
+    sp.add_argument("id")
+    sp.add_argument("--part", action="append", default=[], help="標題 | 誰做 | 格號 | 原話片段（後三格可以不寫）；可重複")
+    hd = sub.add_parser("hold", help="本人說先等等：停著，不催不標紅")
+    hd.add_argument("id")
+    hd.add_argument("--quote", required=True, help="本人說先等等的那句話")
+    ss = sub.add_parser("steps", help="設步驟；「本人:」開頭的要本人打勾")
+    ss.add_argument("id")
+    ss.add_argument("--step", action="append", default=[])
+    st = sub.add_parser("step", help="現在這一步做完、往下一步")
+    st.add_argument("id")
+    st.add_argument("--note", default="", help="這一步做了什麼；沒填結果時，打勾卡上寫這句")
+    st.add_argument("--result", action="append", default=[], help="結果在哪，種類:值 或 種類:值 | 說明；可重複（停到打勾以後就不能改）")
+    bk = sub.add_parser("back", help="本人在卡上回過話、還沒打勾：把這一步收回重做")
+    bk.add_argument("id")
+    bk.add_argument("--why", required=True)
+    sub.add_parser("review-list", help="待複查的幾則（便利貼判讀格）")
+    rv = sub.add_parser("review", help="寫回複查結果")
+    rv.add_argument("msg")
+    rv.add_argument("--none", action="store_true", help="看過了，沒有漏")
+    rv.add_argument("--add", action="append", default=[], help="漏掉的那一段原話（照抄）；可重複")
     v = sub.add_parser("verify", help="回報已驗（不是確認；綠勾只收本人網頁登入按的確認）")
     v.add_argument("id")
     v.add_argument("--by", default="", help="自己填的名字，畫面標「自稱」；不填用這一格的格號")
@@ -1133,6 +1226,16 @@ def main():
     a = ap.parse_args()
     if a.cmd == "close":
         a.cmd = "done"
+    if a.cmd == "review-list":
+        return main_review_list([a.project])
+    if a.cmd == "review":
+        if a.none == bool(a.add):
+            sys.exit("--none（沒有漏）和 --add（漏掉的原話）要擇一")
+        import console_asks
+        with _Say():
+            ids = console_asks.review(a.project, a.msg, a.add, L.now_ts())
+        print("%s：已複查，%s" % (a.msg, "新增 %d 件還沒人接：%s" % (len(ids), "、".join(ids)) if ids else "沒有漏"))
+        return
     if a.cmd == "migrate":
         alias = {}
         if a.alias:
@@ -1222,8 +1325,16 @@ def main():
                 t["after"] = a.after
             if due_v:
                 set_due(t, due_v)
+            row = None
+            if a.msg and any(isinstance(x, dict) and x.get("state") == "unclaimed" and x.get("msg") == a.msg for x in tasks):
+                import console_asks
+                row = console_asks.take_open(tasks, t, now)   # 01-02：那則話有「還沒人接」的那一筆就接那一筆
+                console_asks.ensure(row, now)
+            if row is None:
+                tasks.append(t)
+            else:
+                t = row
             mark_waiting(t, now)
-            tasks.append(t)
             out = t["id"]
         elif a.cmd == "update":
             t = find(tasks, a.id)
@@ -1253,6 +1364,25 @@ def main():
                 return
             if t.get("state") == "todo" and a.state is None:
                 sys.exit("這筆還在開發者待辦、沒交辦；要交辦用 assign <id> --to 專案")
+            was_new = t.get("state") == "unclaimed"
+            stuck = False
+            if t.get("steps") or t.get("hold") or t.get("ask"):   # 01-02：停在等本人打勾的，格子不能自己改成做中
+                import console_asks
+                with _Say():
+                    later = []
+                    console_asks.ensure(t, now)
+                    if console_asks.settle(a.project, data, [t], now, later):   # 本人剛在卡上回了：先套上，這次的 update 請再跑一次
+                        L.write_json(path, tasks)
+                        console_asks.flush(later)
+                        sys.exit("%s 剛在卡上回了，或步驟剛停到等打勾，已經套上（現在：%s）。看過再跑一次" % (_owner(), STATE_ZH.get(t["state"], t["state"])))
+                    if a.state is not None:
+                        if t.get("state") == "hold":
+                            a.state = console_asks.resume(t, a.state)
+                        if a.state != "waiting_zhi":
+                            console_asks.guard(t, "改成" + STATE_ZH.get(a.state, a.state))
+                    if (a.title is not None and a.title.strip()) or results:   # 等他打勾時，他看到的東西不能變
+                        console_asks.guard(t, "改標題或結果（只能寫進度 --note；要改就等他回，他可以退回）")
+                stuck = console_asks.waiting_step(t) is not None
             if a.title is not None and a.title.strip():
                 t["title"] = " ".join(a.title.split())
             if a.after and not after_known(data, tasks, a.after):
@@ -1273,8 +1403,13 @@ def main():
                     sys.exit(str(e))
             if a.owner is not None and is_owner(a.owner) and a.state is None:
                 t["state"] = "waiting_zhi"
-            elif t.get("state") == "replied" and a.state is None:  # 這格接手了：回到進行中
+            elif t.get("state") == "replied" and a.state is None and not stuck:  # 這格接手了：回到進行中（停在等打勾的不算，要再送卡）
                 t["state"] = "doing"
+            if stuck:
+                console_asks.after_update(data, t)
+            if was_new:   # 01-02：對「還沒人接」的那一筆下 update 就是接手
+                import console_asks
+                console_asks.claim(a.project, t, now)
             if t.get("state") == "scheduled" and not (t.get("start_at") or t.get("after")):
                 sys.exit("排定要配 --start 時間或 --after 前一件的 id")
             if due_v is not None:
@@ -1282,6 +1417,39 @@ def main():
             mark_waiting(t, now)
             t["updated_at"] = now
             out = "%s：%s" % (t["id"], STATE_ZH.get(t["state"], t["state"]))
+        elif a.cmd in ("split", "hold", "steps", "step", "back"):
+            import console_asks
+            t = find(tasks, a.id)
+            with _Say():
+                later = []
+                console_asks.ensure(t, now)
+                if t.get("steps") and console_asks.settle(a.project, data, [t], now, later):
+                    L.write_json(path, tasks)
+                    console_asks.flush(later)
+                    sys.exit("%s 剛在卡上回了，或步驟剛停到等打勾，已經套上（現在：%s）。看過再跑一次" % (_owner(), STATE_ZH.get(t["state"], t["state"])))
+                if a.cmd == "split":
+                    out = "拆成 %d 件：%s" % (len(a.part), "、".join(console_asks.split(a.project, data, tasks, t, a.part, now)))
+                elif a.cmd == "hold":
+                    console_asks.hold(data, tasks, t, a.quote, now)
+                    out = "%s：停著" % t["id"]
+                elif a.cmd == "back":
+                    out = "%s：%s" % (t["id"], console_asks.back(data, t, a.why, now))
+                elif a.cmd == "step":
+                    out = "%s：%s" % (t["id"], console_asks.step(data, t, a.note, now, results))
+                else:
+                    if a.step:
+                        console_asks.set_steps(a.project, data, t, a.step, now)
+                    zh = {"ok": "好了", "doing": "正在做", "wait": "等本人打勾", "todo": "還沒到"}
+                    out = "\n".join(["%s：%d 步" % (t["id"], len(t.get("steps") or []))] + [
+                        "  %d. %s%s（%s）" % (k, "本人:" if s.get("boss") else "", s.get("name"), zh.get(s.get("state"), s.get("state"))) for k, s in enumerate(t.get("steps") or [], 1)])
+        elif a.cmd == "skip":
+            import console_asks
+            t = find(tasks, a.id)
+            with _Say():
+                console_asks.guard_skip(t)
+                console_asks.skip(t, a.why, os.environ.get("HERDR_PANE_ID", ""), now)
+            archive_append(data, t)
+            out = "%s：已標這句不用做" % t["id"]
         elif a.cmd == "verify":
             # 重測退回二（總監 12-07）：指令列這一端的格子身分只有 HERDR_PANE_ID 環境變數，同一個使用者底下任何程式都能自己設成別的格號，
             # --by 也是自己填的；判斷不了是不是總監，所以指令列不能確認（不做成看起來有擋）。確認請本人在網頁登入後按。
@@ -1306,10 +1474,27 @@ def main():
             if arch:
                 print(out)
                 return
+        elif any(isinstance(x, dict) and x.get("id") == a.id and x.get("ask") and x.get("state") != "done" for x in tasks):
+            import console_asks   # 01-02 規矩丁：本人的話列進來的，done 是交回，他打勾才結案
+            t = find(tasks, a.id)
+            with _Say():
+                later = []
+                console_asks.ensure(t, now)
+                if t.get("steps") and console_asks.settle(a.project, data, [t], now, later):
+                    L.write_json(path, tasks)
+                    console_asks.flush(later)
+                    sys.exit("%s 剛在卡上回了，或步驟剛停到等打勾，已經套上（現在：%s）。看過再跑一次" % (_owner(), STATE_ZH.get(t["state"], t["state"])))
+                out = "%s：%s" % (t["id"], console_asks.hand_in(a.project, data, t, a.note, results, now))
+            if a.kind:
+                t["kind"] = a.kind
         else:
             t = find(tasks, a.id)
             if t.get("state") == "done":
                 sys.exit("這筆已經結案")
+            if t.get("steps"):   # 01-02：還有要本人打勾的步驟沒過，不能結案
+                import console_asks
+                with _Say():
+                    console_asks.guard_done(t)
             t["state"], t["closed_at"], t["updated_at"] = "done", now, now
             if a.note is not None:
                 add_note(t, a.note, now)
@@ -1334,7 +1519,7 @@ def main():
         promote(tasks, now, after_done_ids(data, tasks))
         sweep(data, tasks)
         L.write_json(path, tasks)
-        if a.cmd == "done" and t.get("dev_todo"):
+        if a.cmd == "done" and t.get("dev_todo") and t.get("state") == "done":
             record_done(a.project, t)
     print(out)
 

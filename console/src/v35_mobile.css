@@ -23,8 +23,6 @@
   html[data-layout=apple] #monBtn .mdot{display:none}
   html[data-layout=apple] #monBtn{padding:0 10px}
   /* 畫面診斷（設定裡一行，預設收起） */
-  .v35bar{position:fixed;left:0;right:0;z-index:2147483000;pointer-events:none;background:rgba(0,0,0,.82);color:#9fe0a8;font:11px/1.35 ui-monospace,Consolas,monospace;padding:2px 6px;white-space:normal}
-  .v35diag{font:13px/1.6 ui-monospace,Consolas,monospace;color:var(--muted);white-space:pre-wrap;margin-top:6px}
 }
 .pfsbar{display:none}
 @media (max-width:899px){

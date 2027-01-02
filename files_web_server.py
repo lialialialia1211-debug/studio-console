@@ -107,6 +107,8 @@ sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), "con
 import console_config as _cfg  # 工作單 19：本人的顯示名與信箱從 console\console_config.json 讀，沒有就用保底值
 OWNER = _cfg.get("owner.name", "本人")
 sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), "console", "jobs"))
+import play_gate  # 12-24：遊戲自己一個網址（規則在 play_gate.py；沒設定就不作用）
+import play_serve  # 12-24：試玩檔的快取與壓縮（規則在 play_serve.py）
 import mods_api  # 12-04：中控台模組 /__mods/（console\mods\README.md；enabled.json 空著時什麼都不掛）
 import jobs_api, setup_api  # 工作單 20：/__jobs/ 工作頁、/__setup/ 第一次設定頁（C8）；kind 不是 jobs 時動作一律 403
 import re
@@ -281,8 +283,13 @@ def cache_control_for(url_path):
     path = unquote(urlsplit(url_path).path)
     if IMMUTABLE_RE.search(path):
         return "public, max-age=31536000, immutable"
+    pc = play_serve.cache_control(url_path)
+    if pc:
+        return pc
     if path.endswith("/") or path.lower().endswith((".html", ".htm", ".json")):
         return "no-cache"  # always revalidate pages and data (cheap 304 via Last-Modified)
+    if "/文件/" in path:   # 12-28：文件頁常用同檔名換圖，圖、程式、字型也每次問一句有沒有變；沒變回 304
+        return "no-cache"
     return None
 
 
@@ -591,31 +598,34 @@ def console_json(path):
 PANES_CACHE_SECONDS = 5.0   # 12-14 效能 F
 _PANES_CACHE = {}
 GZIP_MIN = 1024          # 12-14 效能 E：小於 1 KB 不壓
-GZIP_MAX = 8 * 1024 * 1024
+GZIP_MAX = 32 * 1024 * 1024   # 12-25：8 → 32 MB（總監的對話檔 7 MB、每天多 0.14 MB，快超過了）
+GZIP_BIG = 2 * 1024 * 1024    # 超過這個大小用快的壓法：7 MB 的對話檔 0.07 秒壓到 2.5 MB（慢的 0.22 秒、2.1 MB）
 GZIP_LEVEL = 6
 GZIP_TYPES = ("text/html", "text/css", "text/javascript", "application/javascript", "application/json", "text/plain",
-              "image/svg+xml", "text/markdown", "application/xml", "text/xml", "text/csv")
-_GZIP_CACHE = {}
+              "image/svg+xml", "text/markdown", "application/xml", "text/xml", "text/csv", "application/x-ndjson")
+_WRITING = {}             # 12-25：正在處理的寫入（POST）；結束前等它們
+_GZIP_CACHE = {}          # {路徑: (內容雜湊, 壓好的)}：一個檔只留最新一份（對話檔每多一句就是新的一份，以前舊的會一直佔著）
 _GZIP_LOCK = threading.Lock()
 
 
 def _gzip_cached(path, fs, f):
-    """靜態文字檔的壓縮結果，用（路徑、內容雜湊）當鍵；最多留 64 個。每次都從閘門開好的那個把手 f 讀全文算雜湊
+    """靜態文字檔的壓縮結果，每個路徑只留最新一份、對內容雜湊；最多留 64 個檔。每次都從閘門開好的那個把手 f 讀全文算雜湊
     （12-14 複查：只看修改時間與大小，換成一樣時間大小的另一個檔會送舊內容），省下的是壓縮。"""
     raw = f.read()
     if len(raw) != fs.st_size:
         f.seek(0)   # 讀到的長度不對（正在被改寫）：不壓，照原樣從頭送
         return None
-    key = (path, hashlib.sha256(raw).digest())
+    dig = hashlib.sha256(raw).digest()
     with _GZIP_LOCK:
-        got = _GZIP_CACHE.get(key)
-    if got is not None:
-        return got
-    gz = gzip.compress(raw, GZIP_LEVEL)
+        got = _GZIP_CACHE.get(path)
+    if got is not None and got[0] == dig:
+        return got[1]
+    gz = gzip.compress(raw, 1 if len(raw) > GZIP_BIG else GZIP_LEVEL)
     with _GZIP_LOCK:
+        _GZIP_CACHE.pop(path, None)
         if len(_GZIP_CACHE) >= 64:
             _GZIP_CACHE.pop(next(iter(_GZIP_CACHE)))
-        _GZIP_CACHE[key] = gz
+        _GZIP_CACHE[path] = (dig, gz)
     return gz
 
 
@@ -624,7 +634,11 @@ CONSOLE_SIG_RACY = 1.0
 CONSOLE_EPOCH = "%x" % int(time.time())   # 伺服器重開就換，頁面帶來的 iv 對不上就整份重送
 _SIG_CACHE = {}
 _ITEMS_CACHE = {}
-_ITEMS_LOCK = threading.Lock()
+_ITEMS_LOCKS = {}   # 12-25：卡片快取的鎖，一個 data 資料夾一把（跟 _ITEMS_CACHE 同一個鍵）；以前全站共用一把，切到別案也要等總監那一千多張逐檔判斷完
+
+
+def _items_lock(data):
+    return _ITEMS_LOCKS.setdefault(data, threading.Lock())   # setdefault 一步做完：兩個請求同時第一次來，拿到的也是同一把
 
 
 def _stat_key(p):
@@ -667,7 +681,7 @@ def console_sig(data):
 
 
 def _items_state(data):
-    """這個資料夾的卡片快取（呼叫時要拿著 _ITEMS_LOCK）：files {檔名: (時間, 大小, 內容)}、seq、iseq {id: 最後變動序號}、gone {id: 消失序號}。"""
+    """這個資料夾的卡片快取（呼叫時要拿著 _items_lock(data)）：files {檔名: (時間, 大小, 內容)}、seq、iseq {id: 最後變動序號}、gone {id: 消失序號}。"""
     c = _ITEMS_CACHE.get(data)
     if c is None:
         c = _ITEMS_CACHE[data] = {"sig": None, "files": {}, "seq": 0, "iseq": {}, "gone": {}, "list": [], "pin": None, "real": None}
@@ -769,7 +783,7 @@ def _card_gated(path, want=None):
 
 def console_items(data):
     """(items oldest first, pinned id)."""
-    with _ITEMS_LOCK:
+    with _items_lock(data):
         c = _items_state(data)
         return list(c["list"]), c["pin"]
 
@@ -778,18 +792,16 @@ CONSOLE_RECENT_DAYS = 3                    # 效能 C：第一次載入只送沒
 CONSOLE_CLOSED_STATUS = ("answered", "closed")
 
 
-def console_iv(data):
-    with _ITEMS_LOCK:
-        return "%s.%d" % (CONSOLE_EPOCH, _items_state(data)["seq"])
-
-
-def console_items_view(data, iv):
+def console_items_view(data, iv, same=False):
     """頁面吃新格式（lite=1）時的卡片欄位。iv＝頁面上次拿到的「伺服器啟動代號.序號」：
     對得上 → {"items_delta": {"changed": [有變的完整卡片], "gone": [不見的 id]}}；
-    沒帶或對不上（第一次載入、伺服器重開過）→ {"items": 部分卡片, "items_partial": True, "items_old": 沒送的張數}。都帶 pinned 與新的 iv。"""
-    with _ITEMS_LOCK:
+    沒帶或對不上（第一次載入、伺服器重開過）→ {"items": 部分卡片, "items_partial": True, "items_old": 沒送的張數}。都帶 pinned 與新的 iv。
+    same＝頁面的卡片簽名跟現在一樣；iv 也一樣就只回 {"iv"}。12-25：以前先另外算一次 iv 再進來，有閘門時每張卡問兩遍；現在同一遍裡比。"""
+    with _items_lock(data):
         c = _items_state(data)
         cur = "%s.%d" % (CONSOLE_EPOCH, c["seq"])
+        if same and iv == cur:
+            return {"iv": iv}
         ep, _, n = str(iv or "").partition(".")
         if ep == CONSOLE_EPOCH and n.isdigit() and int(n) <= c["seq"]:
             n = int(n)
@@ -831,7 +843,7 @@ def _item_text(d):
 def console_items_pick(data, ids=None, old=False, q=None):
     """GET /__console/<專案>/items：ids＝指定幾張（找不到的列在 missing）；old＝第一次載入沒送的那些（舊卡）；
     q＝搜尋（標題與內文，不分大小寫，新到舊最多 200 張，more＝還有更多）。"""
-    with _ITEMS_LOCK:
+    with _items_lock(data):
         c = _items_state(data)
         if q:
             ql = q.lower()
@@ -937,10 +949,7 @@ def console_state(data, chat_off, feed_off, sig, who, auth, lite=False, iv=""):
            "has_notes": os.path.isfile(os.path.join(proj, "_notes.json")),
            "has_board": os.path.isfile(os.path.join(proj, "審圖台", "data.json"))}
     if lite:   # 12-14 效能 C：頁面吃新格式；卡片沒變（iv 一樣）時什麼都不帶
-        if iv != console_iv(data) or sig != cur:
-            out.update(console_items_view(data, iv))
-        else:
-            out["iv"] = iv
+        out.update(console_items_view(data, iv, same=sig == cur))
     elif sig != cur:
         out["items"], out["pinned"] = console_items(data)
     return out
@@ -963,6 +972,22 @@ def console_line(ts, kind, text, email, who, item=None, data=None):
     if data:
         rec["data"] = data
     return rec
+
+
+def console_window(data, action, rec):
+    """12-22 對話欄上下兩窗（console/console_split.py）：資產庫的動作、審圖台送出歸下窗管的專案，那一行寫進下窗的對話。
+    回要寫的 data 資料夾；沒開第二窗、舊的 console、或判斷途中出錯都回原本的 data（寧可照舊，不能讓送出失敗）。"""
+    topic = "asset" if action == "asset" else "review" if action == "say" and rec.get("kind") == "review" else ""
+    if not topic:
+        return data
+    try:
+        cdir = os.path.join(os.path.dirname(os.path.abspath(__file__)), "console")
+        if cdir not in sys.path:
+            sys.path.insert(0, cdir)
+        import console_lib
+        return console_lib.window_for(data, topic=topic) if hasattr(console_lib, "window_for") else data
+    except (Exception, SystemExit):  # noqa: BLE001
+        return data
 
 
 def console_task_replied(data, tid, iid, ts):
@@ -994,6 +1019,17 @@ def console_same_note(item, note, ts):
     return 0 <= gap <= CONSOLE_DUP_SECONDS
 
 
+class AlreadyAnswered(Exception):
+    """這張卡已經回過（或撤回）了：新舊兩頁同時開著，只算第一次回的（總監 12-24）。item＝現在的卡。"""
+
+    def __init__(self, item):
+        self.item = item
+        at = str(item.get("answered_at") or item.get("closed_at") or "")
+        when = "%s %s" % (at[5:10], at[11:16]) if len(at) >= 16 else ""
+        super().__init__("這張卡已經撤回了，不用回" if item.get("status") == "closed" else
+                         "已經回過了%s，這次沒有再送。要換答案請按「改答案」" % ("（%s）" % when if when else ""))
+
+
 def console_reply(data, payload, ts, email, who, sig=None):
     """Apply one stage action to its item file; returns the boss chat line (not yet appended).
     sig：這次登入的 Cloudflare 簽章驗過沒（"ok"／"fail"；本機直連 None）。12-07 總監：本人動作的每個寫入點都另記，不改既有欄位"""
@@ -1023,6 +1059,11 @@ def console_reply(data, payload, ts, email, who, sig=None):
             item.pop("reopened_sig", None)
         console_write_json(p, item)
         return None
+    if item.get("status") in CONSOLE_CLOSED_STATUS:
+        if typ == "ask" and act == "note" and note and console_same_note(item, note, ts):
+            payload["_dup"] = True   # 同一段留言短時間內又送一次：照舊回「已送出」，不再寫
+            return None
+        raise AlreadyAnswered(item)
 
     def index(seq, key):
         i = payload.get(key)
@@ -1547,6 +1588,8 @@ class Handler(SimpleHTTPRequestHandler):
     viewers = ViewerList((), "")  # read-only emails (art host only, no writes)
 
     # ---------- art host ----------
+    extensions_map = {**SimpleHTTPRequestHandler.extensions_map, ".jsonl": "application/x-ndjson"}   # 12-25：對話檔以前沒有類型、送出去不壓
+
     def _host(self):
         return (self.headers.get("Host") or "").strip().lower().rsplit(":", 1)[0] if not (self.headers.get("Host") or "").strip().startswith("[") else ""
 
@@ -1647,9 +1690,19 @@ class Handler(SimpleHTTPRequestHandler):
     def end_headers(self):
         if self.command in ("GET", "HEAD") and not self.path.startswith("/__review/"):
             cc = cache_control_for(self.path)
+            if cc and play_serve.is_play(self.path) and self._sent_code not in (200, 206, 304):
+                cc = "no-store"   # 12-24：找不到、轉址、擋下的不能被記一年（檔案換版那一瞬間的 404 也是）
             if cc:
                 self.send_header("Cache-Control", cc)
+        for k, v in play_gate.headers(self):
+            self.send_header(k, v)
         super().end_headers()
+
+    _sent_code = 0
+
+    def send_response(self, code, message=None):
+        self._sent_code = int(code)
+        super().send_response(code, message)
 
     # ---------- API ----------
     def _api_folder(self, suffix=API_SUFFIX):
@@ -2433,7 +2486,15 @@ class Handler(SimpleHTTPRequestHandler):
                     rec["auth"] = auth   # 既有欄位照舊：cf＝登入欄位是本人信箱（observe 下沒驗簽章），local＝本機直連
                     if sig:
                         rec["cf_sig"] = sig   # 12-07 總監：auth 是 cf 時另記簽章驗過沒；要判斷「是不是本人」看這個
-                    console_append(os.path.join(data, "chat.jsonl"), rec)
+                    dst = console_window(data, action, rec)
+                    if dst == data:
+                        console_append(os.path.join(data, "chat.jsonl"), rec)
+                    else:
+                        with ConsoleFileLock(dst):
+                            console_append(os.path.join(dst, "chat.jsonl"), rec)
+        except AlreadyAnswered as e:
+            self._json(409, {"error": str(e), "already": True, "item": e.item})
+            return
         except (ValueError, TypeError, AttributeError, KeyError) as e:
             self._json(400, {"error": "invalid payload: %s" % e})
             return
@@ -2534,6 +2595,8 @@ class Handler(SimpleHTTPRequestHandler):
             self.wfile.write(body)
 
     def do_POST(self):
+        if play_gate.gate(self):   # 12-24：遊戲網址的關卡，在所有介面之前
+            return
         if self._on_art_host() and seat_api.handle(self):
             return
         if self._art_blocked():
@@ -2625,6 +2688,8 @@ class Handler(SimpleHTTPRequestHandler):
         return True
 
     def do_GET(self):
+        if play_gate.gate(self):   # 12-24：遊戲網址的關卡，在所有介面之前
+            return
         if self._on_art_host() and seat_api.handle(self):
             return
         if self._art_blocked():
@@ -2669,6 +2734,8 @@ class Handler(SimpleHTTPRequestHandler):
         super().do_GET()
 
     def do_HEAD(self):
+        if play_gate.gate(self):   # 12-24：遊戲網址的關卡，在所有介面之前
+            return
         if self._on_art_host() and seat_api.handle(self):
             return
         if self._art_blocked():
@@ -2720,6 +2787,14 @@ class Handler(SimpleHTTPRequestHandler):
             return False
 
     def _quote_open(self, path):
+        """12-24：開好之後，遊戲網址再看一次這個開著的檔真正在哪（play_gate.opened_ok），其餘照 _quote_open_raw。"""
+        got = self._quote_open_raw(path)
+        if got[0] == "file" and not play_gate.opened_ok(self, _final_path_of(got[1]) if play_gate.side(self) == "play" else None):
+            got[1].close()
+            return "resp", 403, "text/plain; charset=utf-8", "這個網址只放遊戲".encode("utf-8")
+        return got
+
+    def _quote_open_raw(self, path):
         """靜態檔一律從這裡開（12-07 總監第三輪重測退回：判斷與送出要是同一個動作）。整個請求只開這一次：
         console/quote_gate.open_static 開檔、用這個開著的檔案的真實路徑判斷，摘要也從它讀；伺服器不再自己開檔。
         回 ("file", f)（呼叫的人送完要關）、("resp", 狀態碼, Content-Type, 內容)、("missing", None)＝404。"""
@@ -2797,7 +2872,14 @@ class Handler(SimpleHTTPRequestHandler):
         f = got[1]
         try:
             fs = os.fstat(f.fileno())
-            if "If-Modified-Since" in self.headers and "If-None-Match" not in self.headers:
+            tag = play_serve.tag(self.path, f)   # 12-24：試玩檔有沒有變看內容，不看時間
+            if play_serve.same(self.headers.get("If-None-Match"), tag):
+                self.send_response(HTTPStatus.NOT_MODIFIED)
+                self.send_header("ETag", 'W/"%s"' % tag)
+                self.end_headers()
+                f.close()
+                return None
+            if not tag and "If-Modified-Since" in self.headers and "If-None-Match" not in self.headers:
                 try:
                     import email.utils
                     ims = email.utils.parsedate_to_datetime(self.headers["If-Modified-Since"])
@@ -2818,11 +2900,19 @@ class Handler(SimpleHTTPRequestHandler):
             gz = None
             if self._gzip_ok(fs.st_size) and fs.st_size <= GZIP_MAX and ctype.split(";")[0].strip() in GZIP_TYPES:
                 gz = _gzip_cached(path, fs, f)   # 12-14 效能 E：文字檔壓過再送（同一版只壓一次）
+            enc = "gzip"
+            if gz is None:   # 12-24：試玩的 wasm 壓過再送
+                sq = play_serve.squeeze(self.path, fs.st_size, f, self.headers.get("Accept-Encoding"), bool(self.headers.get("Range")))
+                if sq is not None:
+                    enc, gz = sq
             self.send_response(HTTPStatus.OK)
             self.send_header("Content-type", ctype)
+            if tag:
+                self.send_header("ETag", 'W/"%s"' % tag)
+                self.send_header("X-Play-Tag", tag)   # play_sw.js 比對留著的大包用；ETag 中途可能被改寫，這個不會
             if gz is not None:
                 f.close()
-                self.send_header("Content-Encoding", "gzip")
+                self.send_header("Content-Encoding", enc)
                 self.send_header("Vary", "Accept-Encoding")
                 self.send_header("Content-Length", str(len(gz)))
                 self.send_header("Last-Modified", self.date_time_string(fs.st_mtime))
@@ -3002,6 +3092,14 @@ def main():
         def __init__(self, *args, **kw):
             super().__init__(*args, directory=root, **kw)
 
+        def do_POST(self):   # 記著還有幾個寫入沒做完，重開時等它們（見最下面）
+            k = object()
+            _WRITING[k] = 1
+            try:
+                super().do_POST()
+            finally:
+                _WRITING.pop(k, None)
+
     srv = QuietServer((a.bind, a.port), H)
     # 12-05 喚醒：監看斷了也把本人的話送進那一格（console/console_deliver.py）。帶不帶 --art-host 都開（這台審圖和中控台同一個行程）。
     # 預設不投遞：console_config.json 的 deliver.enabled 寫 true 才送（總監 12-05）；沒開時執行緒只補 deliver.json（on=false）
@@ -3027,6 +3125,18 @@ def main():
         srv.serve_forever()
     except KeyboardInterrupt:
         pass
+    # 12-25：重開那次按了 Ctrl+C 還卡 19 秒才結束。Python 結束前會等所有工作池（程式模組算各分支）把排著的做完，那段時間網頁只會轉圈。
+    # 改成：先不再收新的連線；正在寫入的（送訊息、按卡片）最多等 5 秒讓它寫完；然後直接結束，不等背景的計算。
+    srv.server_close()
+    end = time.monotonic() + 5
+    while _WRITING and time.monotonic() < end:
+        time.sleep(0.02)
+    for f in (sys.stdout, sys.stderr):
+        try:
+            f.flush()
+        except (OSError, ValueError, AttributeError):
+            pass
+    os._exit(0)
 
 
 if __name__ == "__main__":

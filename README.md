@@ -90,6 +90,15 @@ The minimal version has four parts:
 
 **No real person has yet tried installing this on a clean computer.** So far it has only been installed in simulated clean environments on the developer's own machine. Expect rough edges, and please report what breaks.
 
+## Changes since 2026-12-31
+
+- The Assignments tab is grouped by state (not picked up, waiting for you, in progress, on hold, done today), with counts at the top.
+- Going back to a project you already opened shows what you last saw right away and then loads only what is new. This is kept in the browser tab's memory, not on disk.
+- Decision cards say clearly when they were withdrawn or already answered. Only the first answer counts.
+- Chat logs are compressed when sent to the browser.
+- Two new server files: `console/play_gate.py` can serve playable builds from a separate address (off unless you set it up), and `console/play_serve.py` makes playable builds load faster.
+- Not in this version: ticking off steps in Assignments, the "I'm done" buttons, and dragging tabs into a new order. They need modules this version does not include, so those controls are hidden.
+
 ## Changes since 2026-12-11
 
 - The AI window shows each account's 5-hour and 7-day usage bars again, at the top.
@@ -200,6 +209,15 @@ This version bundles no third-party code. It can optionally use Pillow (MIT-CMU)
 ## 現況
 
 **目前沒有真人在乾淨的電腦上試裝過。** 到現在只在開發者自己的電腦上，用模擬的乾淨環境裝過。可能還有不順的地方，壞了請回報。
+
+## 12-31 之後改了什麼
+
+- 「交辦」分頁照狀態分組（沒人接、等你、做中、停著、今天完成），最上面有件數。
+- 切回看過的專案，先顯示上次看到的，再只載入新的部分。只放在瀏覽器分頁的記憶體，不寫進硬碟。
+- 決定卡會寫清楚「已撤回」或「已經回答了」；同一張卡只算第一次的回答。
+- 對話紀錄送到瀏覽器時會壓縮。
+- 多兩支伺服器檔：`console/play_gate.py` 讓試玩用另一個網址（沒設定就不作用），`console/play_serve.py` 讓試玩載得快。
+- 這一版沒有：在「交辦」裡打勾、「我做完了」這類按鈕、拖曳換分頁順序。這些要靠這一版沒收的模組，所以畫面上不會出現。
 
 ## 12-11 之後改了什麼
 

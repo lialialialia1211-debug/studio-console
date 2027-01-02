@@ -13,10 +13,10 @@ cfgApply=function(){const was=document.documentElement.dataset.layout||'';layout
 
 // ---- 手機頂端：說明、設定、外觀、連線收進「⋯」選單；離線數留在外面 ----
 {const top=document.querySelector('.top'),cfgB=$('cfg');
- if(top&&cfgB){const b=el('button','mini','⋯');b.id='alMenu';b.type='button';b.setAttribute('aria-label','選單：說明、設定、連線狀態');b.setAttribute('aria-expanded','false');
+ if(top&&cfgB){const b=el('button','mini','⋯');b.id='alMenu';b.type='button';b.setAttribute('aria-label','選單：設定、連線狀態');b.setAttribute('aria-expanded','false');
    b.onclick=e=>{e.stopPropagation();alMenu(!top.classList.contains('alopen'))};top.appendChild(b);
-   document.addEventListener('click',e=>{if(top.classList.contains('alopen')&&!e.target.closest('#helpLink,#cfg,#conn,#alMenu'))alMenu(false)});
-   for(const id of ['helpLink','cfg'])($(id)||{}).addEventListener&&$(id).addEventListener('click',()=>alMenu(false))}}
+   document.addEventListener('click',e=>{if(top.classList.contains('alopen')&&!e.target.closest('#cfg,#conn,#alMenu'))alMenu(false)});
+   for(const id of ['cfg'])($(id)||{}).addEventListener&&$(id).addEventListener('click',()=>alMenu(false))}}
 function alMenu(on){const top=document.querySelector('.top'),b=$('alMenu');if(!top||!b)return;top.classList.toggle('alopen',!!on);b.setAttribute('aria-expanded',String(!!on))}
 
 // ---- 設定視窗：在「外觀」那一列後面加「版面」 ----

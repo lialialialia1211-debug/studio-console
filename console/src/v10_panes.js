@@ -45,28 +45,31 @@ document.addEventListener('visibilitychange',()=>{if(!document.hidden&&S.p)pnLoa
 pnLoad();
 
 // ---- v10b（12-02）：專案清單或頁面本身更新時自己跟上，不用 本人手動重新整理 ----
-// 每 60 秒比對 projects.json 的內容與 index.html 的 Last-Modified；有變就重新載入。
-// 頁面在背景時自己重新載入；你正在看的時候只在最上面顯示一條提示，按一下才重新載入。
+// 每 60 秒比對 projects.json 的內容與 index.html 的 Last-Modified；有變就換成新版（12-25：原本 v10、v16 兩套併成這一套）。
+// 看得見的時候絕對不自己換（本人 12-02、12-24），只在最上面出一條；切到背景 3 秒後才自己換，
+// 而且要沒有打到一半的字、沒有開著的文件、沒有勾到一半還沒送出的卡、沒有還沒送出的附件。
 const UP={list:null,page:null,pending:false};
-function upTyping(){return Array.from(document.querySelectorAll('textarea,input[type=text],input:not([type])')).some(x=>x.value&&x.value.trim())}
+function upTyping(){return Array.from(document.querySelectorAll('textarea,input[type=text],input:not([type])')).some(x=>x.value&&x.value.trim()&&x.value.trim()!==(x.dataset.saved||''))}
+function upReading(){return !$('drawer').hidden||[...document.querySelectorAll('iframe')].some(f=>f.title==='文件'&&f.offsetParent)}   // 文件開著（12-24）：重載會關掉，切到背景也先不換
+function upBusy(){return upTyping()||upReading()||Object.keys(T.dirty).length>0||CH.files.length>0}
 function upBanner(){
   if($('v10up'))return;
-  const b=el('button','v10up','中控台有更新，按這裡重新載入（你打到一半的字不會自動送出，請先送出或複製）');b.id='v10up';b.type='button';
+  const b=el('button','v10up','中控台有新版，按這裡更新（還沒送出的字和勾選，請先送出）');b.id='v10up';b.type='button';
   b.onclick=()=>location.reload();document.body.appendChild(b);
 }
+function upGo(){if(!UP.pending)return;if(document.hidden&&!upBusy())location.reload();else upBanner()}
 async function upCheck(){
   try{
     const r=await fetch('projects.json?t='+Date.now(),{cache:'no-store'});const t=r.ok?await r.text():null;
     const h=await fetch(location.pathname+'?t='+Date.now(),{method:'HEAD',cache:'no-store'});const m=h.ok?h.headers.get('Last-Modified'):null;
-    if(UP.list===null){UP.list=t;UP.page=m;return}
+    if(UP.list===null&&UP.page===null){UP.list=t;UP.page=m;return}
+    if(UP.list===null)UP.list=t;if(UP.page===null)UP.page=m;
     if((t!==null&&t!==UP.list)||(m&&UP.page&&m!==UP.page))UP.pending=true;
   }catch(e){/* offline: try again next round */}
-  if(!UP.pending)return;
-  // 你正在看這一頁時不自己跳（本人12-02：畫面不要跳來跳去），只顯示提示；頁面在背景、又沒有打到一半的字，才自己重新載入。
-  if(document.hidden&&!upTyping())location.reload();else upBanner();
+  upGo();
 }
 upCheck();setInterval(upCheck,60000);
-document.addEventListener('visibilitychange',()=>{if(!document.hidden)upCheck()});
+document.addEventListener('visibilitychange',()=>{if(!document.hidden)upCheck();else setTimeout(()=>{if(document.hidden)upGo()},3000)});
 
 // ---- v10c（12-02）：唯讀作品頁（projects.json 的 readonly:true）：已完結的作品，只看文件、資產、試玩，沒有對話與 AI 格 ----
 function roPaint(){

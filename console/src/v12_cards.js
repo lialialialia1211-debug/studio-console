@@ -31,7 +31,7 @@ function micFor(field){
   };
   field.insertAdjacentElement('afterend',b);
 }
-function micScan(root){if(!SR)return;(root||document).querySelectorAll('#tDetail textarea,#tDetail input[type=text],#tDetail input:not([type]),#v8qat').forEach(micFor)}
+function micScan(root){if(!SR)return;(root||document).querySelectorAll('#tDetail textarea,#tDetail input[type=text],#tDetail input:not([type])').forEach(micFor)}
 if(SR){new MutationObserver(()=>micScan()).observe(document.body,{childList:true,subtree:true});micScan()}
 
 // ======================= v12：兩版並排比（開工清單 A6） =======================

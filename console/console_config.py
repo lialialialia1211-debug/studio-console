@@ -435,6 +435,20 @@ def pane_backend():
     return v if v in ("herdr", "jobs", "bridge") else "herdr"
 
 
+def moved_panes():
+    """一格一格搬（12-22 總監）：Herdr 照開，這裡列的格改由橋樑開。pane_backend.moved＝{Herdr 格號: 橋樑角色名}。
+    只在 herdr 模式有意義；沒寫、寫壞或其他模式都是空的，行為跟以前一樣。搬回來＝把那一筆拿掉。"""
+    v = get("pane_backend.moved", {})
+    if pane_backend() != "herdr" or not isinstance(v, dict):
+        return {}
+    return {str(k): str(x).strip() for k, x in v.items() if isinstance(x, str) and x.strip()}
+
+
+def bridge_on():
+    """這台有沒有在用橋樑：整台都用（bridge），或 herdr 模式下有搬過去的格。"""
+    return pane_backend() == "bridge" or bool(moved_panes())
+
+
 def provider():
     """AI 供應者：目前只有 claude（codex 只佔位，不實作）。"""
     return get("ai.provider", "claude")
@@ -446,6 +460,7 @@ def provider():
 # 第一個字不能是符號（它會當成命令列的一個參數傳給 AI 程式；別台用 npm 裝時參數會經過 cmd.exe，所以不收其他符號）。
 MODELS_DEFAULT = ("claude-fable-5-2", "claude-opus-5-5", "claude-sonnet-5-5", "claude-haiku-5-5")
 MODEL_ALIASES = ("haiku", "sonnet", "opus")
+MODEL_NAME_RE = re.compile(r"claude-([a-z]+)-(\d{1,2})(?:-(\d{1,2}))?(?!\d)")   # 版號最多兩位數，後面的八位數日期不算版號
 MODEL_RE = re.compile(r"^[A-Za-z0-9][A-Za-z0-9._\[\]-]{0,63}$")
 
 
@@ -481,11 +496,12 @@ def model_ok(m):
 
 
 def model_label(m):
-    """claude-haiku-5-5（可能帶日期或 [1m]）→ Haiku 5.5；簡稱 haiku → Haiku；認不得就原樣。"""
+    """claude-haiku-5-5（可能帶日期或 [1m]）→ Haiku 5.5；只有大版號的 claude-opus-6 → Opus 6；簡稱 haiku → Haiku；認不得就原樣。
+    12-22 總監：名稱一律從型號字串算，換新型號不用改程式（首頁、AI 視窗、換模型都用這一支；頁面 v22_aiwin.js 的 awName 是同一條規則）。"""
     s = str(m or "")
-    mm = re.match(r"claude-([a-z]+)-(\d+)-(\d+)", s)
+    mm = MODEL_NAME_RE.match(s)
     if mm:
-        return "%s %s.%s" % (mm.group(1).capitalize(), mm.group(2), mm.group(3))
+        return "%s %s" % (mm.group(1).capitalize(), ".".join(x for x in mm.groups()[1:] if x))
     return s.capitalize() if s in MODEL_ALIASES else (s or "不明")
 
 

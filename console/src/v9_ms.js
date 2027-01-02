@@ -227,38 +227,5 @@ homeRender=function(){
      const ul=el('ul');for(const p of R.projects||[])ul.appendChild(el('li','',p.name+'：'+p.batches+' 批、'+p.files+' 個檔、'+sz(p.bytes)));det.appendChild(ul);
      det.appendChild(el('div','v13s',off?(bkGh().auto?'跟著每天的自動備份一起清空':'每月清除原本跟著每日快照跑，快照停用後沒有在跑'):R.next_count?md+' 會清掉：'+R.next_batches.map(b=>b.project+'/'+b.batch+'（'+b.files+' 個）').join('、'):md+' 沒有滿 30 天的批次'));
      pc.parentNode.appendChild(det)}}}
-  // 右欄：「總監的事」換成「網站與社群」，總監正在做接在下面
-  const sd=root.querySelector('.v8duty');
-  const sec=el('section','v9grow');sec.appendChild(el('h3','v8h3','網站與社群'));
-  const G=d&&d.growth;
-  if(!G||!G.ok||!Array.isArray(G.sections)||!G.sections.some(s=>s&&Array.isArray(s.rows)&&s.rows.length))noData(sec,G&&G.ok&&G.updated?'上次更新 '+G.updated:lastTxt(G));
-  else{
-    for(const s of G.sections){if(!s||!Array.isArray(s.rows)||!s.rows.length)continue;
-      sec.appendChild(el('h4','v9gh',String(s.title||'')));
-      for(const r of s.rows){if(!r||typeof r!=='object')continue;
-        const row=el('div','v9gr'),top=el('div','a');top.appendChild(el('span','l',String(r.label||'')));
-        const v=String(r.value==null?'':r.value).trim();top.appendChild(el('b',v?'':'none',v||'沒有資料'));
-        const tr={up:['▲','up','上升'],down:['▼','down','下降'],flat:['－','flat','持平']}[r.trend];
-        if(tr){const a=el('span','tr '+tr[1],tr[0]);a.title=tr[2];a.setAttribute('aria-label',tr[2]);top.appendChild(a)}
-        row.appendChild(top);if(r.note)row.appendChild(el('div','nt',String(r.note)));sec.appendChild(row)}}
-    const ns=Array.isArray(G.notes)?G.notes.filter(x=>typeof x==='string'&&x.trim()):[];
-    if(ns.length){const ul=el('ul','v9gn');for(const x of ns)ul.appendChild(el('li','',x));sec.appendChild(ul)}
-    sec.appendChild(el('div','v8foot',G.updated?'數字讀取於 '+G.updated+'（總監手動更新）':'沒有寫資料時間'));
-  }
-  const D=d&&d.duty;
-  if(D&&D.ok&&Array.isArray(D.items)&&D.items.length){
-    const dd=el('div','v8duty v9doing');dd.appendChild(el('h4','v9gh','總監正在做'));
-    for(const x of D.items){const r=el('div');r.appendChild(el('b','',x.label));r.appendChild(document.createTextNode(x.text));dd.appendChild(r)}
-    if(D.updated)dd.appendChild(el('div','v8foot','總監更新於 '+D.updated));sec.appendChild(dd);
-  }
-  if(sd)sd.replaceWith(sec);else{const side=root.querySelector('.v8hside');if(side)side.appendChild(sec)}
-  {const pj=root.querySelector('.v8hside .v11pj');if(pj)pj.after(sec)}
-  // 12-03：總監今天的固定工作（清單與紀錄在對話之外，逾時標紅）
-  {const R=d&&d.routine;if(R&&R.ok&&Array.isArray(R.items)&&R.items.length){
-    const rs=el('section','v12rt');rs.appendChild(el('h3','v8h3','總監今天的固定工作'));
-    const lb={done:'已做',skip:'不用做',wait:'還沒到',due:'到點了',late:'逾時'};
-    for(const x of R.items){const r=el('div','r '+x.status);r.appendChild(el('span','t',x.slot));r.appendChild(el('span','n',x.name));r.appendChild(el('b','',lb[x.status]||x.status));
-      if(x.note){const nt=el('div','nt',x.note);r.appendChild(nt)}rs.appendChild(r)}
-    sec.before(rs)}}   // 12-03：往上移到各專案用量下面，不要沉在最底
   root.scrollTop=sc;
 };

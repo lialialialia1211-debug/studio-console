@@ -26,16 +26,18 @@
     --no-pin           只建立、不自動打開（一樣會列在「待我處理」）
 
 圖片路徑可寫絕對路徑，或相對於專案遠端資料夾。已在遠端資料夾內的圖直接引用；在外面的會複製進 控制台\\data\\img\\。
---doc 的網址相對於專案遠端資料夾（例：文件/立案規格_v1.html）。
+--doc 的網址相對於專案遠端資料夾（例：文件/立案規格_v1.html），不用寫專案名；檔案不在就不送。指到資料夾會開裡面的 index.html。
 決定題沒有附任何圖、而題目看起來跟視覺有關時，會在標準錯誤印一行警告（不擋送出）。
 """
 import argparse
+import contextlib
 import json
 import os
 import re
 import shutil
 import sys
 
+import console_lib as L
 from console_lib import (CONSOLE_DIR, IMG_EXT, DataLock, append_line, data_dir, lead_line, lead_name, new_id, now_ts, project_dir, reject_local_path,
                          safe_stem, site_path, utf8_stdout, write_json)
 from console_config import owner_name as _owner  # 12-04 C4：本人的稱呼讀設定
@@ -102,6 +104,31 @@ def _short(q, n=30):
     return q[:n]
 
 
+@contextlib.contextmanager
+def locks(*folders):
+    """一次拿好幾個資料夾的鎖，順序固定（專案自己的先、第二窗後），重複的只拿一次。"""
+    with contextlib.ExitStack() as st:
+        for d in dict.fromkeys(folders):
+            st.enter_context(DataLock(d))
+        yield
+
+
+def about_code(x):
+    """--about 給的專案換成頁面用的代號（控制台/app/config.json）；寫錯就不送，免得分錯案。"""
+    x = x.strip().strip("/")
+    if not x:
+        return ""
+    try:
+        with open(os.path.join(L.remote_root(), CONSOLE_DIR, "app", "config.json"), encoding="utf-8") as f:
+            ps = json.load(f)["projects"]
+    except (OSError, ValueError, KeyError) as e:
+        sys.exit("--about 讀不到專案清單，沒有送出：%s" % e)
+    for p in ps:
+        if x.lower() in (str(p.get("code", "")).lower(), str(p.get("name", "")).lower(), str(p.get("path", "")).lower()):
+            return p["code"]
+    sys.exit("--about 沒有「%s」這一案，沒有送出。可以寫：%s" % (x, "、".join("%s（%s）" % (p.get("code"), p.get("name")) for p in ps)))
+
+
 def main():
     utf8_stdout()
     ap = argparse.ArgumentParser(description="送一個項目給本人處理（圖片組／文件／選圖／決定題），或撤回")
@@ -121,6 +148,10 @@ def main():
                     help="一張卡好幾題（工作單 15）：[{\"q\":\"題目\",\"options\":[\"甲\",\"乙\"],\"suggest\":\"甲\",\"detail\":\"這題的說明（選填，可換行，200 字內）\"}, …]；不能跟 --doc 一起用")
     ap.add_argument("--task", default="", metavar="工作id", help="這一項是哪件工作在等本人（console_task 的 id）：送出時那件工作改成「等本人決定」，"
                     "本人回覆後伺服器改成「本人已回覆，等這格接手」（工作單 16）")
+    ap.add_argument("--tick-option", dest="tick_option", default="", metavar="選項文字", help="配 --task：這件停在等本人打勾時，本人選了這個選項才算打勾"
+                    "（要跟 --options 其中一個一字不差）。沒指定的話，選什麼都不算打勾")
+    ap.add_argument("--tick-pass", dest="tick_pass", action="store_true", help="配 --doc 與 --task：這張文件卡按「通過」就是打勾。沒寫的話，按通過不算打勾")
+    ap.add_argument("--about", default="", metavar="專案", help="這張卡在講哪一案（代號、名稱或資料夾都可以）；總監送的卡會照這個分到那一案。不寫就照標題猜")
     ap.add_argument("--title", default="")
     ap.add_argument("--note", default="")
     ap.add_argument("--no-pin", action="store_true")
@@ -128,7 +159,7 @@ def main():
                     "手機上有這段就直接顯示、不用按了才載入（例：模型寫的幾個版本）" % BODY_MAX)
     ap.add_argument("--fullscreen", action="store_true", help="只配 --doc：可操作的頁面（試驗場等），手機上一打開就放到最大")
     ap.add_argument("--keep-ref", action="store_true", help="--ref 指到的舊項目還開著時不要自動撤回（預設會撤，因為新項目取代了它）")
-    ap.add_argument("--close", metavar="項目id", help="撤回一個還沒回的項目")
+    ap.add_argument("--close", metavar="項目id", help="撤回一個項目；本人還沒回的一定要加 --note 寫原因")
     ap.add_argument("--allow-link", action="store_true", help="題目裡的站內文件連結只是參考、不是要本人點出去看時才加；會留紀錄")
     ap.add_argument("--list", action="store_true", help="列出本人還沒回的項目（id、類型、建立時間、標題）")
     a = ap.parse_args()
@@ -138,10 +169,12 @@ def main():
             rows = list_items(a.project, "open")
         except ValueError as e:
             sys.exit(str(e))
+        subs = [] if L.split_entry(a.project) else L.split_windows(data_dir(a.project.replace("\\", "/").strip("/")), on_only=True)
+        rows = [(it, "") for it in rows] + [(it, "\t（%s送的）" % p.get("name")) for p, _d in subs for it in list_items(p["path"], "open")]
         if not rows:
             print("沒有還沒回的項目")
-        for it in rows:
-            print("%s\t%s\t%s\t%s" % (it.get("id"), it.get("type", ""), it.get("created", ""), it.get("title", "")))
+        for it, win in rows:
+            print("%s\t%s\t%s\t%s%s" % (it.get("id"), it.get("type", ""), it.get("created", ""), it.get("title", ""), win))
         return
     if a.questions and a.doc:
         ap.error("文件裡掛題目的版本不做（12-04 16:44 定）：要問就只用 --questions，文件另外用 --doc 送")
@@ -170,18 +203,35 @@ def main():
             ap.error("--body-file 有 %d 字，超過 %d 字；長的內容放文件本身" % (len(body), BODY_MAX))
     if a.fullscreen and mode != "doc":
         ap.error("--fullscreen 只能跟 --doc 一起用")
+    if a.tick_pass:   # 文件卡直接當打勾卡：「通過／要改」改成兩個寫明結果的選項
+        if mode != "doc" or a.options or a.tick_option:
+            sys.exit("--tick-pass 只能跟 --doc 一起用，而且不能再帶 --options 或 --tick-option")
+        a.options, a.tick_option = ["通過", "要改"], "通過"
+    if a.tick_option and not a.task:
+        sys.exit("--tick-option、--tick-pass 要配 --task（哪件工作在等打勾）")
     if a.options and mode not in ("ask", "doc"):
         ap.error("--options 只能跟 --ask 或 --doc 一起用")
     if a.images and mode not in ("images", "ask"):
         ap.error("--images 只能單獨用（圖片組），或搭配 --ask 當參考圖")
     project = a.project.replace("\\", "/").strip("/")
-    who = a.name.strip() or lead_name(project)
+    # 12-22 對話欄上下兩窗：project＝卡片上的網址與相對路徑照哪個專案算；store＝卡存在哪一窗（回覆就寫回那一窗的對話）。
+    # 照送卡這一格的格號判斷，不看名字；直接寫 <專案>/<第二窗> 也可以。沒開第二窗的專案兩個一樣，跟以前相同。
+    ent = L.split_entry(project)
+    if ent:
+        store, project = project, ent["parent"]
+        if ent.get("split") is not True:
+            sys.exit("「%s」這一窗已經關掉，沒有送出；請用專案名「%s」" % (store, project))
+    else:
+        mine = L.my_window(data_dir(project))
+        store = mine[0]["path"] if mine else project
+    who = a.name.strip() or lead_name(store)
     pdir = project_dir(project)
-    data = data_dir(project)
+    base, data = data_dir(project), data_dir(store)   # base＝專案自己的 data（工作清單在這）
 
     if mode == "close":
+        data = L.item_data(base, a.close) or data   # 卡在哪一窗送的，就在哪一窗撤回、寫那一行
         p = os.path.join(data, "items", os.path.basename(a.close) + ".json")
-        with DataLock(data):
+        with locks(base, data):
             if not os.path.isfile(p):
                 sys.exit("找不到這個項目：%s" % a.close)
             with open(p, encoding="utf-8") as f:
@@ -189,6 +239,9 @@ def main():
             if item.get("status") == "closed":
                 sys.exit("這個項目已經撤回過了")
             was = item.get("status")
+            if was == "open" and not a.note.strip():   # 12-22（總監，本人 15:47）：撤一張他還沒回的卡，頁面上要說得出為什麼
+                sys.exit("沒有撤回：這張 %s 還沒回，撤掉一定要寫原因（會直接顯示給他看）。\n用法：console_show.py %s --close %s --note \"一句話原因，例如：題目寫錯，等一下重送\"\n"
+                         "是要換成新的一張，就直接送新卡並加 --ref %s，舊的會自動撤、原因自動寫好。" % (_owner(), a.project, a.close, a.close))
             ts = now_ts()
             item.update(status="closed", closed_at=ts, closed_by="企劃撤回", closed_note=a.note.strip(), updated=ts)
             if was == "answered":
@@ -203,7 +256,7 @@ def main():
     import console_checks as CK
     if mode == "doc":
         reject_local_path(a.doc, "--doc")
-        CK.check_doc_is_html(a.doc)
+        CK.check_doc_is_html(CK.check_doc_exists(project, a.doc) or a.doc)
     else:
         passed = CK.check_no_doc_link(
             a.project, [a.ask or "", a.title, a.context, a.note] + list(a.options or []) + [x.partition("=")[0] for x in a.option_image]
@@ -212,6 +265,7 @@ def main():
         if passed:
             append_line(data, "link_exceptions.log", {"at": now_ts(), "links": passed, "title": a.title})
 
+    about = about_code(a.about)
     iid = new_id("i")
     count = [0]
 
@@ -229,15 +283,19 @@ def main():
             os.makedirs(idir, exist_ok=True)
             name = "%s_%02d_%s%s" % (iid, count[0], safe_stem(p), os.path.splitext(p)[1].lower())
             shutil.copy2(p, os.path.join(idir, name))
-            url = "/%s/%s/data/img/%s" % (project, CONSOLE_DIR, name)
+            url = "/%s/%s/data/img/%s" % (store, CONSOLE_DIR, name)
         return url, os.path.splitext(os.path.basename(p))[0]
 
     item = {"id": iid, "title": a.title.strip(), "note": a.note.strip(), "created": now_ts(), "status": "open", "by": who}
+    if L.split_windows(base, on_only=True) and os.environ.get("HERDR_PANE_ID"):
+        item["from_pane"] = L.pane_now(os.environ["HERDR_PANE_ID"].strip())
+    if about:
+        item["about"] = about
     if a.context.strip():
         item["context"] = " ".join(a.context.split())
     if a.ref:
         ref = os.path.basename(a.ref)
-        rp = os.path.join(data, "items", ref + ".json")
+        rp = os.path.join(L.item_data(base, ref) or data, "items", ref + ".json")   # 可以指到另一窗的卡
         if not os.path.isfile(rp):
             sys.exit("--ref 找不到這個項目：%s" % a.ref)
         with open(rp, encoding="utf-8") as f:
@@ -310,10 +368,11 @@ def main():
             if any(w in hay for w in VISUAL_WORDS):
                 sys.stderr.write("警告：這題看起來跟視覺有關，請附圖（--images／--option-image／--pick）。這次仍然照送。\n")
 
-    with DataLock(data):
+    old_home = L.item_data(base, item["ref"]) if item.get("ref") else None
+    with locks(base, *([old_home] if old_home else []), data):
         os.makedirs(os.path.join(data, "items"), exist_ok=True)
-        if a.task:  # 工作單 16：記住是哪件工作在等本人
-            tp = os.path.join(data, "tasks.json")
+        if a.task:  # 工作單 16：記住是哪件工作在等本人（工作清單只有專案自己那一份）
+            tp = os.path.join(base, "tasks.json")
             try:
                 with open(tp, encoding="utf-8") as f:
                     tasks = json.load(f)
@@ -325,7 +384,18 @@ def main():
             if tk.get("state") == "done":
                 sys.exit("--task 這件工作已經結案：%s" % a.task)
             item["task"] = a.task
+            if a.tick_option or tk.get("steps"):
+                import console_asks
+                try:
+                    warn = console_asks.tick_option(base, tk, item, a.tick_option)
+                except console_asks.T.TaskError as e:
+                    sys.exit(str(e))
+                if warn:
+                    sys.stderr.write(warn + "\n")
             tk.update(state="waiting_zhi", updated_at=item["created"], waiting_item=iid)
+            if tk.get("ask") or tk.get("steps") or tk.get("hold"):   # 01-02 你交辦的事：停在等打勾時送的卡就是那一步的卡
+                import console_asks
+                console_asks.on_card(a.project, tk, iid, item["created"], bool(item.get("tick_option")))
             write_json(tp, tasks)
         write_json(os.path.join(data, "items", iid + ".json"), item)
         if not a.no_pin:
@@ -349,11 +419,21 @@ def main():
             same_doc = item.get("type") == "doc" and old.get("type") == "doc" and old.get("url") == item.get("url")
             if by_ref or same_doc:
                 ts = now_ts()
-                old.update(status="closed", closed_at=ts, closed_by="企劃撤回", closed_note="已由新項目取代：" + item["title"], updated=ts, replaced_by=iid)
+                old.update(status="closed", closed_at=ts, closed_by="企劃撤回", closed_note="換成新的這張（%s）" % iid, updated=ts, replaced_by=iid)
                 write_json(op, old)
                 gone.append(str(old.get("title") or old.get("id")))
             elif str(old.get("comment") or "").strip():
                 still.append("%s  %s" % (old.get("id"), old.get("title")))
+        if old_home and old_home != data and not a.keep_ref:   # --ref 指到另一窗的卡：在那一窗撤掉，也在那一窗寫一行
+            op = os.path.join(old_home, "items", item["ref"] + ".json")
+            with open(op, encoding="utf-8") as f:
+                old = json.load(f)
+            if old.get("status") == "open":
+                ts = now_ts()
+                old.update(status="closed", closed_at=ts, closed_by="企劃撤回", closed_note="換成新的這張（%s）" % iid, updated=ts, replaced_by=iid)
+                write_json(op, old)
+                append_line(old_home, "chat.jsonl", lead_line("〔撤回〕%s：%s 換了新的一張" % (old.get("title") or item["ref"], who), kind="close", item=item["ref"], name=who))
+                gone.append(str(old.get("title") or old.get("id")))
     for t in gone:
         sys.stderr.write("已同步撤回被取代的舊項目：" + t + chr(10))
     if still:

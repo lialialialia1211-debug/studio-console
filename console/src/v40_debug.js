@@ -121,7 +121,6 @@ function v40Ensure(){
   if(!p){p=el('aside','v40p');p.setAttribute('aria-label','除錯面板');row.appendChild(p);
     p.addEventListener('scroll',e=>{if(e.target.classList&&e.target.classList.contains('v40l'))V40.scroll=e.target.scrollTop},true)}
   row.classList.toggle('v40on',V40.open);p.hidden=!V40.open;
-  const pl=row.closest('.v8play');if(pl)pl.classList.toggle('v40wide',V40.open);   // 電腦：開著時收起右邊的試玩回饋欄，讓遊戲留得夠寬
   p.classList.toggle('v40dr',isMobile());p.classList.toggle('v40op',isMobile()&&V40.drawer);
   v40Place();
   const f=document.querySelector('#v8frame iframe');

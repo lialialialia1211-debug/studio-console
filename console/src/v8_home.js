@@ -4,11 +4,11 @@
 // 總覽資料只讀靜態檔 控制台/home.json（home_status.py 產生），每 30 秒重抓；抓不到或某一塊沒有就寫「沒有資料」。
 // 試玩回饋沿用聊天的送出（POST say）與貼圖上傳，所以主企劃的監看不用改。
 const HOME={d:null,okAt:0,err:'',t:0,busy:false};
-const PLAY={cur:null,latest:null,list:null,sending:false,note:'',newer:null};
+const PLAY={cur:null,latest:null,list:null,newer:null};
 
 async function boot(){   // 與第四版相同，只是讀 projects.json、沒指定專案時預設進首頁
   sndPaint();
-  try{const r=await fetch('projects.json?t='+Date.now(),{cache:'no-store'});PROJECTS=(await r.json()).filter(p=>p&&p.path)}catch(e){PROJECTS=[]}
+  try{const r=await fetch('projects.json?t='+Date.now(),{cache:'no-store'});const all=(await r.json()).filter(p=>p&&p.path);SPLITS=all.filter(p=>p.split===true&&p.parent);PROJECTS=all.filter(p=>p.split===undefined&&!p.parent&&p.archived!==true)}catch(e){PROJECTS=[]}
   if(!PROJECTS.length){document.querySelector('.chat').appendChild(emptyBox('還沒有設定專案','請在 控制台/projects.json 加上專案。'));return}
   try{const r=await fetch('/__console/'+enc(PROJECTS[0].path)+'/owner',{cache:'no-store'});if(r.ok){const o=await r.json();if(o&&o.owner)OWNER=String(o.owner)}}catch(e){}  // 工作單 19：本人的顯示名
   PROJECTS.sort((a,b)=>(!!b.home)-(!!a.home));
@@ -46,12 +46,13 @@ setTab=function(t,k){
   if((t==='home'&&!hasHome())||(t==='play'&&!hasPlay()))t='todo';
   setTab8(t,k);v8TabsPaint();
   if(t==='home')homeRender();
-  if(t==='play')playRender();
+  if(t==='play')playRender(); else PCHIP.off='';
+  playChip();
 };
 const switch8b=switchProject;
 switchProject=function(path){
   if(path===S.p)return;
-  PLAY.cur=null;PLAY.latest=null;PLAY.list=null;PLAY.note='';PLAY.newer=null;
+  PLAY.cur=null;PLAY.latest=null;PLAY.list=null;PLAY.newer=null;
   switch8b(path);
   if(hasHome()&&S.tab!=='home')setTab('home');else v8TabsPaint();
   $('input').placeholder=hasHome()?'跟總監說…':'跟主企劃說…';
@@ -126,43 +127,8 @@ function homeRender(){
     if(doing.length>8)box.appendChild(el('small','v8faint','還有 '+(doing.length-8)+' 張進行中的工單沒列出'));
     main.appendChild(box)}
   const off=X=>!!X&&X.configured===false;   // 12-09：這台沒設定的區塊整區不顯示（別人的電腦不出現我們這台的東西）
-  // 額度
-  const U=d&&d.usage,sq=el('section');sq.appendChild(el('h3','v8h3','USAGE'));if(!off(U))side.appendChild(sq);
-  if(off(U)){}else if(!U||!U.ok||!Array.isArray(U.accounts)||!U.accounts.length)noData(sq,lastTxt(U));
-  else{const now=Date.now()/1000;
-    // 12-03 本人：簡單的用量監控，5h 與 7d 永遠各一列，字越少越好
-    const short=s=>{if(!(s>0))return '';const m=Math.round(s/60);if(m<60)return m+'m';const h=Math.floor(m/60);if(h<48)return h+'h '+(m%60)+'m';return Math.floor(h/24)+'d '+(h%24)+'h'};
-    const tb=el('div','v11u');
-    for(const a of U.accounts){
-      const head=el('div','h');head.appendChild(el('b','',a.name));
-      const n=Array.isArray(a.panes)?a.panes.length:0;const pc=el('span','',n+' panes');
-      pc.title=n?a.panes.map(x=>x.label+(x.model?' · '+x.model:'')).join('\n'):'';head.appendChild(pc);tb.appendChild(head);
-      // 盤點第 4 件（總監 12-05）：每個帳號標自己的資料時間；超過 15 分鐘沒更新就寫出來、條變淡，不把舊的 % 當現況
-      const age=a.updated?now-a.updated:null,stale=age==null||age>15*60;
-      if(stale){const w=el('div','v35old',a.updated?fmtSec(a.updated)+' 的資料，之後沒更新':'這個帳號沒有資料時間');w.title='usage.json 裡這個帳號要它的狀態列重畫才會更新（例如格子都停了就不會更新）；數字是那時候的';tb.appendChild(w)}
-      const row=(label,pct,reset)=>{
-        const has=typeof pct==='number',old=has&&reset&&reset<now,r=el('div','r'+(stale?' v35s':''));
-        r.appendChild(el('span','k',label));
-        const bar=el('div','bar'),i=el('i');const v=has&&!old?Math.max(0,Math.min(100,pct)):0;i.style.width=v+'%';if(v>=75)i.classList.add('hot');else if(v>=50)i.classList.add('warm');bar.appendChild(i);r.appendChild(bar);
-        r.appendChild(el('b','',!has?'n/a':old?'—':pct+'%'));
-        r.appendChild(el('small','',!has?'':old?'已重置':'↻ '+short(reset-now)));
-        if(!has)r.title='這個帳號的系統沒有回報這一項';else if(old)r.title='重置時間已過，之後還沒有新的用量資料（不是 0%，是不知道）';
-        return r};
-      tb.appendChild(row('5h',a.five_pct,a.five_resets_at));
-      tb.appendChild(row('7d',a.week_pct,a.resets_at));
-    }
-    sq.appendChild(tb);
-    const newest=Math.max(0,...U.accounts.map(a=>a.updated||0));if(newest)sq.appendChild(el('small','v8faint','updated '+fmtSec(newest)));
-    if(Array.isArray(U.unassigned)&&U.unassigned.length){const w=el('small','v8faint','沒登記帳號的格子：'+U.unassigned.map(x=>x.pane).join('、'));w.style.display='block';sq.appendChild(w)}}
-  // 今天各專案用了多少（開工清單 A7）：占比是估計值
-  const C=d&&d.cost;
-  if(C&&C.ok&&Array.isArray(C.items)&&C.items.length){const sc2=el('section');sc2.appendChild(el('h3','v8h3','TODAY BY PROJECT'));side.appendChild(sc2);
-    const tb=el('div','v11u v11pj');
-    for(const x of C.items.filter(x=>x.pct>=1).slice(0,7)){const r=el('div','r');const k=el('span','k',x.project);k.title=x.project;r.appendChild(k);
-      const bar=el('div','bar'),i=el('i');i.style.width=x.pct+'%';bar.appendChild(i);r.appendChild(bar);r.appendChild(el('b','',x.pct+'%'));tb.appendChild(r)}
-    sc2.appendChild(tb);const n=el('small','v8faint','estimate, all accounts');n.title='從各格對話紀錄的用量算出來的估計占比：輸出與高階模型加權。不是帳單金額';n.style.display='block';sc2.appendChild(n)}
   // 本機狀態（本人12-03）：沿用 USAGE 的列樣式
-  const M=d&&d.machine,sm=el('section');sm.appendChild(el('h3','v8h3','THIS PC'));side.appendChild(sm);
+  const M=d&&d.machine,sm=el('section','v49pc');sm.appendChild(el('h3','v8h3','THIS PC'));side.appendChild(sm);
   if(!M||!M.ok)noData(sm,lastTxt(M));
   else{const tb=el('div','v11u v11pc');
     const row=(label,used,total,unit,note)=>{const r=el('div','r');r.appendChild(el('span','k',label));
@@ -176,7 +142,7 @@ function homeRender(){
     if(M.kernel_gb>=8){const k=el('small','v8faint','kernel '+M.kernel_gb+' GB，該重開機了');k.style.display='block';sm.appendChild(k)}
     sm.appendChild(el('small','v8faint','updated '+fmtT(M.at)))}
   // 5090
-  const G=d&&d.gpus,sg=el('section');sg.appendChild(el('h3','v8h3',v8GpuTitle(G)));if(!off(G))side.appendChild(sg);
+  const G=d&&d.gpus,sg=el('section','v49gpu');sg.appendChild(el('h3','v8h3',v8GpuTitle(G)));if(!off(G))side.appendChild(sg);
   if(off(G)){}else if(!G||!G.ok||!Array.isArray(G.items))noData(sg,lastTxt(G));
   else for(const g of G.items){
     const c=el('div','v8gpu');const h=el('div','gh');h.appendChild(el('b','',g.name));h.appendChild(el('span',g.online?'on':'off',g.online?'● 在線':'● 離線'));c.appendChild(h);
@@ -198,11 +164,6 @@ function homeRender(){
     sg.appendChild(c);
   }
   if(G&&G.ok)sg.appendChild(el('div','v8foot','查詢於 '+fmtT(G.at)));
-  // 總監的事
-  const D=d&&d.duty,sd=el('section','v8duty');sd.appendChild(el('h3','v8h3','總監的事'));side.appendChild(sd);
-  if(!D||!D.ok||!Array.isArray(D.items)||!D.items.length)noData(sd,D&&D.ok&&D.updated?'上次更新 '+D.updated:lastTxt(D));
-  else{for(const x of D.items){const r=el('div');r.appendChild(el('b','',x.label));r.appendChild(document.createTextNode(x.text));sd.appendChild(r)}
-    if(D.updated)sd.appendChild(el('div','v8foot','總監更新於 '+D.updated))}
   root.scrollTop=sc;
 }
 setInterval(()=>{if(PROJECTS.length&&!document.hidden)homeLoad()},30000);
@@ -233,12 +194,7 @@ async function playLoad(){
 function playRender(){
   const pane=$('pane-play');if(!pane||!hasPlay())return;
   if(!pane.dataset.built){pane.dataset.built='1';
-    pane.innerHTML='<div class="v8play"><div class="game"><div class="ver" id="v8ver"></div><div class="frame" id="v8frame"></div></div>'+
-      '<aside class="qa"><h3 class="v8h3">試玩回饋（直接送給主企劃）</h3><textarea id="v8qat" placeholder="玩到哪裡、看到什麼問題，或是哪裡感覺不對"></textarea>'+
-      '<label class="ck"><input type="checkbox" id="v8qshot" checked> 附上遊戲現在的畫面</label>'+
-      '<div class="qb"><button type="button" class="bad" data-k="有問題">有問題，送出</button><button type="button" class="good" data-k="這版沒問題">這版沒問題</button></div>'+
-      '<div class="v8qmsg" id="v8qmsg" hidden></div><h3 class="v8h3 gap">回饋追蹤</h3><div id="v8qal"></div></aside></div>';
-    pane.querySelectorAll('.qb button').forEach(b=>b.onclick=()=>playSend(b.dataset.k));
+    pane.innerHTML='<div class="v8play"><div class="game"><div class="ver" id="v8ver"></div><div class="frame" id="v8frame"></div></div></div>';
     playLoad();
   }
   playDraw();
@@ -258,14 +214,15 @@ function playDraw(listOnly){
     ver.appendChild(el('span','sp'));
     const sel=el('select');sel.id='v8vsel';sel.setAttribute('aria-label','選版本');ver.appendChild(sel);
     const rl=el('button','ghost','重新載入');rl.type='button';rl.onclick=()=>playFrame(true);ver.appendChild(rl);
+    const sh=el('button','ghost','拍畫面放進對話');sh.type='button';sh.title='把遊戲現在的畫面放進右邊的對話，寫一句再送';sh.onclick=()=>playShot(sh);ver.appendChild(sh);
     const fs=el('button','ghost','全螢幕');fs.type='button';fs.onclick=()=>{const f=$('v8frame');if(f&&f.requestFullscreen)f.requestFullscreen().catch(()=>toast('這個瀏覽器不讓這裡開全螢幕'))};ver.appendChild(fs);
   }
   const sel=$('v8vsel');
   if(sel){const opts=[];if(PLAY.latest)opts.push(PLAY.latest);for(const v of PLAY.list||[])opts.push(v);
     sel.innerHTML='';for(const v of opts){const o=el('option','',v.latest?'最新版 '+(v.commit||''):(v.commit+(v.time?'（'+v.time.slice(5)+'）':'')));o.value=v.url;sel.appendChild(o)}
     if(c)sel.value=c.url;
-    sel.onchange=()=>{const v=opts.find(x=>x.url===sel.value);if(v){PLAY.cur=v;PLAY.note='';playDraw();playFrame(true)}}}
-  playFrame(false);qaList();qaMsg();
+    sel.onchange=()=>{const v=opts.find(x=>x.url===sel.value);if(v){PLAY.cur=v;playDraw();playFrame(true)}}}
+  playFrame(false);playChip();
 }
 // 盤點第 9 件（總監 12-05）：試玩分頁開著時每分鐘重讀 version.json；有新版只出提示、不自動重載（不打斷正在玩的）
 async function playCheckNew(){
@@ -275,7 +232,7 @@ async function playCheckNew(){
   PLAY.newer={commit:v.commit,time:v['時間']||'',changes:Array.isArray(v['這版改了什麼'])?v['這版改了什麼']:[]};
   playDraw();
 }
-async function playToNewer(){PLAY.newer=null;PLAY.cur=null;PLAY.latest=null;PLAY.list=null;PLAY.note='';await playLoad();playFrame(true)}
+async function playToNewer(){PLAY.newer=null;PLAY.cur=null;PLAY.latest=null;PLAY.list=null;await playLoad();playFrame(true)}
 setInterval(playCheckNew,60000);
 document.addEventListener('visibilitychange',()=>{if(!document.hidden)playCheckNew()});
 function playFrame(force){
@@ -285,37 +242,21 @@ function playFrame(force){
   const want=urlOf(c.url);
   if(force||f.dataset.u!==want){f.dataset.u=want;f.src=want+(force?'?r='+Date.now():'')}
 }
-function qaMsg(){const m=$('v8qmsg');if(!m)return;m.hidden=!PLAY.note;m.textContent=PLAY.note}
-// 回饋追蹤（開工清單 A4）：每則回饋一張卡，狀態由 console_feedback.py 每分鐘更新
-const FB={items:null,at:0,busy:false};
-async function fbLoad(){if(FB.busy||!hasPlay())return;FB.busy=true;const g=gen;
-  const d=await jget(playBase().replace(/[^/]+\/$/,'回饋追蹤.json'));FB.busy=false;if(g!==gen)return;
-  const next=d&&Array.isArray(d.items)?d.items:[];const ch=JSON.stringify(next)!==JSON.stringify(FB.items);FB.items=next;FB.at=Date.now();if(ch)qaList()}
-function fbPlay(build){const hit=[PLAY.latest].concat(PLAY.list||[]).find(v=>v&&v.commit&&(v.commit.startsWith(build)||build.startsWith(v.commit)));
-  PLAY.cur=hit||{commit:build,time:'',changes:[],url:playVerDir()+build+'/'};PLAY.note='';playDraw();playFrame(true)}
-function qaList(){
-  const box=$('v8qal');if(!box)return;box.textContent='';
-  if(FB.items===null||Date.now()-FB.at>20000)fbLoad();
-  const c=PLAY.cur,key=c&&c.commit?'版本 '+c.commit+'：':'',off=(S.read&&S.read.offset)||0;
-  const tracked=new Set((FB.items||[]).map(x=>x.chat_id));
-  // 剛送出、追蹤程式還沒收進去的（最多等一分鐘）
-  const fresh=CH.lines.filter(m=>m.from==='boss'&&typeof m.text==='string'&&m.text.startsWith('〔試玩回饋')&&!tracked.has(m.id)).slice(-5).reverse();
-  for(const m of fresh){const r=el('div','fb');r.appendChild(el('b','wait','已送出'));
-    r.appendChild(document.createTextNode(' '+md(m.at)+' '+hm(m.at)+'　'+m.text.replace(/^〔試玩回饋・.+?〕版本 \S+：/,'')));
-    r.appendChild(el('span','',(m._o&&m._o<=off?'主企劃已讀':'已送出')+'・編號稍後出現'));box.appendChild(r)}
-  const items=(FB.items||[]).slice().reverse();
-  if(!items.length&&!fresh.length){box.appendChild(el('div','v8faint','還沒有留過回饋。留了之後每一則都會有編號，這裡看得到誰在做、哪一版修好'));return}
-  const cls={'已收到':'wait','處理中':'doing','已修好':'doing','已進版':'good','不處理':'skip','不用處理':'good'};
-  for(const x of items){const r=el('div','fb fbt'+(x.status==='已進版'?' ready':''));
-    const h=el('div','h');h.appendChild(el('i','',x.id));h.appendChild(el('b',cls[x.status]||'wait',x.kind==='這版沒問題'?'這版沒問題':x.status));
-    h.appendChild(el('small','',md(x.at)+' '+hm(x.at)+'・版本 '+x.version));r.appendChild(h);
-    if(x.kind!=='這版沒問題')r.appendChild(el('div','t',x.text));
-    const line=[];if(x.owner)line.push(x.owner+' 在做');if(x.commit&&x.status!=='已進版')line.push('已修好，等下一版打包');if(x.note)line.push(x.note);
-    if(line.length)r.appendChild(el('span','',line.join('・')));
-    if(x.status==='已進版'&&x.build){const go=el('button','ghost','玩修好的這一版（'+x.build+'）');go.type='button';go.onclick=()=>fbPlay(x.build);r.appendChild(go)}
-    box.appendChild(r)}
-}
-setInterval(()=>{if(S.tab==='play'&&!document.hidden)fbLoad()},30000);
+// 12-25（本人 13:37 通過）：試玩回饋併進對話。在試玩分頁說的話，前面自動帶〔試玩版本 xxx〕；不想帶按 ×，換分頁或換版本再回來就又會帶
+// 舊的回饋卡與紀錄（回饋追蹤.json、console_feedback.py）照舊留著，只是這裡不再畫
+const PCHIP={off:'',el:null,shot:false};
+const playVer=()=>S.tab==='play'&&hasPlay()&&PLAY.cur&&PLAY.cur.commit?PLAY.cur.commit:'';
+function playTag(){const v=playVer();return v&&PCHIP.off!==v?'〔試玩版本 '+v+'〕':''}
+function playChip(){
+  if(!PCHIP.el){PCHIP.el=el('div','v8chip');cextra.before(PCHIP.el)}
+  const e=PCHIP.el;e.textContent='';e.hidden=!playTag();if(e.hidden)return;
+  e.appendChild(el('span','','會帶上試玩版本 '+playVer()));
+  const x=el('button','','×');x.type='button';x.title='這次不帶版本';x.setAttribute('aria-label','不帶試玩版本');x.onclick=()=>{PCHIP.off=playVer();playChip()};e.appendChild(x)}
+async function playShot(b){
+  if(PCHIP.shot)return;PCHIP.shot=true;b.disabled=true;b.textContent='拍畫面中…';const g=gen,r=await grabShot();
+  PCHIP.shot=false;b.disabled=false;b.textContent='拍畫面放進對話';if(g!==gen)return;
+  if(!r.file){toast('這次沒拍到：'+r.err+'。可以自己截圖貼進對話');return}
+  addFiles([r.file]);if(isMobile())setMode('chat');input.focus()}
 async function grabShot(){   // 同網域 iframe 裡最大的 canvas；WebGL 沒保留畫面時讀到的是空的，就回報沒附到
   const f=$('v8frame')&&$('v8frame').querySelector('iframe');let doc,win;
   try{doc=f&&f.contentDocument;win=f&&f.contentWindow}catch(e){return {err:'遊戲畫面讀不到（不同網域）'}}
@@ -338,30 +279,6 @@ async function grabShot(){   // 同網域 iframe 裡最大的 canvas；WebGL 沒
   if(!blob)return {err:'畫面轉不成圖片'};
   return {file:new File([blob],'試玩畫面_'+(PLAY.cur&&PLAY.cur.commit||'')+'_'+Date.now()+'.png',{type:'image/png'})};
 }
-async function playSend(kind){
-  const c=PLAY.cur,t=$('v8qat');if(!c||!c.commit){toast('還沒讀到版本號，請稍等或按重新載入');return}
-  if(PLAY.sending)return;
-  const txt=t.value.trim();
-  if(kind==='有問題'&&!txt){toast('請先寫一下哪裡有問題');t.focus();return}
-  PLAY.sending=true;const bs=document.querySelectorAll('#pane-play .qb button');bs.forEach(b=>b.disabled=true);
-  PLAY.note='';qaMsg();
-  const images=[];let note='';
-  if($('v8qshot').checked){
-    const g=await grabShot();
-    if(g.file){const r=await uploadImg(g.file,'chat');if(r&&r.url)images.push(r.url);else note='這次沒附到畫面（圖沒傳上去），文字照常送出。'}
-    else note='這次沒附到畫面：'+g.err+'。文字照常送出。';
-  }
-  const text='〔試玩回饋・'+kind+'〕版本 '+c.commit+'：'+(txt||'（沒有留言）');
-  const r=await post('say',images.length?{text,images}:{text});
-  PLAY.sending=false;bs.forEach(b=>b.disabled=false);
-  if(r){t.value='';PLAY.note=note||(images.length?'已送出，附了 1 張畫面。':'已送出。');toast('試玩回饋已送給主企劃',true)}
-  else PLAY.note='沒送出去，打好的字還在，請再按一次。'+(note?' '+note:'');
-  qaMsg();
-}
-const addChat8b=addChat;
-addChat=function(lines){addChat8b(lines);if(S.tab==='play'&&lines.some(m=>m.from==='boss'))qaList()};
-const receipts8=receipts;
-receipts=function(){receipts8();if(S.tab==='play')qaList()};
 
 // 工作單 20：顯卡區塊標題照資料寫（名字最後的型號都一樣時寫「兩台 5090」這種，否則「N 張顯卡」，沒有就「顯卡」）
 function v8GpuTitle(G){const it=(G&&Array.isArray(G.items))?G.items:[];if(!it.length)return '顯卡';

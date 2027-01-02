@@ -373,9 +373,9 @@ def clean_env(config_dir):
 
 def model_label(m):
     """claude-haiku-5-5（可能帶日期或 [1m]）→ Haiku 5.5；簡稱 haiku → Haiku；認不得就原樣。"""
-    mm = re.match(r"claude-([a-z]+)-(\d+)-(\d+)", m or "")
+    mm = re.match(r"claude-([a-z]+)-(\d{1,2})(?:-(\d{1,2}))?(?!\d)", m or "")   # 跟 console_config.model_label 同一條規則
     if mm:
-        return "%s %s.%s" % (mm.group(1).capitalize(), mm.group(2), mm.group(3))
+        return "%s %s" % (mm.group(1).capitalize(), ".".join(x for x in mm.groups()[1:] if x))
     return m.capitalize() if m in MODELS else (m or "不明")
 
 

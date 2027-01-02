@@ -41,13 +41,6 @@ body.v10ro .composer{display:none!important}
 .v11u .bar i.warm{background:#e3ad55}
 .v11u .bar i.hot{background:#e0625a}
 .v11u.v11pc .r{grid-template-columns:46px 1fr 40px 98px}
-.v8play .fb.fbt .h{display:flex;gap:8px;align-items:baseline;flex-wrap:wrap}
-.v8play .fb.fbt .h i{font-style:normal;color:#e3ad55;font-variant-numeric:tabular-nums;font-weight:600}
-.v8play .fb.fbt .h small{color:var(--faint);font-size:12px;margin-left:auto}
-.v8play .fb.fbt .t{margin:4px 0;font-size:14px;color:var(--text)}
-.v8play .fb b.wait{color:var(--muted)}.v8play .fb b.doing{color:#e3ad55}.v8play .fb b.skip{color:var(--faint)}
-.v8play .fb.fbt.ready{border-left:3px solid var(--ok,#5fbf8a);padding-left:10px;background:rgba(95,191,138,.06)}
-.v8play .fb.fbt button{margin-top:6px}
 .v11u.v11pj .r{grid-template-columns:96px 1fr 40px}
 .v11u.v11pj .r .k{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 /* 盤點第 7 件（12-05）：等指示的紫點、格子列資料舊了的時間 */

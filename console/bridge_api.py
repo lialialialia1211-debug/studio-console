@@ -6,8 +6,11 @@ files_web_server.py 不用改：mods_api.handle(h) 每個請求都會先問到�
   POST /__bridge/keys {"pane","keys","ver"}  12-06 C8 第二段：外部本人按固定幾個鍵，綁畫面版本；見 _act
   POST /__bridge/trust {"pane","ver"}  12-06 C8 第二段：外部本人回答「信任這個資料夾」（送一個 Enter）；見 _act
   POST /__bridge/card {"project","item","ok"}  12-06：在「待我處理」按橋樑卡（提醒／越權／接回）。只收外部驗過的本人，本機直連不收；見 _card。
+  POST /__bridge/duty {"id","slot"} 、{"post"}、{"project","task"}、{"notice"}  12-28：排程和背景程式請網站代送固定工作、發文、交辦提醒、發文通報；只收這台電腦的程式，字和收件格都由網站決定；見 _duty
   GET  /__bridge/page                 12-06 C8 第一段：格子畫面頁（bridge_view.html）
   GET  /__bridge/panes                12-06 C8 第一段：格子清單＋每格能做什麼（pane_remote.rows）
+  POST /__bridge/model {"pane","model"[,"effort"]}  換模型（只限本機直連）；GET 看最近一次的進度
+  POST /__bridge/compact {"pane","note"}  12-28：壓縮那一格的對話；note 留空，自己寫的重點橋樑不收（只限本機直連；總監工具 compact.py 用）
   GET/POST /__bridge/remote          外部權限開關（只限本機直連；改之前先備份設定檔）
 把關：
   - 美術網址 403；_console_auth 不過 403。
@@ -26,6 +29,8 @@ import json
 import os
 import re
 import sys
+import threading
+import time
 from urllib.parse import parse_qs, unquote, urlsplit
 
 HERE = os.path.dirname(os.path.abspath(__file__))
@@ -175,6 +180,129 @@ def _card(h, me):
         console_lib.write_json(ip, it2)
     _log(h, me, it.get("pane", ""), "按橋樑卡：%s" % choice, "已按")
     return _send(h, 200, {"ok": True, "choice": choice, "state": (r or {}).get("state")})
+
+
+REMIND_GAP = 600                # 秒：同一格的交辦提醒是同一句話，這段時間內只送一次（那一句會叫它一次看完手上的）
+DUTY_EARLY, DUTY_LATE = 2, 10   # 分鐘：跟 duty_fire.py auto 認時段的範圍一樣
+_DUTY_SENT = {}                 # (日期, 代號, 時段) 或 ("post", 編號) → 送出的時間；重開就清掉，發文另有清單自己的紀錄
+_DUTY_LOCK = threading.Lock()
+
+
+def _duty_plan(b, now):
+    """名單核對：回 (記號, 收件格, 要送的字)；不在名單、不是時候就丟 ValueError（字給紀錄看）。"""
+    import console_config
+    import console_duty
+    import pane_backend as PB
+    cfg = console_duty._load(console_duty.LIST, {})
+    duties = [d for d in cfg.get("duties", []) if isinstance(d, dict)]
+
+    def target(who):
+        if console_config.pane_backend() == "bridge":
+            return who
+        to = console_config.moved_panes().get(who)   # 一格一格搬：只有收件格已經搬到橋樑才由這裡送
+        if not to:
+            raise ValueError("收件的格不在橋樑")
+        return to
+    if set(b) == {"project", "task"} and all(isinstance(v, str) for v in b.values()):   # 交辦提醒：只說哪一件，送給誰、寫什麼由這裡決定
+        import console_lib as L
+        import console_nudge as N
+        import console_task as T
+        pj = T._norm(b["project"])
+        if pj not in {T._norm(p["path"]) for p in L.site_projects()}:
+            raise ValueError("沒有這個專案")
+        data = L.data_dir(pj)
+        tasks = [t for t in T.load(os.path.join(data, "tasks.json")) if isinstance(t, dict)]   # 只讀、不鎖：叫的那支正拿著鎖
+        t = next((t for t in tasks if t.get("id") == b["task"]), None)
+        late = [x for x, _ in N.due(tasks)] + T.digest_due(data, tasks, dry=True)[1]
+        if t is None or not any(x is t for x in late):
+            raise ValueError("沒有這件工作，或它現在不用提醒")
+        pane = t.get("pane") if isinstance(t.get("pane"), str) else ""
+        if not T.PANE_RE.match(pane) or T.pane_private(pj, pane) or L.split_windows(data, on_only=True):
+            raise ValueError("這件工作的提醒不送進格子")
+        return ("remind", pane), target(pane), PB.nudge_text(pane), REMIND_GAP
+    if set(b) == {"notice"} and isinstance(b["notice"], str):   # 自動發文的通報：真的剛記下一筆才送，一筆送一次
+        import console_task as T
+        import post_gate as G
+        with open(G.NOTIFIED, encoding="utf-8-sig") as f:
+            hits = [(G.when(v), k) for k, v in json.load(f).items() if k.startswith(b["notice"] + "|") and abs((G.now() - G.when(v)).total_seconds()) < 600]
+        boss = sorted(T.director_panes())
+        if not hits or len(boss) != 1:
+            raise ValueError("沒有剛記下的通報，或找不到總監那格")
+        return ("notice", max(hits)[1]), target(boss[0]), PB.NOTICE, 86400
+    if set(b) == {"post"} and isinstance(b["post"], str):
+        import post_gate
+        import post_sweep
+        did, slot, plat, hold = post_sweep.relay_plan(b["post"])   # 不能發、已經送過就丟 ValueError
+        duty = next((d for d in duties if d.get("id") == did), None)
+        if duty is None or plat not in PB.POST_PLATFORMS.get(did, ()):
+            raise ValueError("這一則的平台不在固定工作裡")
+        return ("post", b["post"]), target(PB.duty_target(cfg, duty) if console_config.pane_backend() == "bridge" else cfg.get("pane", "")), PB.post_text(did, slot, post_gate.code_of(b["post"]), plat), hold
+    if set(b) != {"id", "slot"} or not all(isinstance(v, str) for v in b.values()):
+        raise ValueError("只收固定工作的代號和時段、發文編號、哪一件工作，或發文通報")
+    did, slot = b["id"], b["slot"]
+    duty = next((d for d in duties if d.get("id") == did), None)
+    if duty is None or slot not in duty.get("slots", []) or did in PB.POST_PLATFORMS and os.path.isfile(os.path.join(HERE, "post_sweep.py")):
+        raise ValueError("固定工作清單裡沒有這一項")
+    if "dow" in duty and now.weekday() not in duty["dow"]:
+        raise ValueError("這一項今天不跑")
+    late = (now - now.replace(hour=int(slot[:2]), minute=int(slot[3:]), second=0, microsecond=0)).total_seconds() / 60
+    if not -DUTY_EARLY <= late <= DUTY_LATE:
+        raise ValueError("現在不是這個時段")
+    day = now.strftime("%Y-%m-%d")
+    if (did, slot) in console_duty._log(day):
+        raise ValueError("今天已有紀錄，不送")
+    return (day, did, slot), target(PB.duty_target(cfg, duty) if console_config.pane_backend() == "bridge" else cfg.get("pane", "")), PB.duty_text(did, slot, duty.get("name", did)), 86400
+
+
+def _duty(h, me):
+    """POST /__bridge/duty：Windows 排程（duty_fire.py、post_sweep.py）和背景程式（console_nudge.py、post_gate.py）請網站代送。排程拿不到中控台鑰匙，網站有。
+    只收這台電腦直接連、不是瀏覽器送的；只收名單裡的代號和時段（或鎖定、通過的發文編號），呼叫的人不能帶要送的字，也不能指定格子。
+    同一項同一個時段只送一次。送的字跟本人確認過的範本一樣才會直送，不一樣橋樑照舊變成待核准的卡。"""
+    import datetime
+    if h.command != "POST":
+        return _send(h, 405, {"error": "要用 POST"})
+    head = [str(k).lower() for k in h.headers.keys()]
+    if me[2] != "local" or not _strict_local(h):
+        _log(h, me, "", "排程代送", "擋下：不是這台電腦直接連")
+        return _send(h, 403, {"error": "只收這台電腦上的排程"})
+    if "x-console-duty" not in head or any(k in ("origin", "referer") or k.startswith("sec-fetch-") for k in head):
+        _log(h, me, "", "排程代送", "擋下：瀏覽器送來的")
+        return _send(h, 403, {"error": "只收排程程式，不收網頁"})
+    b, sent = _body(h)
+    if b is None:
+        return sent
+    import pane_backend
+    what = "排程代送 %s" % json.dumps(b, ensure_ascii=False)[:200]
+    with _DUTY_LOCK:   # 同一時間只處理一筆，兩個排程同時來也不會送兩次
+        try:
+            key, to, text, hold = _duty_plan(b, datetime.datetime.now())
+            if time.monotonic() - _DUTY_SENT.get(key, -1e9) < hold:
+                if key[0] == "remind":
+                    _log(h, me, "", what, "剛提醒過這一格，不再送一次")
+                    return _send(h, 200, {"ok": True, "pane": "", "already": True})
+                raise ValueError("這個時段已經送過")
+        except (Exception, SystemExit) as e:  # noqa: BLE001
+            why = str(e) if type(e) is ValueError else "核對名單時出錯（%s）" % type(e).__name__
+            _log(h, me, "", what, "擋下：%s" % why)
+            return _send(h, 409, {"error": why})
+        try:
+            p = pane_backend.find_pane(to)
+        except Exception as e:  # noqa: BLE001
+            _log(h, me, "", what, "沒送：讀不到橋樑")
+            return _send(h, 502, {"error": "讀不到橋樑（%s）" % pane_backend.why(e)})
+        if not p or p.get("state") in ("已斷", "結束") or p.get("kind") == "shell":
+            _log(h, me, "", what, "沒送：收件格沒有就緒")
+            return _send(h, 409, {"error": "橋樑裡的 %s 沒有就緒（%s），不送" % (to, p and p.get("state"))})
+        _DUTY_SENT[key] = time.monotonic()   # 先記再送：送到一半斷線時寧可少送，不送兩次
+        try:
+            ok, why = pane_backend.bridge_say(p["id"], text, src="固定工作")
+        except Exception as e:  # noqa: BLE001
+            ok, why = False, "連不上橋樑（%s）" % pane_backend.why(e)
+        else:
+            if not ok and "核准的卡" not in str(why):   # 橋樑明說沒收：可以再試
+                _DUTY_SENT.pop(key, None)
+    _log(h, me, p["id"], what, "已送" if ok else "沒送：%s" % why)
+    return _send(h, 200, {"ok": True, "pane": p["id"]}) if ok else _send(h, 409, {"error": why, "pane": p["id"]})
 
 
 def _page(h):
@@ -395,7 +523,7 @@ def handle(h):
     if not path.startswith("/__bridge/"):
         return False
     import console_config
-    if console_config.pane_backend() != "bridge":  # 最先判斷：herdr／jobs 模式對任何人都是 404，不碰任何格子
+    if not console_config.bridge_on():  # 最先判斷：沒有用橋樑（herdr 模式沒搬任何格、jobs 模式）對任何人都是 404，不碰任何格子
         return _send(h, 404, {"error": "沒有這個"})
     if getattr(h, "_on_art_host", None) and h._on_art_host():
         return _send(h, 403, {"error": "這個網址不能用"})
@@ -406,6 +534,8 @@ def handle(h):
         return _page(h)
     if path == "/__bridge/card":  # 12-06 C8：在「待我處理」按橋樑卡；跟看畫面送字相反，只收本人登入（auth = cf），本機直連不收
         return _card(h, me)
+    if path == "/__bridge/duty":  # 12-28：排程代送，不是網頁來的，自己把關
+        return _duty(h, me)
     if not h._same_origin():  # 讀畫面也要同源（畫面內容不給別的網頁讀）
         _log(h, me, "", "", "擋下：不是中控台頁面送來的")
         return _send(h, 403, {"error": "只接受中控台頁面送來的請求"})
@@ -444,6 +574,25 @@ def handle(h):
         return _send(h, 403, {"error": "這個動作只限這台電腦直接開中控台"})
     if path == "/__bridge/remote":   # 外部權限開關：只有本機直連看得到、改得到
         return _remote_switches(h, me)
+    if path == "/__bridge/model" and h.command in ("GET", "HEAD"):   # 12-28：總監工具換完要等結果
+        try:
+            return _send(h, 200, {"job": pane_backend.bridge_switch_job()})
+        except Exception as e:  # noqa: BLE001
+            return _send(h, 502, {"error": "連不上橋樑：%s" % pane_backend.why(e)})
+    if path == "/__bridge/compact" and h.command == "POST":
+        b, sent = _body(h)
+        if b is None:
+            return sent
+        m, note = PANE_RE.match(str(b.get("pane", ""))), b.get("note", "")
+        if not m or not isinstance(note, str) or len(note) > 1500:
+            return _send(h, 400, {"error": "格號不對，或重點太長（最多 1500 字）"})
+        try:
+            ok, why = pane_backend.bridge_compact(m.group(1), note)
+        except Exception as e:  # noqa: BLE001
+            _log(h, me, m.group(1), "壓縮對話", "沒送：連不上橋樑")
+            return _send(h, 502, {"error": "連不上橋樑：%s" % pane_backend.why(e)})
+        _log(h, me, m.group(1), "壓縮對話：%s" % note, "已送" if ok else "沒送：%s" % why)
+        return _send(h, 200, {"ok": True}) if ok else _send(h, 409, {"error": why})
     if path == "/__bridge/model" and h.command == "POST":  # 換模型（橋樑在背景等閒才換、接回原對話；模型照中控台設定檔 ai.models＋自己填的規則，console_config.model_problem）
         if (h.headers.get("Content-Type") or "").split(";")[0].strip().lower() != "application/json":
             return _send(h, 415, {"error": "要用 JSON 送"})
@@ -461,11 +610,14 @@ def handle(h):
         bad = console_config.model_problem(model)
         if bad:
             return _send(h, 400, {"error": bad})
+        eff = b.get("effort") or ""
+        if eff not in ("", "low", "medium", "high", "xhigh", "max"):
+            return _send(h, 400, {"error": "強度只能是 low、medium、high、xhigh、max"})
         try:
-            job, why = pane_backend.bridge_switch(m.group(1), model, by="本機中控台")
+            job, why = pane_backend.bridge_switch(m.group(1), model, by="本機中控台", effort=eff)
         except Exception as e:  # noqa: BLE001
             return _send(h, 502, {"error": "連不上橋樑：%s" % e})
-        _log(h, me, m.group(1), "換模型 → %s" % model, "開始換" if job else "沒換：%s" % why)
+        _log(h, me, m.group(1), "換模型 → %s%s" % (model, "、強度 %s" % eff if eff else ""), "開始換" if job else "沒換：%s" % why)
         if not job:
             return _send(h, 400, {"error": why})
         job["pane"] = "bridge:" + str(job.get("pane", ""))

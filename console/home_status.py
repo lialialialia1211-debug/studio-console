@@ -31,6 +31,7 @@ import glob
 import json
 import os
 import re
+import shutil
 import subprocess
 import sys
 import time
@@ -40,7 +41,7 @@ from datetime import datetime, timedelta
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, HERE)
-from console_lib import CONSOLE_DIR, display_names, remote_root, site_projects, utf8_stdout  # noqa: E402
+from console_lib import CONSOLE_DIR, display_names, is_archived, remote_root, site_projects, utf8_stdout  # noqa: E402
 from console_milestone import summary as milestone_summary  # noqa: E402
 
 _HOME = os.path.expanduser("~")  # 12-04 C4：家目錄不寫死
@@ -123,12 +124,13 @@ def waiting_count(console_path):
     if not os.path.isdir(data):
         return None
     n = 0
-    idir = os.path.join(data, "items")
-    for name in (os.listdir(idir) if os.path.isdir(idir) else []):
-        if name.endswith(".json"):
-            d = load_json(os.path.join(idir, name))
-            if isinstance(d, dict) and isinstance(d.get("id"), str) and d.get("status") not in ("answered", "closed"):
-                n += 1
+    from console_lib import split_windows   # 12-22：第二窗那一格送的卡也是這個專案在等的
+    for idir in [os.path.join(x, "items") for x in [data] + [s for _, s in split_windows(data, on_only=True)]]:
+        for name in (os.listdir(idir) if os.path.isdir(idir) else []):
+            if name.endswith(".json"):
+                d = load_json(os.path.join(idir, name))
+                if isinstance(d, dict) and isinstance(d.get("id"), str) and d.get("status") not in ("answered", "closed"):
+                    n += 1
     board = load_json(os.path.join(proj, "審圖台", "data.json"))
     if os.path.isfile(os.path.join(data, "board_off.json")):  # 12-03: this project keeps review-board items out of the boss's list
         board = None
@@ -195,11 +197,9 @@ def pane_label(pane, desc, project, labels):
 
 
 def model_short(m):
-    m = str(m or "")
-    for k, v in (("fable", "Fable 5.2"), ("opus", "Opus 5.5"), ("sonnet", "Sonnet 5.5"), ("haiku", "Haiku 5.5")):
-        if k in m:
-            return v
-    return ""
+    """格子旁邊顯示的模型名：從登記的型號字串算（console_config.model_label；12-22 總監：不寫死版號）；沒登記是空的。"""
+    m = clean_name(m or "", 64).strip()
+    return _cfg.model_label(m) if m else ""
 
 
 def studio_dir(key, sub):
@@ -238,10 +238,11 @@ def project_list():
     """要顯示的專案：home_config.json 的 projects；沒有就用網站根目錄 控制台\\projects.json（path 當 key 與 console）。
     顯示名一律讀 projects.json 的 name（用 console 對 path；12-05 總監裁決：單一來源），home_config 的 name 不再讀；對不到就顯示 console。"""
     dn = display_names()
-    ps = [p for p in ((load_json(CONFIG, {}) or {}).get("projects") or []) if isinstance(p, dict) and p.get("key")]
+    off = {p["path"] for p in site_projects() if p.get("archived")}   # 12-22：收進封存的（console_archive.py）不出專案卡
+    ps = [p for p in ((load_json(CONFIG, {}) or {}).get("projects") or []) if isinstance(p, dict) and p.get("key") and p.get("console") not in off]
     if ps:
         return [dict(p, name=dn.get(p.get("console")) or p.get("console") or p["key"]) for p in ps]
-    return [{"key": p["path"], "name": dn[p["path"]], "console": p["path"]} for p in site_projects()]
+    return [{"key": p["path"], "name": dn[p["path"]], "console": p["path"]} for p in site_projects() if not p.get("archived") and "split" not in p]
 
 
 def jobs_rows():
@@ -282,6 +283,20 @@ def alt_rows():
     return jobs_rows()
 
 
+def moved_rows():
+    """一格一格搬（12-22）：herdr 模式下已經搬到橋樑的格，樣子同 alt_rows()；回 (列, 讀不到的原因)。"""
+    if not use_herdr():
+        return [], ""
+    import pane_backend
+    return pane_backend.moved_rows()
+
+
+def roster_lines(out):
+    """roster.js 的輸出一行一行，跳過已經搬到橋樑的 Herdr 格號：roster 用對話編號對，橋樑開著同一段時那個舊格號也會顯示開著，會算兩次。"""
+    skip = _cfg.moved_panes()
+    return [ln for ln in out.stdout.decode("utf-8", "replace").splitlines() if ln.split("\t")[0] not in skip]
+
+
 def panes_by_account():
     """{帳號暱稱: [{"pane","label","model","state"}]}，只算現在開著的格子；帳號與模型讀 roles.json（總監開格時登記）。"""
     cfg = load_json(CONFIG, {}) or {}
@@ -301,7 +316,7 @@ def panes_by_account():
     labels = cfg.get("labels") or {}
     names = {p["key"]: p.get("name") or p["key"] for p in project_list()}
     by = {}
-    for ln in out.stdout.decode("utf-8", "replace").splitlines():
+    for ln in roster_lines(out):
         parts = ln.split("	")
         if len(parts) < 4 or parts[2].strip() == "not running":
             continue
@@ -312,6 +327,10 @@ def panes_by_account():
         by.setdefault(r.get("account") or "沒登記", []).append(
             {"pane": parts[0], "label": (short + " " + lab).strip() if short and short not in lab else lab,
              "model": model_short(r.get("model")), "state": parts[2].strip()})
+    for r in moved_rows()[0]:
+        short = names.get(r["project"], r["project"])
+        by.setdefault(r["account"] or "沒登記", []).append(
+            {"pane": r["pane"], "label": (short + " " + r["label"]).strip(), "model": r["model"], "state": r["state"]})
     return by
 
 
@@ -330,7 +349,7 @@ def get_panes():
         raise RuntimeError("roster.js exit %d" % out.returncode)
     labels = cfg.get("labels") or {}
     by = {}
-    for ln in out.stdout.decode("utf-8", "replace").splitlines():
+    for ln in roster_lines(out):
         parts = ln.split("	")
         if len(parts) < 4 or parts[2].strip() == "not running":
             continue
@@ -339,7 +358,10 @@ def get_panes():
         by.setdefault(proj, []).append({"pane": parts[0], "label": pane_label(parts[0], parts[3], proj, labels),
                                         "state": parts[2].strip(), "account": r.get("account") or "",
                                         "model": model_short(r.get("model"))})
-    return {"by_project": by}
+    more, bad = moved_rows()
+    for r in more:
+        by.setdefault(r["project"], []).append({k: r[k] for k in ("pane", "label", "state", "account", "model", "idle_min", "reported_at") if k in r})
+    return dict({"by_project": by}, **({"bridge_error": bad} if bad else {}))
 
 
 def project_item(p, panes):
@@ -347,6 +369,10 @@ def project_item(p, panes):
     it = {"key": p["key"], "name": p.get("name") or p["key"], "role": p.get("role", ""), "color": p.get("color", ""),
           "console": con, "waiting": waiting_count(con) if con else None,
           "status": status_text(con) if con else "", "panes": panes}
+    # 12-22（總監）：home_config 那一筆寫 status_only 的專案（內容不外顯），首頁只給件數、格子與狀態，不給任何內容文字
+    if p.get("status_only"):
+        it["status"] = ""
+        return it
     ms = milestone_of(con) if con else None
     if ms:
         it["milestone"] = ms
@@ -374,7 +400,7 @@ def get_projects():
     except (OSError, subprocess.TimeoutExpired) as e:
         panes_error, out = "roster.js 跑不起來：%s" % e, None
     rows = []
-    for ln in ("" if panes_error else out.stdout.decode("utf-8", "replace")).splitlines():
+    for ln in [] if panes_error else roster_lines(out):
         parts = ln.split("\t")
         if len(parts) < 4:
             continue
@@ -385,18 +411,22 @@ def get_projects():
     for r in running:
         proj = (roles.get(r["pane"]) or {}).get("project") or ""
         by.setdefault(proj, []).append(r)
+    more, bad = moved_rows()
     items = []
     for p in project_list():  # 12-05：顯示名從 projects.json 來（project_list 已換好）
         panes =[{"pane": r["pane"], "label": pane_label(r["pane"], r["desc"], p["key"], labels), "state": r["state"],
                   "account": (roles.get(r["pane"]) or {}).get("account") or "", "model": model_short((roles.get(r["pane"]) or {}).get("model"))}
                  for r in by.get(p["key"], [])]
+        panes += [{k: r[k] for k in ("pane", "label", "state", "account", "model", "idle_min", "reported_at") if k in r} for r in more if r["project"] == p["key"]]
         items.append(project_item(p, panes))
     known = {p["key"] for p in cfg.get("projects", [])} | set(cfg.get("hide", []))
     other = sorted(k for k in by if k not in known)
-    res = {"items": items, "running_total": len(running),
+    res = {"items": items, "running_total": len(running) + len(more),
            "unlisted": [{"key": k or "（roles.json 沒有登記）", "panes": [r["pane"] for r in by[k]]} for k in other]}
     if panes_error:
         res["panes_error"] = panes_error
+    if bad:
+        res["bridge_error"] = bad
     return res
 
 
@@ -467,9 +497,10 @@ def get_quota():
             accounts[acc_name(names, email, i)] = x
     else:
         err = "讀不到帳號用量（claude_usage\\usage.json）"
-    if BACKEND == "bridge":
+
+    def bridge_quota(rows):
         panes = {}
-        for r in alt_rows():
+        for r in rows:
             if r.get("kind") == "claude":
                 x = pane_quota.pane_limit(r["pane"], session=r.get("session") or "", config_dir=r.get("config_dir") or None)
             elif r.get("kind") == "codex":   # 12-06 C8：讀 Codex 對話紀錄的 rate_limits
@@ -478,19 +509,22 @@ def get_quota():
                 continue
             x["account"] = r.get("account") or ""
             panes[r["pane"]] = x
-        return {"accounts": accounts, "accounts_error": err, "panes": panes}
+        return panes
+    if BACKEND == "bridge":
+        return {"accounts": accounts, "accounts_error": err, "panes": bridge_quota(alt_rows())}
     roles = load_json(ROLES, {}) or {}
     out = subprocess.run(["node", ROSTER], capture_output=True, timeout=60, creationflags=getattr(subprocess, "CREATE_NO_WINDOW", 0))
     if out.returncode != 0:
         raise RuntimeError("roster.js exit %d" % out.returncode)
     panes = {}
-    for ln in out.stdout.decode("utf-8", "replace").splitlines():
+    for ln in roster_lines(out):
         parts = ln.split("\t")
         if len(parts) < 4 or parts[2].strip() == "not running":
             continue
         x = pane_quota.pane_limit(parts[0])
         x["account"] = (roles.get(parts[0]) or {}).get("account") or ""
         panes[parts[0]] = x
+    panes.update(bridge_quota(moved_rows()[0]))
     return {"accounts": accounts, "accounts_error": err, "panes": panes}
 
 
@@ -667,7 +701,6 @@ def gpu_source(src):
 
 def get_machine():
     import ctypes
-    import shutil
     import subprocess
     from ctypes import wintypes
 
@@ -744,6 +777,13 @@ def get_machine():
                       "util_pct": int(float(g[3])), "temp_c": int(float(g[4]))}
     except Exception as e:  # no GPU readout is not fatal for the rest
         out["gpu_error"] = str(e)[:80]
+    try:   # 12-24：老闆在這台玩遊戲時，畫圖會先停；頁面照這一欄寫「你在玩，畫圖先停」。沒有 play_state.py 的電腦就沒有這欄
+        if os.path.dirname(HERE) not in sys.path:
+            sys.path.append(os.path.dirname(HERE))
+        import play_state
+        out["playing"] = play_state.playing()
+    except ImportError:
+        pass
     return out
 
 
@@ -757,12 +797,110 @@ UNSORTED_EXT = (".png", ".jpg", ".jpeg", ".webp", ".gif", ".bmp", ".tga", ".psd"
                 ".wav", ".mp3", ".ogg", ".flac", ".m4a", ".mp4", ".mov", ".webm", ".mkv", ".avi",
                 ".zip", ".7z", ".rar", ".fbx", ".obj", ".blend", ".glb", ".gltf", ".unitypackage", ".unity", ".prefab", ".asset")
 UNSORTED_LABEL = "新進、看不出專案的檔"
+UNSORTED_WHERE = "下載與桌面"   # 看不出專案的檔合成的那一列寫的位置（頁面送出的句子也用它，tidy_mine_sync 照它對）
 BIDI = "「」​‎‏‪‫‬‭‮⁦⁧⁨⁩"
 
 
 def clean_name(s, n=80):
     """檔名、資料夾名是外來資料，會被頁面寫進總監對話：去掉控制字元、方向字元與「」，限長（12-04 安全檢查）。"""
     return "".join(c for c in str(s) if c.isprintable() and c not in BIDI)[:n]
+
+
+# 12-20 總監：本人在整理清單按「這是我私人的」後自動記下、下次不列，不管是哪一類（認出專案的資料夾、散檔，或看不出專案的檔）。
+# 按鈕只在總監對話送一句（頁面與伺服器不改）；這裡每輪讀對話新增的行，把那一句當下指到的東西的完整路徑記進資料檔。
+# 只認本人從外部登入送、簽章驗過的行（console_task.is_owner_line；本機直連、沒簽章的舊行不算）。規則檔 tidy_rules.json 不動。
+TIDY_MINE = os.path.join(HERE, "tidy_private.json")   # 本機資料，不進 git、不進公開包；home_status 寫，不要手改
+TIDY_MINE_CHAT = None   # 總監對話檔；None＝照 console_lib 找總監的 data 資料夾（測試改這裡）
+TIDY_MINE_TAG = "〔整理〕這是我私人的，以後不要列："
+TIDY_MINE_SYNC = False   # 只有 main()（真正寫 home.json 的那一支）讀對話、記新按的；被別的程式 import 時只照已記的略過，不動資料檔
+_MINE_FOLDER = re.compile(r"(?P<w>.+?)的資料夾 (?P<names>「[^」]*」(?:、「[^」]*」)*) → ")
+_MINE_LOOSE = re.compile(r"(?P<w>.+?)裡名字屬於「(?P<p>[^」]*)」的 \d+ 個散檔 → ")
+
+
+def tidy_mine_lines(state):
+    """總監對話從上次讀到的位置往後、本人按「這是我私人的」的行：[(時間戳, 標記後面的字)]。只讀完整的行；檔變短就從頭讀（重記不會重複）。"""
+    path = TIDY_MINE_CHAT
+    if path is None:
+        from console_lib import data_dir
+        d = data_dir("總監")
+        path = os.path.join(d, "chat.jsonl") if d else None
+    if not path:
+        return []
+    try:
+        size = os.path.getsize(path)
+    except OSError:
+        return []
+    pos = state.get("chat_pos", 0)
+    if not isinstance(pos, int) or pos < 0 or pos > size:
+        pos = 0
+    with open(path, "rb") as f:
+        f.seek(pos)
+        buf = f.read(size - pos)
+    end = buf.rfind(b"\n") + 1
+    state["chat_pos"] = pos + end
+    from console_task import is_owner_line   # 本人從外部登入打、伺服器驗過簽章的才算（跟待辦、卡片同一個判斷）
+    tag, out = TIDY_MINE_TAG.encode("utf-8"), []
+    for raw in buf[:end].splitlines():
+        if tag not in raw and b"\\u3014" not in raw:   # 先粗篩；寫入時把中文跳脫成 \u3014 的也收
+            continue
+        try:
+            rec = json.loads(raw.decode("utf-8"))
+        except (ValueError, UnicodeDecodeError):
+            continue
+        text = rec.get("text") if isinstance(rec, dict) else None
+        if (not is_owner_line(rec) or rec.get("kind", "chat") != "chat"
+                or not isinstance(text, str) or not text.startswith(TIDY_MINE_TAG)):
+            continue
+        try:
+            at = datetime.fromisoformat(str(rec.get("at"))).timestamp()
+        except ValueError:
+            continue
+        out.append((at, text[len(TIDY_MINE_TAG):]))
+    return out
+
+
+def tidy_mine_sync(folders, files):
+    """讀新的「這是我私人的」，把它指到的東西記進 TIDY_MINE；回傳要略過的路徑（normcase）。
+    folders：[(看到的位置, 資料夾名, 完整路徑)]；files：[(看到的位置, 專案名, 完整路徑, 出現時間)]（看不出專案的檔，專案名是 UNSORTED_LABEL）。
+    資料夾照句子裡的名字對；散檔記按下那一刻已經在的那幾個檔（之後新來的同專案檔照樣會列）。"""
+    d = load_json(TIDY_MINE, None)
+    if not isinstance(d, dict) or not isinstance(d.get("paths"), list):
+        d = {"paths": []}
+    d["_說明"] = "本人在整理清單按「這是我私人的」記下的東西（完整路徑），之後不列。home_status.py 寫，不要手改。"
+    have = {os.path.normcase(x.get("path", "")) for x in d["paths"] if isinstance(x, dict)}
+    if not TIDY_MINE_SYNC:
+        return have
+    pos0, added = d.get("chat_pos"), 0
+
+    def add(p, at, what):
+        nonlocal added
+        if os.path.normcase(p) not in have:
+            have.add(os.path.normcase(p))
+            d["paths"].append({"path": p, "what": what, "at": datetime.fromtimestamp(at).astimezone().isoformat(timespec="seconds")})
+            added += 1
+    try:
+        lines = tidy_mine_lines(d)
+    except OSError:
+        lines = []
+    for at, rest in lines:
+        m = _MINE_FOLDER.match(rest)
+        if m:
+            names = set(re.findall(r"「([^」]*)」", m.group("names")))
+            for w, name, p in folders:
+                if w == m.group("w") and name in names:
+                    add(p, at, "資料夾")
+            continue
+        m = _MINE_LOOSE.match(rest)
+        if m:
+            for w, proj, p, seen in files:
+                if w == m.group("w") and proj == m.group("p") and seen <= at + 5:
+                    add(p, at, "散檔")
+    if added or d.get("chat_pos") != pos0 or not os.path.exists(TIDY_MINE):
+        try:
+            write_atomic(TIDY_MINE, d)
+        except OSError:
+            pass
+    return have
 
 
 def studio_names():
@@ -889,7 +1027,7 @@ def get_tidy():
     ign = set(r.get("ignore_names", [])) | set(r.get("private", []))
     ign_ext = tuple(e.lower() for e in r.get("ignore_ext", []))
     retired_paths = {os.path.normcase(x.get("path", "")) for x in r.get("retired", [])}
-    folders, loose = [], {}
+    folders, loose, seen = [], {}, []
     unsorted, cut = [], time.time() - UNSORTED_HOURS * 3600
     uext = tuple(e.lower() for e in (r.get("unsorted_ext") or UNSORTED_EXT))
     uign = {os.path.normcase(x) for x in ((load_json(UNSORTED_IGNORE, {}) or {}).get("paths") or [])}
@@ -911,21 +1049,35 @@ def get_tidy():
             if not isdir and e.name.lower().endswith(ign_ext):
                 continue
             hit = next((pj for pj in r.get("projects", []) if any(k.lower() in e.name.lower() for k in pj.get("match", []))), None)
-            if not hit:
-                # 看不出專案：只收最上層的檔（不進任何資料夾）、24 小時內新出現、像工作檔的副檔名、不在忽略清單
-                if (not isdir and e.name.lower().endswith(uext) and max(st.st_ctime, st.st_mtime) >= cut
-                        and os.path.normcase(e.path) not in uign):
-                    unsorted.append({"name": clean_name(e.name), "where": w.get("label", w["path"]), "path": e.path,
-                                     "mb": round(st.st_size / 1048576.0, 1), "seen": stamp(max(st.st_ctime, st.st_mtime))})
-                continue
-            if isdir:
-                folders.append({"name": clean_name(e.name), "where": w.get("label", w["path"]), "path": e.path, "project": hit["name"], "to": hit["to"], "modified": stamp(st.st_mtime)})
-            else:
-                g = loose.setdefault((w.get("label", w["path"]), hit["name"]), {"where": w.get("label", w["path"]), "project": hit["name"], "to": hit["to"], "n": 0, "mb": 0.0, "sample": []})
-                g["n"] += 1
-                g["mb"] += st.st_size / 1048576.0
-                if len(g["sample"]) < 3:
-                    g["sample"].append(clean_name(e.name))
+            seen.append((w, e, st, isdir, hit))
+    # 本人按過「這是我私人的」的：先把新按的記下（要用到這一輪看到的東西），再整批略過（12-20 總監）
+    mine = set()
+    try:
+        mine = tidy_mine_sync(
+            [(w.get("label", w["path"]), clean_name(e.name), e.path) for w, e, st, isdir, hit in seen if isdir and hit],
+            [(w.get("label", w["path"]), hit["name"], e.path, max(st.st_ctime, st.st_mtime)) for w, e, st, isdir, hit in seen if not isdir and hit]
+            + [(UNSORTED_WHERE, UNSORTED_LABEL, e.path, max(st.st_ctime, st.st_mtime)) for w, e, st, isdir, hit in seen
+               if not isdir and not hit and e.name.lower().endswith(uext) and max(st.st_ctime, st.st_mtime) >= cut])
+    except Exception as ex:  # noqa: BLE001 -- 記不下來也照常列
+        print("整理：私人清單沒更新：%s" % ex)
+    for w, e, st, isdir, hit in seen:
+        if os.path.normcase(e.path) in mine:
+            continue
+        if not hit:
+            # 看不出專案：只收最上層的檔（不進任何資料夾）、24 小時內新出現、像工作檔的副檔名、不在忽略清單
+            if (not isdir and e.name.lower().endswith(uext) and max(st.st_ctime, st.st_mtime) >= cut
+                    and os.path.normcase(e.path) not in uign):
+                unsorted.append({"name": clean_name(e.name), "where": w.get("label", w["path"]), "path": e.path,
+                                 "mb": round(st.st_size / 1048576.0, 1), "seen": stamp(max(st.st_ctime, st.st_mtime))})
+            continue
+        if isdir:
+            folders.append({"name": clean_name(e.name), "where": w.get("label", w["path"]), "path": e.path, "project": hit["name"], "to": hit["to"], "modified": stamp(st.st_mtime)})
+        else:
+            g = loose.setdefault((w.get("label", w["path"]), hit["name"]), {"where": w.get("label", w["path"]), "project": hit["name"], "to": hit["to"], "n": 0, "mb": 0.0, "sample": []})
+            g["n"] += 1
+            g["mb"] += st.st_size / 1048576.0
+            if len(g["sample"]) < 3:
+                g["sample"].append(clean_name(e.name))
     for k in [k for k in loose if k[1] in set(r.get("private_loose", []))]:
         del loose[k]   # 本人標成私人的那一類散檔不再列
     for g in loose.values():
@@ -933,7 +1085,7 @@ def get_tidy():
     if unsorted:   # 合成一列，沿用散檔的顯示欄位；各檔在 files（之後的展開模組用）
         unsorted.sort(key=lambda x: x["seen"], reverse=True)
         to = r.get("unsorted_to") or "是哪個專案就放那個專案的工作資料夾；不是專案的放 %s" % os.path.join(STUDIO, "personal")
-        loose[("下載與桌面", UNSORTED_LABEL)] = {"where": "下載與桌面", "project": UNSORTED_LABEL, "to": to, "n": len(unsorted),
+        loose[(UNSORTED_WHERE, UNSORTED_LABEL)] = {"where": UNSORTED_WHERE, "project": UNSORTED_LABEL, "to": to, "n": len(unsorted),
                                                 "mb": round(sum(x["mb"] for x in unsorted), 1),
                                                 "sample": [x["name"] for x in unsorted[:3]], "files": unsorted, "unsorted": True}
     folders.sort(key=lambda x: (x["project"], x["name"]))
@@ -1346,6 +1498,9 @@ def get_since():
             r = subprocess.run(["git", "-C", repo, "log", "--no-merges", "--since=7.days", "--format=%ct"], capture_output=True, text=True, timeout=20,
                                creationflags=getattr(subprocess, "CREATE_NO_WINDOW", 0))
             ev["commits"] = [int(x) for x in r.stdout.split() if x.isdigit()]
+        if p.get("status_only"):   # 只留時間（算幾個新的），不帶版本說明與圖名
+            ev["builds"] = [{"t": x["t"], "v": "", "note": "", "url": ""} for x in ev["builds"]]
+            ev["assets"] = [{"t": x["t"], "title": ""} for x in ev["assets"]]
         for k in ("builds", "assets"):
             ev[k].sort(key=lambda x: x["t"])
         out.append(ev)
@@ -1399,7 +1554,7 @@ def sync_links():
         import tempfile
         for p in (load_json(CONFIG, {}) or {}).get("projects", []):
             con = p.get("console")
-            if not con or not p.get("repo") or con in _LINKS["procs"]:
+            if not con or not p.get("repo") or con in _LINKS["procs"] or is_archived(con):   # 12-30：封存的不整理
                 continue
             if not os.path.isfile(os.path.join(remote_root(), *con.split("/"), CONSOLE_DIR, "data", "assets.json")):
                 continue
@@ -1417,10 +1572,51 @@ def sync_links():
             "next_check": time.strftime("%H:%M", time.localtime(_LINKS["next"]))}
 
 
+LIVE_EVERY = 600           # 美術資產（12-25）：每 10 分鐘問一次各案有沒有出新的正式版
+LIVE_TIMEOUT = 2400        # 第一次掃七案要好幾分鐘，之後只掃有變的那一案
+_LIVE = {"next": 0.0, "proc": None, "last": {}}
+
+
+def sync_live():
+    """美術資產分頁的清單（asset_live.py，12-25 本人通過）：有新的正式版、庫或名稱對照有改才重掃那一案，沒變一下就結束。
+    跟 sync_links 一樣在背景跑、下一輪才收結果，不拖住這一輪；沒有這支程式的電腦（公開包）什麼都不做。"""
+    now, cur = time.time(), _LIVE["proc"]
+    if cur:
+        pr, t0, out = cur
+        rc = pr.poll()
+        if rc is None and now - t0 > LIVE_TIMEOUT:
+            pr.kill()
+            rc = "timeout"
+        if rc is not None:
+            try:
+                out.seek(0)
+                said = [x for x in out.read().decode("utf-8", "replace").splitlines() if x.strip()]
+            except OSError:
+                said = []
+            finally:
+                out.close()
+            _LIVE["last"] = {"at": time.strftime("%Y-%m-%d %H:%M", time.localtime(t0)), "ok": rc == 0,
+                             "why": "" if rc == 0 else ("超過 40 分鐘沒跑完" if rc == "timeout" else "結束碼 %s" % rc),
+                             "said": [x[:200] for x in said if "沒有變" not in x][-10:]}
+            _LIVE["proc"] = None
+    exe = os.path.join(HERE, "asset_live.py")
+    if now >= _LIVE["next"] and not _LIVE["proc"] and os.path.isfile(exe):
+        _LIVE["next"] = now + LIVE_EVERY
+        import tempfile
+        out = tempfile.TemporaryFile()
+        try:
+            _LIVE["proc"] = (subprocess.Popen([sys.executable, exe, "--all", "--if-stale"], stdout=out, stderr=subprocess.STDOUT, stdin=subprocess.DEVNULL,
+                                              creationflags=getattr(subprocess, "CREATE_NO_WINDOW", 0), env=dict(os.environ, PYTHONIOENCODING="utf-8")), now, out)
+        except OSError as e:
+            out.close()
+            _LIVE["last"] = {"at": time.strftime("%Y-%m-%d %H:%M"), "ok": False, "why": "啟動不了：%s" % e, "said": []}
+    return {"running": bool(_LIVE["proc"]), "last": _LIVE["last"]}
+
+
 def sync_nudge():
     """工作單 16：每個專案進行中的工作滿 25 分鐘沒更新，就在對話寫一行系統提醒給負責那格（console_nudge.py）。程式就做，不叫 AI。"""
     from console_lib import read_projects   # 換檔瞬間重試（12-06）
-    projs = [p["path"] for p in read_projects() if isinstance(p, dict) and p.get("path") and not p.get("readonly")]
+    projs = [p["path"] for p in read_projects() if isinstance(p, dict) and p.get("path") and not p.get("readonly") and not p.get("archived")]
     if not projs:
         return {"ok": False}
     sent = {}
@@ -1433,22 +1629,53 @@ def sync_nudge():
     return {"ok": True, "projects": len(projs), "sent": sent}
 
 
+COST_WAIT = 5   # 用量算太久時，首頁最多等幾秒
+_COST = {"thread": None, "d": None, "err": None}
+
+
+def cost_soon(today, last=None):
+    """用量在背景算，首頁不等它（12-30：半夜換日重讀 32 GB，首頁停了半小時）。
+    COST_WAIT 秒內算完就用新的；還沒算完先回上一次的數字並標 counting，那一輪繼續在背景跑，不會開第二個。"""
+    import copy
+    import threading
+
+    def run():
+        try:
+            _COST["d"], _COST["err"] = today(), None
+        except Exception as e:
+            _COST["err"] = e
+    t = _COST["thread"]
+    if t is None or not t.is_alive():
+        t = _COST["thread"] = threading.Thread(target=run, daemon=True)
+        t.start()
+    t.join(COST_WAIT)
+    if not t.is_alive():
+        if _COST["err"]:
+            raise _COST["err"]
+        return copy.deepcopy(_COST["d"])
+    d = _COST["d"] or (last() if last else None)
+    if not d:
+        raise ValueError("今天的用量還在算")
+    return dict(copy.deepcopy(d), counting=True)
+
+
 def get_cost():
     """Today's usage share per project (roadmap A7). Reads only what was appended since the last run.
     橋樑模式（12-06 C8）：改用 bridge_usage.py，照橋樑格子清單的資料夾、專案、帳號資料夾算；Herdr 模式照舊。"""
     if BACKEND == "bridge":
         import bridge_usage
         import pane_backend
-        d = bridge_usage.today(pane_backend.bridge_rows(), BRIDGE_USAGE_STATE)
+        rows = pane_backend.bridge_rows()
+        d = cost_soon(lambda: bridge_usage.today(rows, BRIDGE_USAGE_STATE))
     elif not use_herdr():
         raise ValueError("jobs 模式不算各專案用量")   # 這支要讀這台 Herdr 各格的對話紀錄
     else:
         sys.path.insert(0, os.path.join(os.path.dirname(os.path.dirname(HERE)), "claude_usage"))
         try:
-            from usage_by_project import today
+            import usage_by_project as ubp
         except ImportError:
             raise NotConfigured("這台沒有 claude_usage")
-        d = today()
+        d = cost_soon(ubp.today, getattr(ubp, "last", None))
     # 12-03 本人：這一塊只列中控台上在顧的專案（總監＋設定檔 projects），其他的不顯示；占比用留下來的重算
     keep = {"總監"} | {p.get("key") for p in (load_json(CONFIG, {}) or {}).get("projects", [])}
     items = [i for i in d.get("items", []) if i.get("project") in keep]
@@ -1492,6 +1719,8 @@ def get_archive():
         name = cells[0].replace("**", "").strip()
         if name:
             items.append({"name": name, "key": "**" in s})
+    have, dn = {i["name"] for i in items}, display_names()
+    items += [{"name": dn[p["path"]], "key": False} for p in site_projects() if p.get("archived") and not p.get("parent") and dn[p["path"]] not in have]   # 12-22：從分頁收進封存的；12-30：第二窗和子頁不另列一項
     if not items:
         raise ValueError("沒有表格")
     return {"items": items}
@@ -1514,7 +1743,15 @@ def get_growth():
     return out
 
 
-DATA_FILES = {"milestones": "milestones.json", "links": "links.json"}
+DATA_FILES = {"milestones": "milestones.json", "links": "links.json", "live": "asset_live.json"}
+
+
+def get_registry():
+    """專案登記有沒有漏（project_registry.py）：每次更新都比對，缺的寫在首頁。沒開這個比對的電腦不顯示。"""
+    if not isinstance(_cfg.get("project_registry"), dict):
+        raise NotConfigured("沒有設定 project_registry")
+    import project_registry
+    return {"missing": project_registry.missing()}
 
 
 def get_data_files():
@@ -1581,7 +1818,7 @@ SECTIONS = ("projects", "usage", "gpus", "machine", "since", "panes", "archive",
 def build():
     return {"generated_at": now_iso(), "generated_ts": int(time.time()),
             "projects": section(get_projects), "usage": section(get_usage), "gpus": section(get_gpus),
-            "machine": section(get_machine), "since": section(get_since), "feedback": section(sync_feedback), "nudge": section(sync_nudge), "links": section(sync_links), "cost": section(get_cost), "routine": section(get_routine), "external": section(get_external), "panes": section(get_panes), "archive": section(get_archive), "duty": section(get_duty), "growth": section(get_growth), "tidy": section(get_tidy), "backup": section(get_backup), "rejected": section(get_rejected), "quota": section(get_quota), "data_files": section(get_data_files), "numbers_live": section(get_numbers_live)}
+            "machine": section(get_machine), "since": section(get_since), "feedback": section(sync_feedback), "nudge": section(sync_nudge), "links": section(sync_links), "live": section(sync_live), "cost": section(get_cost), "routine": section(get_routine), "external": section(get_external), "panes": section(get_panes), "archive": section(get_archive), "duty": section(get_duty), "growth": section(get_growth), "tidy": section(get_tidy), "backup": section(get_backup), "rejected": section(get_rejected), "quota": section(get_quota), "data_files": section(get_data_files), "numbers_live": section(get_numbers_live), "registry": section(get_registry)}
 
 
 def write_atomic(path, obj):
@@ -1601,20 +1838,40 @@ def write_atomic(path, obj):
             time.sleep(0.05)
 
 
+def gpu_live_keep(out):
+    """顯示卡即時現況（gpu_live.py，2027-01-01）：這支在跑就顧著它，沒在跑就帶起來；這支結束它也跟著停。
+    設定檔沒有指到這台電腦的顯示卡、沒有 nvidia-smi、或沒有那支程式：不開。另一條執行緒跑，不拖首頁。"""
+    path = os.path.join(os.path.dirname(os.path.abspath(__file__)), "gpu_live.py")
+    if os.name != "nt" or not os.path.isfile(path) or not shutil.which("nvidia-smi"):
+        return
+    p = None
+    while True:
+        try:
+            if p is None or p.poll() is not None:   # 已經有別份在跑的話，新開的這份會自己馬上結束
+                p = subprocess.Popen([sys.executable, path, "--out", out, "--owner", str(os.getpid())], stdin=subprocess.DEVNULL, stdout=subprocess.DEVNULL,
+                                     stderr=subprocess.DEVNULL, creationflags=0x08000000)
+        except OSError as e:
+            print("顯示卡即時沒啟動：%s" % e)
+        time.sleep(60)
+
+
 def main():
     utf8_stdout()
     ap = argparse.ArgumentParser(description="產生中控台首頁的 home.json（pane_backend: herdr 或 jobs，讀 console_config）")
     ap.add_argument("--loop", type=int, default=0, help="每 N 秒重寫一次（0＝只寫一次）")
     ap.add_argument("--out", default=os.path.join(remote_root(), CONSOLE_DIR, "home.json"))
     a = ap.parse_args()
-    global VIDEO_NOTICE
+    global VIDEO_NOTICE, TIDY_MINE_SYNC
     VIDEO_NOTICE = a.loop > 0
+    TIDY_MINE_SYNC = True
     if a.loop > 0:  # 12-05 P6：主線檢查掛在同一個行程，另一條執行緒每 5 秒看一次（不等這裡 60 秒一輪），見 code_gate.py
         try:
             import code_gate
             code_gate.start_thread()
         except Exception as e:  # 檢查程式壞了也不能讓首頁停掉
             print("主線檢查沒啟動：%s" % e)
+        import threading
+        threading.Thread(target=gpu_live_keep, args=(os.path.join(os.path.dirname(os.path.abspath(a.out)), "gpu_live.json"),), daemon=True).start()
     while True:
         d = build()
         write_atomic(a.out, d)

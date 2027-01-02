@@ -114,15 +114,16 @@ def github_backup(backup_dir=None, studio=None, snap_dest=None):
         snap_dest = B.load_config().get("dest")
     if snap_dest and os.path.isdir(snap_dest):
         return None
-    out = {"mode": "github", "pushed_at": None, "packed_at": None, "auto": False, "auto_ok": None}
+    out = {"mode": "github", "pushed_at": None, "packed_at": None, "auto": False, "auto_ok": None, "pack_ok": None}
     tools = os.path.join(studio, "director", "tools", "github_backup")
     try:   # 排程跑過（run_state.json 有 daily）才算自動；沒有就是手動
         with open(os.path.join(tools, "run_state.json"), encoding="utf-8-sig") as f:
-            day = json.load(f).get("daily")
+            runs = json.load(f)
+        day, week = runs.get("daily"), runs.get("weekly")
         if isinstance(day, dict):
             out.update(auto=True, auto_ok=bool(day.get("ok")))
     except (OSError, ValueError, AttributeError):
-        pass
+        week = None
     try:
         r = subprocess.run(["git", "-C", repo, "log", "-1", "--format=%cI", "--remotes=origin"], capture_output=True, text=True, timeout=20,
                            creationflags=getattr(subprocess, "CREATE_NO_WINDOW", 0))
@@ -132,7 +133,21 @@ def github_backup(backup_dir=None, studio=None, snap_dest=None):
     try:
         with open(os.path.join(tools, "pack_state.json"), encoding="utf-8-sig") as f:
             st = json.load(f)
-        done = [v["finished"] for v in st.values() if isinstance(v, dict) and isinstance(v.get("finished"), str)]
+        last = {}   # 各案最後一次傳完的時間
+        for k, v in st.items():
+            if isinstance(v, dict) and isinstance(v.get("finished"), str):
+                n = k.rsplit("-", 1)[0]
+                last[n] = max(last.get(n, ""), v["finished"])
+        try:   # 12-24：每週改成只傳新的，紀錄在 pack_index.json
+            with open(os.path.join(tools, "pack_index.json"), encoding="utf-8-sig") as f:
+                for n, v in json.load(f).items():
+                    if isinstance(v, dict) and isinstance(v.get("finished"), str):
+                        last[n] = max(last.get(n, ""), v["finished"])
+        except (OSError, ValueError, AttributeError):
+            pass
+        done = list(last.values())
+        if isinstance(week, dict):   # 上次每週那趟沒成功、之後也沒有全部補傳完，就要說
+            out["pack_ok"] = bool(week.get("ok")) or bool(done and min(done) >= str(week.get("start") or "9"))
         if done:
             out["packed_at"] = dt.datetime.strptime(max(done), "%Y-%m-%d %H:%M:%S").astimezone().isoformat(timespec="minutes")
     except (OSError, ValueError, AttributeError):

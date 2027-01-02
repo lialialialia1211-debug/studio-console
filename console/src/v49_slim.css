@@ -118,3 +118,4 @@ body.v49home #v9ms,body.v49home #v10pn{display:none!important}
 #pane-backup>.v20bk{height:auto;overflow:visible}
 #pane-backup>.v49tidy{padding:8px 20px 60px;border-top:1px solid var(--line);margin-top:8px}
 @media (max-width:600px){#pane-backup>.v49tidy{padding:8px 12px 60px}}
+#pane-backup>.v49tidy>h1{font-size:18px;margin:4px 0 10px}

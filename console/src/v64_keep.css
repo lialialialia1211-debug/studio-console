@@ -1,0 +1,5 @@
+/* v64（12-26）：換專案不清空。留著的內嵌頁藏起來、蓋在新的一頁上面；版面不變 */
+.v27mod[hidden]{display:none}
+#kpPark{position:fixed;left:0;top:0;width:0;height:0;overflow:hidden;visibility:hidden;pointer-events:none}
+#kpPark iframe{border:0}
+.docwrap iframe.kpcover,.docs iframe.kpcover,iframe.kpcover{position:absolute;z-index:3;border:0;flex:none;opacity:1;animation:none}

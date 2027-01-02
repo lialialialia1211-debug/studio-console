@@ -64,12 +64,17 @@ function stPanel(){
   P.appendChild(el('div','sthint','有連結：存完 AI 會自動讀一次那一頁，留下「AI 實際看到的」讓你對照。沒有連結但有截圖：AI 會看前 4 張寫三行摘要。'));
   document.body.appendChild(P);
   if(window.visualViewport)visualViewport.addEventListener('resize',stPlace);
+  {const dk=$('dock15');if(dk)new MutationObserver(stPlace).observe(dk,{attributes:true,attributeFilter:['style','hidden']})}   // 輸入列出現、收起、變高、跟著鍵盤移動時，框跟著讓
   return P}
 function stPlace(){const P=$('stP');if(!P||P.hidden)return;
-  if(isMobile()){const v=window.visualViewport;P.style.top='';P.style.bottom=(v?Math.max(0,innerHeight-v.height-v.offsetTop):0)+'px'}
-  else{const top=document.querySelector('.top');P.style.bottom='';P.style.top=((top?top.getBoundingClientRect().bottom:48)+6)+'px'}}
+  // 12-22：手機打字一律走最下面那條輸入列（v15）。以前框貼到底、把它整條蓋住：字打得進去但看不到自己在打什麼、也按不到「說」。
+  // 現在框讓到輸入列上面；鍵盤開著、位置不夠高時，框自己縮短、裡面可以捲
+  if(isMobile()){const v=window.visualViewport,dk=$('dock15'),r=dk&&!dk.hidden?dk.getBoundingClientRect():null,up=v?v.offsetTop:0;
+    P.style.top='';P.style.bottom=(r?Math.max(0,innerHeight-r.top):v?Math.max(0,innerHeight-v.height-up):0)+'px';
+    P.style.maxHeight=Math.max(140,(r?r.top:v?up+v.height:innerHeight)-up-8)+'px'}
+  else{const top=document.querySelector('.top');P.style.bottom='';P.style.maxHeight='';P.style.top=((top?top.getBoundingClientRect().bottom:48)+6)+'px'}}
 function stOpen(on,pre){
-  const P=stPanel(),b=$('stNote');P.hidden=!on;$('stDim').hidden=!(on&&isMobile());if(b)b.setAttribute('aria-expanded',String(!!on));
+  const P=stPanel(),b=$('stNote');P.hidden=!on;$('stDim').hidden=!(on&&isMobile());document.body.classList.toggle('stpon',!!on);if(b)b.setAttribute('aria-expanded',String(!!on));
   if(!on)return;stPlace();$('stMsg').textContent='';const ta=$('stIn');if(pre)ta.value=pre;setTimeout(()=>{ta.focus();stPlace()},isMobile()?250:0)}
 async function stSave(){
   const ta=$('stIn'),m=$('stMsg'),t=ta.value.trim(),imgs=ST.shots.slice();if(!t&&!imgs.length){m.textContent='內容是空的';return}

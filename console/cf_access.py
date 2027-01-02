@@ -37,6 +37,9 @@
   - 抓的時候不拿著快取的鎖：同時進來的請求照用快取，不會被慢的金鑰網址卡住（只有觸發抓取的那個請求等，最多 4 秒）。
     快取裡完全沒有這把金鑰的請求（例如伺服器剛啟動時同時進來的）則等那一次抓完再驗，不會先得到「抓不到金鑰」。
   - 抓不到（網路斷、Cloudflare 出狀況）：已經在快取裡的金鑰照用；快取裡沒有這把 → 結果是「抓不到金鑰」。
+  - 12-24：每次抓成功另存一份在 cf_access_keys.state.json（公開金鑰，不是秘密；不進版本）。伺服器重開時先讀它，抓不到新的也驗得過，
+    免得「剛重開＋金鑰網址剛好不通」把本人擋在外面。超過 7 天的不用（Cloudflare 換金鑰後舊的也只留 7 天）；讀不懂、網址不同就當沒有。
+    能改那個檔的人本來就能改設定，所以不另外簽章。伺服器一啟動就先抓一次，不等第一個請求。
 抓不到金鑰、沒裝 PyJWT、設定沒填時的行為（寫清楚，免得把本人鎖在外面或誤放）：
   - observe：一律照舊放行（行為跟以前一樣），只記一筆原因。
   - enforce：從 Cloudflare 進來的本人一律不放（寧可擋）；這台電腦直接開 http://127.0.0.1 照舊能用（那條路本來就不當本人，
@@ -54,10 +57,13 @@ import re
 import threading
 import time
 import urllib.request
+from concurrent.futures import ThreadPoolExecutor
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 LOG = os.environ.get("CF_ACCESS_LOG") or os.path.join(HERE, "cf_access_log.jsonl")
 MARK = os.environ.get("CF_ACCESS_MARK") or os.path.join(HERE, "cf_access_mode.state.json")   # 上次有效的模式（伺服器少了本檔時也讀這個檔名）
+KEEP = os.environ.get("CF_ACCESS_KEYS") or os.path.join(os.path.dirname(MARK), "cf_access_keys.state.json")   # 上次抓到的公開金鑰（跟記號同一個資料夾）
+KEEP_SEC = 7 * 86400       # 留著的公開金鑰最多用多久
 MODES = ("observe", "enforce", "off")
 REFRESH_SEC = 6 * 3600     # 定時重抓金鑰
 MISS_RETRY_SEC = 10        # kid 對不到時，最快多久再抓一次（新金鑰剛上線最多晚 10 秒認得；亂 kid 也只能讓伺服器每 10 秒抓一次）
@@ -76,6 +82,9 @@ except Exception:  # noqa: BLE001 -- 沒裝就是「沒有驗證工具」，行�
 
 _lock = threading.Lock()       # 只護快取與狀態，抓金鑰時不拿著
 _fetching = threading.Lock()   # 同一時間只有一個請求去抓
+# 驗簽章固定在這一條執行緒做（12-29）：加密套件會替每一條驗過簽章的執行緒留約 1.2 KB，執行緒結束也不還；
+# 網站每個請求都是新執行緒，以前在請求自己那條驗，一天三十幾萬個請求就多佔三、四百 MB
+_one = ThreadPoolExecutor(1, thread_name_prefix="cf_access_verify")
 _keys = {}                 # kid -> 公開金鑰物件
 _state = {"ok_at": 0.0, "try_at": 0.0, "url": "", "error": ""}
 _logged = {}
@@ -194,17 +203,51 @@ def certs_url():
     return t + "/cdn-cgi/access/certs" if t else ""
 
 
-def _fetch(url):
+def _fetch(url, keep=True):
     req = urllib.request.Request(url, headers={"User-Agent": "console-cf-access/1"})
     with urllib.request.urlopen(req, timeout=FETCH_TIMEOUT) as r:
         d = json.loads(r.read(1024 * 1024).decode("utf-8"))
-    out = {}
-    for k in d.get("keys", []) if isinstance(d, dict) else []:
-        if isinstance(k, dict) and k.get("kid") and k.get("kty") == "RSA":
-            out[str(k["kid"])] = _RSA.from_jwk(json.dumps(k))
+    out = _parse(d.get("keys") if isinstance(d, dict) else None)
     if not out:
         raise ValueError("金鑰清單是空的")
+    if keep:
+        _keep(url, d["keys"])
     return out
+
+
+def _parse(keys):
+    out = {}
+    for k in keys if isinstance(keys, list) else []:
+        if isinstance(k, dict) and k.get("kid") and k.get("kty") == "RSA":
+            out[str(k["kid"])] = _RSA.from_jwk(json.dumps({x: k[x] for x in ("kid", "kty", "n", "e") if x in k}))
+    return out
+
+
+def _keep(url, keys):
+    """把這次抓到的公開金鑰存檔，下次開伺服器時先用。寫不進去不影響驗證。"""
+    tmp = "%s.%d.%d.state.json" % (KEEP, os.getpid(), threading.get_ident())
+    try:
+        with open(tmp, "w", encoding="utf-8", newline="\n") as f:
+            json.dump({"url": url, "at": time.time(), "keys": [{x: k[x] for x in ("kid", "kty", "n", "e") if x in k} for k in keys if isinstance(k, dict)]}, f)
+        os.replace(tmp, KEEP)
+    except OSError:
+        try:
+            os.remove(tmp)
+        except OSError:
+            pass
+
+
+def kept(url=None):
+    """上次存的公開金鑰 (kid -> 金鑰, 抓到的時間)；沒有、太舊、讀不懂、別的網址抓的：None。"""
+    try:
+        with open(KEEP, encoding="utf-8") as f:
+            d = json.load(f)
+        if d["url"] != (url or certs_url()) or not -60 <= time.time() - float(d["at"]) <= KEEP_SEC:
+            return None
+        got = _parse(d["keys"])
+        return (got, float(d["at"])) if got else None
+    except Exception:  # noqa: BLE001 -- 沒有檔、壞掉、沒裝 PyJWT：都當沒有
+        return None
 
 
 def _key(kid, now):
@@ -215,13 +258,18 @@ def _key(kid, now):
         if url != _state["url"]:   # 設定換了網址：快取作廢
             _keys.clear()
             _state.update(url=url, ok_at=0.0, try_at=0.0, error="")
+            old = kept(url) if url else None   # 剛啟動：先用上次留著的；ok_at 仍是 0，所以照樣馬上去抓新的
+            if old:
+                _keys.update(old[0])
         stale = now - _state["ok_at"] > REFRESH_SEC
         miss = kid not in _keys
         need = bool(url) and (stale or miss) and (not _state["try_at"] or now - _state["try_at"] >= MISS_RETRY_SEC)
+        have = _keys.get(kid)
+        # 記「試過了」跟拿抓取鎖要同一步做完：分兩步的話，另一個請求會看到「剛試過、也沒人在抓」而直接得到抓不到金鑰（12-24 04:14 那一筆）
+        need = need and _fetching.acquire(blocking=False)
         if need:
             _state["try_at"] = now
-        have = _keys.get(kid)
-    if not need or not _fetching.acquire(blocking=False):
+    if not need:
         if have is None and _fetching.locked():
             # 快取裡完全沒有這把、別的請求正在抓（例如伺服器剛啟動兩個請求同時進來）：等那一次抓完再看，最多 FETCH_TIMEOUT 多 1 秒。
             # 已經有金鑰的請求不會走到這裡，照樣不等（12-06：以前這種請求直接得到「抓不到金鑰」，enforce 下會被擋一次）
@@ -268,8 +316,8 @@ def verify(headers, owner_emails, now=None):
     if key is None:
         return "nokey", "抓不到 kid 對應的公開金鑰" + ("（%s）" % _state["error"] if _state["error"] else "")
     try:
-        claims = _jwt.decode(tok, key=key, algorithms=["RS256"], audience=aud, issuer=iss, leeway=LEEWAY,
-                             options={"require": ["exp", "iss", "aud"], "verify_iat": False})
+        claims = _one.submit(_jwt.decode, tok, key=key, algorithms=["RS256"], audience=aud, issuer=iss, leeway=LEEWAY,
+                             options={"require": ["exp", "iss", "aud"], "verify_iat": False}).result()   # 驗不過的例外照樣從這裡丟出來
     except _jwt.ExpiredSignatureError:
         return "bad", "憑證過期"
     except _jwt.InvalidAudienceError:
@@ -369,6 +417,11 @@ def start_watch():
         return
 
     def loop():
+        try:
+            if _jwt is not None and mode() != "off" and auds():
+                _key("", time.time())   # 先抓一次公開金鑰，第一個請求不用等
+        except Exception:  # noqa: BLE001
+            pass
         while True:
             time.sleep(WATCH_SEC)
             try:

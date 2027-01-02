@@ -1,0 +1,20 @@
+
+/* v58（12-24 本人 22:59 選的「做法二」）：電腦版聊天整頁搬到右邊，清單 325｜中間｜聊天最多 650，文件畫面在中間。手機版不動。
+   聊天寬＝原本的寬（30%，1400 以下 26%）但最多 650，清單只在原本是 340 的寬度才改 325：任何寬度下文件畫面都不比原本窄。 */
+@media (min-width:900px){
+  .app{grid-template-columns:minmax(0,1fr) min(650px,max(340px,30%));grid-template-areas:"top top" "ban ban" "stage chat"}
+  .app.chatmin{grid-template-columns:minmax(0,1fr) 56px}
+  .chat,html[data-theme] .chat{border-right:0;border-left:1px solid var(--line)}
+  .split{grid-template-columns:325px minmax(0,1fr)}
+  .chat .msg{max-width:100%}
+  /* 原本有最大寬度、靠左的那幾塊：在中間那一欄裡左右置中 */
+  .v13out,.v20bk,.v22aw,.v49box,.v49tidy,#tDetail>.ask{margin-inline:auto}
+}
+@media (min-width:900px) and (max-width:1400px){
+  .app{grid-template-columns:minmax(0,1fr) max(300px,26%)}
+  .split{grid-template-columns:280px minmax(0,1fr)}
+}
+@media (min-width:1401px){
+  /* 決定題、圖片組：中間那一欄變寬了，多出來的平分到兩邊，內容寬度和原本一樣（多出來的＝聊天變窄的＋清單少的 15） */
+  #tDetail:not(.flush){padding-inline:calc(clamp(22px,3vw,44px) + (max(340px,30vw) - min(650px,max(340px,30vw)) + 15px)/2)}
+}

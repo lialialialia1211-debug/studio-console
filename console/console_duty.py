@@ -66,8 +66,8 @@ def today(now=None):
     return {"day": day, "items": rows, "late": sum(1 for r in rows if r["status"] == "late"), "open": sum(1 for r in rows if r["status"] in ("due", "late"))}
 
 
-def mark(did, slot, status, note):
-    now = datetime.datetime.now()
+def mark(did, slot, status, note, now=None):
+    now = now or datetime.datetime.now()
     duties = {d["id"]: d for d in _load(LIST, {}).get("duties", [])}
     if did not in duties:
         sys.exit("清單裡沒有這一項：%s（有：%s）" % (did, "、".join(duties)))

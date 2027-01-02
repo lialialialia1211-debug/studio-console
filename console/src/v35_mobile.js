@@ -1,10 +1,9 @@
-// ======================= v35（12-05，本人 01:52 iPhone 回報、總監派）：手機試玩的高度與放大、畫面診斷 =======================
+// ======================= v35（12-05，本人 01:52 iPhone 回報、總監派）：手機試玩的高度與放大 =======================
 // 1. 試玩框的高度照遊戲的長寬比：遊戲頁有 <canvas> 就照它的寬高；遊戲頁可用 <meta name="console-play-aspect" content="9/16"> 宣告；
 //    都沒有就照舊 56vw（v35 之前的高度；遊戲標題畫面常是一般網頁元素、沒有 canvas，之前當直式 9:16 會整框黑一大片）。
 //    最高到可視區扣 60（底下的回饋區往下捲就看得到）。只在手機寬度。
 // 2. 「全螢幕」：有原生全螢幕（電腦、Android）照舊；iPhone 沒有 iframe 全螢幕，改成頁面內放大：蓋滿可視區、上面一條「縮回」，
 //    按縮回、按返回鍵、在那一條往下滑都會縮回。
-// 3. 設定裡一行「畫面診斷」（只在手機）：點了顯示可視區與畫面的位置數字，不含任何內容、不上報；本人截圖給我們對真機。
 const PFS={on:false,aspect:0};
 function pfsMobile(){return window.matchMedia('(max-width:899px)').matches}
 function pfsAspect(f){
@@ -69,43 +68,6 @@ document.addEventListener('visibilitychange',playSync);
 addEventListener('pagehide',playUnload);
 {const sm=setMode;setMode=function(m){sm(m);playSync()}}
 {const sp=switchProject;switchProject=function(p){playUnload();sp(p);playSync()}}
-// 畫面診斷（設定裡一行，只在手機；12-05 總監：真機數字要自己拿得到，不靠截圖）
-// 開了（記在這台的 localStorage）：畫面最上面一小條即時顯示可視區數字與判定結果；
-// 打字時（焦點進出、可視區變化、停下來 0.7 秒後）把同樣的數字送一行到伺服器紀錄（/__mods/_viewport）。只有數字，不含任何輸入內容。
-const DG={on:(()=>{try{return localStorage.getItem('console:diag')==='1'}catch(e){return false}})(),bar:null,n:0,timer:0,settle:0,last:0,pend:null};
-function dgNums(){
-  const v=window.visualViewport,a=document.querySelector('.app').getBoundingClientRect(),bot=document.querySelector('.bottom'),dk=$('dock15');
-  const bs=!!bot&&getComputedStyle(bot).display!=='none'&&bot.offsetHeight>0;
-  return {vh:v?Math.round(v.height):-1,vt:v?Math.round(v.offsetTop):-1,ih:innerHeight,ch:document.documentElement.clientHeight,iw:innerWidth,sy:Math.round(scrollY),base:Math.round(VV.base||0),
-    kb:VV.kb?1:0,focus:VV.focus?1:0,top:Math.round(VV.top),at:Math.round(a.top),ab:Math.round(a.bottom),bot:bs?1:0,
-    dk:dk&&!dk.hidden?Math.round(dk.getBoundingClientRect().bottom):-1}}
-function dgText(n){return '可視高 '+n.vh+'｜上移 '+n.vt+'｜inner '+n.ih+'｜捲 '+n.sy+'｜鍵盤 '+(n.kb?'開':'關')+(n.focus?'(焦點)':'')+'｜畫面 '+n.at+'–'+n.ab+'｜底列 '+(n.bot?'在':'收')+'｜輸入列底 '+n.dk}
-function dgPaint(){
-  if(!DG.on||!pfsMobile()){if(DG.bar)DG.bar.hidden=true;return}
-  if(!DG.bar){DG.bar=el('div','v35bar');DG.bar.setAttribute('aria-hidden','true');document.body.appendChild(DG.bar)}
-  const n=dgNums(),v=window.visualViewport;DG.bar.hidden=false;DG.bar.style.top=(v?Math.max(0,v.offsetTop):0)+'px';DG.bar.textContent=dgText(n)}
-function dgSend(n){try{fetch('/__mods/_viewport',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(n),keepalive:true}).catch(()=>{})}catch(e){}}
-function dgLog(why){
-  if(!DG.on||!pfsMobile()||DG.n>=40)return;
-  const n=dgNums();n.why=why;n.dpr=devicePixelRatio;n.sh=screen.height;DG.pend=n;
-  const go=()=>{DG.timer=0;if(!DG.pend||DG.n>=40)return;DG.n++;DG.last=Date.now();dgSend(DG.pend);DG.pend=null};
-  if(why!=='resize'){if(DG.timer){clearTimeout(DG.timer)}go()}
-  else if(!DG.timer)DG.timer=setTimeout(go,Math.max(0,120-(Date.now()-DG.last)))}
-addEventListener('vvsync',()=>{dgPaint();if(DG.on&&(VV.focus||VV.kb)){dgLog('resize');clearTimeout(DG.settle);DG.settle=setTimeout(()=>dgLog('settled'),700)}});
-document.addEventListener('focusin',e=>{if(!DG.on||!vvEditable(e.target))return;DG.n=0;setTimeout(()=>dgLog('focus'),0)});
-document.addEventListener('focusout',e=>{if(!DG.on||!vvEditable(e.target))return;setTimeout(()=>dgLog('blur'),80);setTimeout(()=>dgLog('after'),800)});
-const openSettings35=openSettings;
-openSettings=function(){
-  openSettings35();
-  if(!pfsMobile())return;
-  const rows=[...document.querySelectorAll('.srow')],last=rows[rows.length-1];if(!last)return;
-  const r=el('div','srow');r.appendChild(el('span','','畫面診斷'));
-  const b=el('button','btn',DG.on?'關閉':'開啟');b.type='button';r.appendChild(b);last.after(r);
-  const out=el('div','v35diag','開了之後，畫面最上面會有一條數字；點輸入框打字時，這些數字（不含打的字）會記到伺服器，我們用來對真機。');r.after(out);
-  b.onclick=()=>{DG.on=!DG.on;try{localStorage.setItem('console:diag',DG.on?'1':'0')}catch(e){}b.textContent=DG.on?'關閉':'開啟';dgPaint()};
-};
-dgPaint();
-{const g=$('cfg');if(g)g.onclick=openSettings}
 // 5. 蘋果風頂端專案列可左右滑：目前專案自動捲到看得到（專案列重畫或換專案時）
 {const pj=$('projs');if(pj){const show=()=>{const a=pj.querySelector('.proj.on');if(a&&pj.scrollWidth>pj.clientWidth){const ar=a.getBoundingClientRect(),pr=pj.getBoundingClientRect(),l=ar.left-pr.left+pj.scrollLeft,w=ar.width;if(ar.left<pr.left||ar.right>pr.right)pj.scrollLeft=Math.max(0,w>=pj.clientWidth?l:l-(pj.clientWidth-w)/2)}};
   new MutationObserver(()=>requestAnimationFrame(show)).observe(pj,{childList:true,subtree:true,attributes:true,attributeFilter:['class']});addEventListener('resize',show)}}

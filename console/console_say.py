@@ -10,6 +10,7 @@ import sys
 from datetime import datetime
 
 import console_config as _cfg
+import console_lib as L
 from console_lib import CONSOLE_DIR, IMG_EXT, DataLock, LEAD_NAME, append_line, data_dir, lead_line, lead_name, project_dir, safe_stem, utf8_stdout
 
 
@@ -41,11 +42,16 @@ def main():
     if not text and not a.image:
         ap.error("訊息是空的")
     project = a.project.replace("\\", "/").strip("/")
+    # 12-22 對話欄上下兩窗：下窗那一格寫專案名，照格號進它自己那一窗（跟送卡同一個判斷）；--image 的相對路徑照舊以專案算
+    home = project_dir(project)
+    mine = None if L.split_entry(project) else L.my_window(data_dir(project))
+    if mine:
+        project = mine[0]["path"]
     data = data_dir(project)
     rec = lead_line(text, name=say_name(project, a.name))
     urls = []
     for n, src in enumerate(a.image):
-        p = src if os.path.isabs(src) else os.path.join(project_dir(project), src)
+        p = src if os.path.isabs(src) else os.path.join(home, src)
         if not os.path.isfile(p) or os.path.splitext(p)[1].lower() not in IMG_EXT:
             sys.exit("找不到圖片，或不是 png／jpg／webp／gif：%s" % p)
         day = datetime.now().strftime("%Y%m%d")

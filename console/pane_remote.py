@@ -168,7 +168,7 @@ def start_watch():
         while True:
             time.sleep(WATCH_EVERY)
             try:
-                if _cfg.pane_backend() == "bridge":
+                if _cfg.bridge_on():
                     track(_read_switches(), "直接改檔")
             except Exception:  # noqa: BLE001 -- 背景檢查不能讓伺服器掛掉
                 pass
@@ -1006,7 +1006,8 @@ def rows(w, panes, sw=None):
         if w in ("local", "owner"):
             r.update(kind=str(p.get("kind") or ""), level=str(p.get("level") or ""), model=str(p.get("model") or ""))
         if w == "local":
-            r["cwd"] = str(p.get("cwd") or "")
+            r.update(cwd=str(p.get("cwd") or ""), role=str(p.get("role") or ""), herdr_pane=str(p.get("herdr_pane") or ""),   # 總監工具用原本的格號找格（12-28）
+                     input=bool(p.get("input")), session=str(p.get("session") or ""))
         out.append(r)
     return out
 

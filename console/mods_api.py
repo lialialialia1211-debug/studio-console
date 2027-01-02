@@ -171,7 +171,12 @@ def send_to_lead(project, name, mtitle, owner, ddir, title, text, files=None, wh
     if len(paths) > 10:
         raise ValueError("檔案最多 10 個")
     data = CL.data_dir(project)
-    lead = CL.lead_name(project)
+    win = CL.window_for(data, topic=name)   # 12-22 對話欄上下兩窗：這個模組歸下窗管的，工作算那一格的、那一行寫進那一窗
+    ent = next((p for p, d in CL.split_windows(data, on_only=True) if d == win), {}) if win != data else {}
+    lead = ent.get("lead") or CL.lead_name(project)
+    if ent:   # 模組自己寫的字都說「主企劃」：真的收到的是下窗那一格，就寫它的稱呼
+        text = text.replace("等主企劃", "等" + lead)
+        detail = detail.replace("等主企劃", "等" + lead) if detail else detail
     ts = CL.now_ts()
     rid = CL.new_id("m")
     with CL.DataLock(data):
@@ -180,6 +185,8 @@ def send_to_lead(project, name, mtitle, owner, ddir, title, text, files=None, wh
              "state": "doing", "eta": "", "note": "", "opened_at": ts, "updated_at": ts, "closed_at": None, "mod": name}
         done = ("已開工作 %s（專案頁最上面的任務）。做完時標明：\n"
                 "python console_task.py %s done %s --kind 改程式|改規格|兩者都改|不用改 --note 做了什麼" % (t["id"], project, t["id"]))
+        if ent.get("panes"):
+            t["pane"] = ent["panes"][0]
         extra = {}
         if detail is not None:  # 對話只留一行白話；完整指令給主企劃（工作與 data.detail）
             msg = text
@@ -195,7 +202,7 @@ def send_to_lead(project, name, mtitle, owner, ddir, title, text, files=None, wh
             line["auth"] = "local"
         else:
             line["auth"], line["cf_sig"] = "cf", "ok"   # 上面已確認 sig＝ok（觸發它的那個請求驗過）
-        CL.append_line(data, "chat.jsonl", line)
+        CL.append_window(data, line, topic=name)
     return {"task": t["id"], "line": rid}
 
 

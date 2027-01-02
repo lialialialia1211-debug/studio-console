@@ -25,7 +25,7 @@ function v37Ensure(){
   const p=r.querySelector('.v37p');
   r.querySelector('.v37ver').textContent=PLAY.cur&&PLAY.cur.commit?'試玩 '+PLAY.cur.commit:'';
   if(!p.querySelector('iframe')&&playSeen()){
-    const f=el('iframe','v37f');f.title='數值';f.src='/__mods/numbers/page.html?project='+encodeURIComponent(S.p)+'&compact=1';
+    const f=el('iframe','v37f');f.title='數值';f.src='/__mods/numbers/page.html?project='+encodeURIComponent(S.p)+'&cp='+encodeURIComponent(S.p)+'&compact=1';
     f.addEventListener('load',()=>v37Theme(f));p.appendChild(f)}}
 function v37Head(p){const f=p.classList.contains('fold'),m=isMobile();
   p.querySelector('.v37h').textContent=m?(f?'數值 ▴ 點開':'數值 ▾ 收起'):(f?'‹ 數值':'數值　收起 ›')}
@@ -33,7 +33,7 @@ async function v37Reload(){
   if(!playSeen()){V37.reload=true;return}
   // 跟「換成新版」同一套：清掉舊的版本資訊（含每分鐘檢查留下的「有新版」提示）再讀一次；版本換了才重載遊戲
   V37.reload=false;const before=PLAY.cur&&PLAY.cur.commit;
-  PLAY.newer=null;PLAY.cur=null;PLAY.latest=null;PLAY.list=null;PLAY.note='';await playLoad();
+  PLAY.newer=null;PLAY.cur=null;PLAY.latest=null;PLAY.list=null;await playLoad();
   if(!PLAY.cur||PLAY.cur.commit!==before)playFrame(true);
   v37Ensure()}
 addEventListener('message',e=>{

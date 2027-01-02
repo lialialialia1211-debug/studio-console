@@ -165,7 +165,7 @@ def _update(data, iid, card):
 def sync(log=print, cards=None):
     """跑一次同步；回 {"new": [...], "updated": [...], "closed": [...]}（項目 id）。cards 給了就不去讀橋樑（測試用）。"""
     import pane_backend
-    if pane_backend.kind() != "bridge":
+    if not pane_backend.on():   # 12-22：herdr 模式有搬過去的格也同步
         return {"new": [], "updated": [], "closed": [], "skip": "不是橋樑模式"}
     try:
         with _Locked():   # 讀卡也在鎖裡：拿著舊的卡清單晚進來的那一輪，會把別人剛開的項目當成「橋樑上已經沒有」收掉

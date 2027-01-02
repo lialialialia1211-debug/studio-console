@@ -1,0 +1,29 @@
+
+/* v56（12-22）：對話欄上下兩窗。沒有這種設定的專案（.chat 沒有 .spl）下面兩塊都不顯示，版面不變 */
+.spltabs,.splbox{display:none}
+.splempty{color:var(--muted);font-size:13px;text-align:center;padding:18px 12px}
+.splbox .msgs{min-height:0}
+.splbox{position:relative}
+.splbox.over::after{content:'放開就附上圖片';position:absolute;inset:8px;border:2px dashed var(--boss);border-radius:var(--r2);background:color-mix(in srgb,var(--boss) 18%,var(--bg));color:var(--text);display:flex;align-items:center;justify-content:center;font-size:16px;z-index:5;pointer-events:none}
+@media (min-width:900px){
+  .app:not(.chatmin) .chat.spl .splbox{display:flex;flex-direction:column;flex:0 0 50%;min-height:0;min-width:0;border-top:3px solid var(--line2)}
+  .app .chat.spl>.hint{display:none}
+  .app .chat.spl .v8who{padding:8px 18px}
+  .app .chat.spl .composer{padding:8px 18px 10px}
+  .app .chat.spl .msgs{padding-top:12px}
+}
+@media (max-width:899px){
+  .app .chat.spl>.spltabs{display:flex;gap:4px;padding:6px 12px;flex:none;border-bottom:1px solid var(--line)}
+  .spltab{flex:1;min-height:44px;border:0;border-radius:10px;background:transparent;color:var(--muted);font:inherit;font-size:15px;display:flex;align-items:center;justify-content:center;gap:6px;cursor:pointer}
+  .spltab.on{background:var(--panel2);color:var(--text);font-weight:700}
+  .spltab i{width:8px;height:8px;border-radius:50%;background:transparent;flex:none}
+  .spltab.dead i{background:var(--faint)}
+  .spltab.new i{background:var(--boss)}
+  .app .chat.spl[data-spl=bottom]>*:not(.spltabs):not(.splbox){display:none!important}
+  .app .chat.spl[data-spl=top]>.splbox{display:none!important}
+  .app .chat.spl[data-spl=bottom]>.splbox{display:flex;flex-direction:column;flex:1 1 auto;min-height:0;min-width:0}
+  .splbox .composer .btn{min-height:44px}
+  body.kb .splbox .v8who{display:none!important}   /* 切換鈕在鍵盤開著時也留著：看得出現在是跟誰說 */
+}
+.tag.spw{background:var(--panel2);color:var(--text)}
+.tag.spw.b{background:color-mix(in srgb,var(--boss) 24%,var(--panel2));color:var(--text)}

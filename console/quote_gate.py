@@ -35,7 +35,7 @@ import console_lib as L  # noqa: E402
 import console_task as T  # noqa: E402
 
 SUMMARY_TITLE = "（原話只在該專案的頁面）"
-PASS_FILES = {"alive.json"}   # data 底下照給的文字檔（只有時間、格號）
+PASS_FILES = {"alive.json", "listen.json"}   # data 底下照給的文字檔（只有時間、格號、有沒有人在聽）
 MEDIA_EXT = {".png", ".jpg", ".jpeg", ".webp", ".gif", ".bmp", ".avif", ".mp4", ".mov", ".webm", ".m4v",
              ".mp3", ".wav", ".ogg", ".m4a", ".flac", ".opus"}
 TASK_KEYS = ("id", "state", "owner", "pane", "msg", "eta", "opened_at", "updated_at", "closed_at", "nudged_at", "nudged_for",

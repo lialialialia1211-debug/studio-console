@@ -26,7 +26,6 @@ function tfOpen(on){
   const was=document.body.classList.contains('tfopen');
   if(on){
     if(document.activeElement&&document.activeElement!==document.body&&!sh.contains(document.activeElement))document.activeElement.blur();  // 鍵盤開著就先收起
-    if($('monP')&&!$('monP').hidden)monClose();
     if($('stP')&&!$('stP').hidden&&typeof stOpen==='function')stOpen(false);
     tfDraw()}
   document.body.classList.toggle('tfopen',on);b.setAttribute('aria-expanded',String(on));sh.setAttribute('aria-hidden',String(!on));
@@ -46,29 +45,21 @@ addEventListener('popstate',()=>{
   if(!document.body.classList.contains('tfopen'))return;
   if(history.length>TF.len){TF.len=history.length;return}   // 改網址（切專案）也會觸發 popstate，但那是往前多一筆，不是返回：抽屜照開
   TF.pop=true;try{tfOpen(false)}finally{TF.pop=false}tfKeepHash()});
-// 12-07：抽屜、手機的任務監控面板開著時，Tab／Shift+Tab 只在裡面轉，不跑到後面的頁面
+// 12-07：抽屜開著時，Tab／Shift+Tab 只在裡面轉，不跑到後面的頁面
 function tfFocusables(box){
   return [...box.querySelectorAll('a[href],button:not([disabled]),input:not([disabled]):not([type=hidden]),select:not([disabled]),textarea:not([disabled]),[tabindex]:not([tabindex="-1"])')]
     .filter(x=>x.getClientRects().length&&getComputedStyle(x).visibility!=='hidden')}
 document.addEventListener('keydown',e=>{
   if(e.key!=='Tab'||e.altKey||e.ctrlKey||e.metaKey||(typeof modalN==='number'&&modalN))return;
-  const P=$('monP');
-  const box=document.body.classList.contains('tfopen')?$('tfSheet'):(P&&!P.hidden&&isMobile())?P:null;
+  const box=document.body.classList.contains('tfopen')?$('tfSheet'):null;
   if(!box)return;
   const f=tfFocusables(box);if(!f.length){e.preventDefault();return}
   const i=f.indexOf(document.activeElement);
   if(e.shiftKey&&i<=0){e.preventDefault();f[f.length-1].focus()}
   else if(!e.shiftKey&&(i<0||i===f.length-1)){e.preventDefault();f[0].focus()}
 },true);
-// 手機的任務監控面板是整頁蓋上去的：打開時焦點進面板（關閉鈕），關掉時回到打開它的那顆（頂列收起時是「⋯」）
-{const o=monOpen,c=monClose;
- monOpen=function(){o.apply(this,arguments);const P=$('monP');if(!P)return;
-   if(isMobile()){P.setAttribute('aria-modal','true');const x=$('monX');if(x&&!P.contains(document.activeElement))x.focus({preventScroll:true})}
-   else P.removeAttribute('aria-modal')};
- monClose=function(){const P=$('monP'),had=P&&!P.hidden&&P.contains(document.activeElement);c.apply(this,arguments);
-   if(had){const b=$('monBtn'),t=$('tfBtn');const to=b&&b.getClientRects().length?b:(t&&t.getClientRects().length?t:null);if(to)to.focus({preventScroll:true})}}}
-// 12-07 總監：離線提醒那一列與提示的「看是哪個」跟頂列鈕同一個去處＝交辦分頁（v48，最上面寫哪幾個主企劃離線）；舊的監控面板留著，只是不再當入口。沒有 v48 時照舊開面板
-function tfMonGo(){if(typeof tkGo==='function')tkGo();else monOpen()}
+// 離線提醒那一列與提示的「看是哪個」跟頂列鈕同一個去處＝交辦分頁（v48，最上面寫哪幾個主企劃離線）
+function tfMonGo(){tkGo()}
 function tfRow(ic,icCls,title,sub,act,tag){
   const r=el(tag||(act?'button':'div'),'tfr'+(act?'':' ro'));if(r.tagName==='BUTTON')r.type='button';
   r.appendChild(el('span','tfic '+icCls,ic));
@@ -82,7 +73,7 @@ function tfDraw(){
   const sh=$('tfSheet');if(!sh)return;
   const fi=[...sh.querySelectorAll('.tfr,.tfx')].indexOf(document.activeElement);
   sh.textContent='';sh.appendChild(el('div','tfg'));sh.appendChild(el('h2','','更多'));
-  // 一、離線提醒（＝原本頂列的任務監控鈕，點了開同一個面板）
+  // 一、離線提醒（跟頂列鈕同一個去處）
   const {names}=tfOffList(),mb=$('monBtn'),mt=mb&&mb.querySelector('.mfull')?mb.querySelector('.mfull').textContent:'';
   const g1=el('div','tfgrp');
   let sub=names.length?names.join('、')+' 主企劃離線':'各專案主企劃都在線';
@@ -93,15 +84,12 @@ function tfDraw(){
   r1.appendChild(el('span','tfch','›'));g1.appendChild(r1);sh.appendChild(g1);
   // 二、便利貼（便利貼模組有開時才有這一列）
   if($('stNote')&&typeof stOpen==='function'){const g=el('div','tfgrp'),r=tfRow('✎','org','便利貼','想法、連結、截圖先丟上來',()=>stOpen(true));r.id='tfNote';r.appendChild(el('span','tfch','›'));g.appendChild(r);sh.appendChild(g)}
-  // 三、原本「⋯」裡的：使用說明、設定、連線狀態
-  const g3=el('div','tfgrp'),h=$('helpLink');
-  if(h){const r=tfRow('?','','使用說明','這個中控台怎麼用（新分頁打開）',()=>{},'a');r.id='tfHelp';r.href=h.href;r.target='_blank';r.rel='noopener';r.appendChild(el('span','tfch','›'));g3.appendChild(r)}
+  // 三、原本「⋯」裡的：設定、連線狀態
+  const g3=el('div','tfgrp');
   if($('cfg')){const r=tfRow('⚙','','設定','提示音、字體大小、外觀、版面',()=>$('cfg').click());r.id='tfCfg';r.appendChild(el('span','tfch','›'));g3.appendChild(r)}
   if($('conn')){const ok=/(live|poll|ok)/.test($('conn').className)||/已連線|即時/.test(($('connText')||{}).textContent||'');
     const r=tfRow('●',ok?'ok':'red','連線狀態',($('connText')||{}).textContent||'');r.id='tfConn';g3.appendChild(r)}
   if(g3.children.length)sh.appendChild(g3);
-  // 四、開新案（開新案模組有開才有；原本在頂列右邊）
-  if($('newProj')){const g=el('div','tfgrp'),r=tfRow('＋','blue','開新案','用一句話開新專案：先看會做哪些事，按了才建',()=>$('newProj').click());r.id='tfNew';r.appendChild(el('span','tfch','›'));g.appendChild(r);sh.appendChild(g)}
   const x=el('button','tfx','完成');x.type='button';x.onclick=()=>tfOpen(false);sh.appendChild(x);
   if(fi>=0){const all=[...sh.querySelectorAll('.tfr,.tfx')];if(all[fi])all[fi].focus({preventScroll:true})}
 }
@@ -109,7 +97,7 @@ function tfPaint(){
   const b=$('tfBtn'),n=$('tfBadge');if(!b||!n)return;
   const {names,t}=tfOffList(),off=names.length;
   n.hidden=!off;n.textContent=off?String(off):'';
-  b.setAttribute('aria-label','更多：離線提醒'+($('stNote')?'、便利貼':'')+'、說明、設定'+(off?'（'+off+' 個專案主企劃離線）':''));
+  b.setAttribute('aria-label','更多：離線提醒'+($('stNote')?'、便利貼':'')+'、設定'+(off?'（'+off+' 個專案主企劃離線）':''));
   if(MON.at){
     if(TF.off!==null&&off>TF.off&&tfOn()){
       b.classList.remove('tfpulse');void b.offsetWidth;b.classList.add('tfpulse');

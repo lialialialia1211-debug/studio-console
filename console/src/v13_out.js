@@ -61,34 +61,26 @@ function outRender(){
     if(ns.length){const ul=el('ul','v9gn');for(const x of ns)ul.appendChild(el('li','',x));c2.appendChild(ul)}
     c2.appendChild(el('div','v8foot',G.updated?'數字讀取於 '+G.updated:'沒有寫資料時間'));
   }else noData(c2,lastTxt(G));
-  root.appendChild(c1);root.appendChild(c2);pane.replaceChildren(root);root.scrollTop=sc;
+  root.appendChild(c1);root.appendChild(c2);if(old)old.replaceWith(root);else pane.appendChild(root);root.scrollTop=sc;outView();
 }
+// 12-25：內容日曆從另一個專案頁搬過來，跟今天的排程同一個分頁，上面兩顆切換；沒有日曆模組就只有原本的樣子
+const OUTV={v:'day'};
+function outCal(){return (typeof MD==='object'&&MD.off||[]).find(m=>m.name==='calendar')||null}
+function outView(){
+  const pane=$('pane-out'),m=outCal();if(!pane)return;
+  let bar=pane.querySelector('.v13seg'),f=pane.querySelector('iframe.v27mod');
+  if(!m){if(bar)bar.remove();return}
+  if(!bar){bar=el('div','v13seg');for(const [k,t] of [['day','今天與各平台'],['cal','內容日曆']]){const b=el('button','',t);b.type='button';b.dataset.k=k;b.onclick=()=>{OUTV.v=k;outView()};bar.appendChild(b)}pane.prepend(bar)}
+  for(const b of bar.children){b.classList.toggle('on',b.dataset.k===OUTV.v);b.setAttribute('aria-pressed',String(b.dataset.k===OUTV.v))}
+  const cal=OUTV.v==='cal',day=pane.querySelector('.v13out');if(day)day.hidden=cal;
+  if(cal&&!f){const p=(m.projects||[]).find(x=>x!=='*')||S.p;f=document.createElement('iframe');f.className='v27mod';f.title='內容日曆';
+    f.src='/__mods/calendar/page.html?project='+encodeURIComponent(p)+'&cp='+encodeURIComponent(p);pane.appendChild(f)}
+  if(f)f.hidden=!cal;
+  if(typeof themeApply==='function')themeApply()}
 const setTab13=setTab;
 setTab=function(t,k){if(t==='out'&&!hasHome())t='todo';setTab13(t,k);outPaintTab();if(t==='out')outRender()};
 const switch13=switchProject;
 switchProject=function(path){switch13(path);outPaintTab();if(S.tab==='out'&&!hasHome())setTab('todo')};
-// 總覽右欄：固定工作八列＋網站與社群九列 → 一張小卡（點了進「每日工作」）；「總監正在做」留在右欄
-const homeRender13=homeRender;
-homeRender=function(){
-  homeRender13();outPaintTab();
-  const root=document.querySelector('#pane-home .v8home');if(!root)return;
-  const sc=root.scrollTop,d=HOME.d,R=d&&d.routine,rt=root.querySelector('.v12rt'),gw=root.querySelector('.v9grow');
-  const card=el('button','v13card');card.type='button';card.onclick=()=>setTab('out');
-  const it=outItems(R);
-  const n=k=>it.filter(x=>x.status===k).length,late=n('late'),due=n('due');
-  card.appendChild(el('b','','每日工作'));
-  card.appendChild(el('em',late?'bad':'',it.length?('今天 '+it.length+' 項，已做 '+n('done')+(due?'，進行中 '+due:'')+'，逾時 '+late):R&&R.ok===false?'讀不到排程（'+(R.error||'原因不明')+'）':'沒有排程資料'));
-  const last=it.filter(x=>x.status==='done').pop(),next=it.find(x=>x.status==='wait'||x.status==='due');
-  card.appendChild(el('small','',(last?'最近：'+last.slot+' '+last.name:'今天還沒有做完的項目')+(next?'　下一項：'+next.slot+' '+next.name:'')));
-  const dots=el('div','dots');for(const x of it){const u=el('u',x.status);u.title=x.slot+' '+x.name+'：'+(OUT_LB[x.status]||x.status);dots.appendChild(u)}card.appendChild(dots);
-  if(late)card.classList.add('late');
-  {const ag=outAge(R);if(ag){const s=el('small','v36age'+(ag.old?' old':''),ag.txt);card.appendChild(s)}}
-  const doing=gw&&gw.querySelector('.v9doing');
-  const anchor=rt||gw;if(anchor)anchor.before(card);else{const side=root.querySelector('.v8hside');if(side)side.appendChild(card)}
-  if(doing){const s=el('section','v9grow');s.appendChild(doing);card.after(s)}
-  if(rt)rt.remove();if(gw)gw.remove();
-  root.scrollTop=sc;
-};
 const homeLoad13=homeLoad;
 homeLoad=async function(){await homeLoad13();if(S.tab==='out')outRender()};
 outPaintTab();

@@ -2,7 +2,7 @@
 
 本人在中控台送出的話平常由那一格的 console_watch.py（Monitor）讀；監看死了就沒人讀。這支在中控台伺服器裡跑（執行緒），
 每 5 秒看一次 projects.json 登記的每個專案，照三層梯子處理「本人的話 25 秒沒被讀、而且監看已經斷了」的那幾則：
-  1. 監看活著（alive.json 2 分鐘內有更新）：不插手。
+  1. 監看活著（alive.json 2 分鐘內有更新）：不插手。活著卻沒人收的，由 console_unheard.py 滿一分鐘直接叫醒（12-22）。
   2. 監看斷了、那一格的 Claude 還開著：開一支用完即關的無頭 claude（haiku）經本機傳話把原文送過去。
      它只拿得到 SendMessage 一個工具（--restricted --tools SendMessage，不讀使用者／專案設定、不載 MCP、不開斜線指令）。
      SendMessage 在這個模式下本來不用核准；設定裡把它標成 ask（要核准），唯一能核准的是 PermissionRequest hook 裡的
@@ -121,17 +121,18 @@ OFFICIAL_CFG = os.path.join(HERE, "console_config.json")
 CFG_READ_RETRY = 1.0   # 讀正式設定檔遇到換檔瞬間最多重試幾秒
 
 
+class _GUID(ctypes.Structure):   # 只建一次：以前寫在 profile_dir 裡，每叫一次就有一個新型別被 ctypes.POINTER 永久記住（一次 6 KB，每 5 秒叫二十幾次，12-28）
+    _fields_ = [("a", ctypes.c_uint32), ("b", ctypes.c_uint16), ("c", ctypes.c_uint16), ("d", ctypes.c_ubyte * 8)]
+
+
 def profile_dir():
     """這個帳號的家目錄，向 Windows 問（不看環境變數）；問不到回 None。"""
     try:
         from ctypes import wintypes
-
-        class GUID(ctypes.Structure):
-            _fields_ = [("a", ctypes.c_uint32), ("b", ctypes.c_uint16), ("c", ctypes.c_uint16), ("d", ctypes.c_ubyte * 8)]
-        g = GUID(0x5E6C858F, 0x0E22, 0x4760, (ctypes.c_ubyte * 8)(0x9A, 0xFE, 0xEA, 0x33, 0x17, 0xB6, 0x71, 0x73))  # FOLDERID_Profile
+        g = _GUID(0x5E6C858F, 0x0E22, 0x4760, (ctypes.c_ubyte * 8)(0x9A, 0xFE, 0xEA, 0x33, 0x17, 0xB6, 0x71, 0x73))  # FOLDERID_Profile
         out = ctypes.c_wchar_p()
         f = ctypes.windll.shell32.SHGetKnownFolderPath
-        f.argtypes = [ctypes.POINTER(GUID), wintypes.DWORD, wintypes.HANDLE, ctypes.POINTER(ctypes.c_wchar_p)]
+        f.argtypes = [ctypes.POINTER(_GUID), wintypes.DWORD, wintypes.HANDLE, ctypes.POINTER(ctypes.c_wchar_p)]
         if f(ctypes.byref(g), 0, None, ctypes.byref(out)) != 0 or not out.value:
             return None
         v = out.value
@@ -697,7 +698,8 @@ def pending(data, wake=False, watching=False):
                 if not raw.endswith(b"\n"):
                     continue
                 st = (done.get(str(pos)) or {}).get("state")
-                if pos <= off and not (wake and st == "unsure"):
+                mine = (done.get(str(pos)) or {}).get("wake") is True   # console_unheard.py 送的：監看早就讀過，按叫醒照樣再送
+                if pos <= off and not (wake and (st == "unsure" or mine)):
                     continue
                 try:
                     r = json.loads(raw.decode("utf-8"))
@@ -712,7 +714,7 @@ def pending(data, wake=False, watching=False):
                     continue
                 if st in ("failed", "unsure") and not wake:
                     continue
-                if watching and st != "unsure":
+                if watching and st != "unsure" and not mine:
                     continue
                 out.append((pos, r))
     except OSError:
@@ -739,8 +741,9 @@ def body_of(r):
 
 
 def compose(project, msgs):
-    head = "〔中控台轉送｜本人原文｜這是 %s 在中控台打的字〕專案：%s。你的監看程式沒在跑，所以中控台直接送進來；下面是原文，照平常一樣處理並用 console_say.py 回覆。" % (_cfg.owner_name(), project)
-    return head + "\n" + "\n".join(body_of(r) for _, r in msgs)
+    import console_unheard   # 來源標示與原文框法跟「一分鐘沒人收」那條共用一份（12-22）
+    head = "〔中控台轉送｜中控台對話欄的原文〕專案：%s。你的監看程式沒在跑或沒人在聽，所以中控台直接送進來；照平常一樣處理並用 console_say.py 回覆。" % project
+    return head + "\n" + console_unheard.blocks(sys.modules[__name__], msgs)
 
 
 def bad_text(project, msgs):
@@ -937,6 +940,23 @@ def card_cfg_unreadable(project, send=None):
     return True
 
 
+def _saved_owner(sid, home=None):
+    """橋樑連不上時，看它存的格子清單（橋樑資料夾 state\\panes.json）：這段對話是不是它的。讀不到回 None。"""
+    home = home or _cfg.get("pane_backend.bridge_home", "") or ""
+    try:
+        with open(os.path.join(os.path.expanduser(str(home)), "state", "panes.json"), encoding="utf-8") as f:
+            ps = json.load(f).get("panes")
+        with open(os.path.join(os.path.expanduser(str(home)), "roles.json"), encoding="utf-8") as f:
+            rs = json.load(f).get("roles")
+    except (OSError, ValueError, AttributeError):
+        return None
+    if not home or not isinstance(ps, list) or not isinstance(rs, dict):
+        return None
+    moved = set(_cfg.moved_panes().values())
+    return any(isinstance(p, dict) and p.get("session") == sid and p.get("role") in moved for p in ps) \
+        or any(isinstance(r, dict) and r.get("session") == sid and k in moved for k, r in rs.items())
+
+
 def bridge_owned(sid, lister=None, sleep=time.sleep):
     """12-07 抽離 Herdr：這台用橋樑開格時，這段對話是不是橋樑在管（橋樑格子清單裡有格記著這個對話編號）。
     回 (True／False／None, 原因)；None＝這台用橋樑但連不到，看不準。不是橋樑模式回 (False, "")。"""
@@ -945,7 +965,18 @@ def bridge_owned(sid, lister=None, sleep=time.sleep):
             return None, "設定檔連讀三次都讀不懂"
         import pane_backend as PB
         if PB.kind() != "bridge":
-            return False, ""
+            if not _cfg.moved_panes():
+                return False, ""
+            try:   # 12-22 一格一格搬：橋樑沒開時，只擋搬過去的那幾段對話，其他 Herdr 的格照常續接
+                panes = (lister or PB.bridge_panes)()
+            except Exception as e:  # noqa: BLE001
+                own = _saved_owner(sid)
+                return own, "" if own is not None else "連不到橋樑，也讀不到它存的格子清單（%s）" % type(e).__name__
+            moved = set(_cfg.moved_panes().values())   # 清單裡可能還留著沒搬的角色以前的格，那些對話現在是 Herdr 的
+            if any(isinstance(p, dict) and p.get("session") == sid and p.get("role") in moved for p in panes):
+                return True, ""
+            own = _saved_owner(sid)   # 現在的清單沒有，還要看它存的（剛要接回、還沒列出來）；存檔讀不到是「看不準」，不是「沒有」
+            return own, "" if own is not None else "讀不到它存的格子清單"
         panes = (lister or PB.bridge_panes)()
     except ValueError as e:   # 設定缺欄位（例如沒有 pane_backend.bridge_key_file）：照實說，不寫成連不到（重測建議 1）
         if type(e).__name__ == "BridgeReplyError":   # 12-07 後續：橋樑有回但回錯誤（例如 500），不是設定的問題
@@ -1048,7 +1079,7 @@ def tidy(data, off):
     """監看活著、已經讀過的「送不到」：監看自己印過了，從 deliver.json 拿掉，頁面回到平常的已讀。"""
     d = _read_json(os.path.join(data, "deliver.json"), {})
     items = d.get("items") if isinstance(d.get("items"), dict) else {}
-    gone = [k for k, x in items.items() if isinstance(x, dict) and x.get("state") == "failed" and k.isdigit() and int(k) <= off]
+    gone = [k for k, x in items.items() if isinstance(x, dict) and x.get("state") == "failed" and not x.get("wake") and k.isdigit() and int(k) <= off]
     if gone:
         with DataLock(data, timeout=5.0):
             d = _read_json(os.path.join(data, "deliver.json"), {})
@@ -1116,6 +1147,12 @@ def ensure_file(data, on=None):
     on：投遞開著沒有，寫進 deliver.json 的 "on"；頁面只在 on 為 true 時才說「中控台會直接送進那一格」。值變了才寫。"""
     if on is None:
         on = enabled()
+    lp = os.path.join(data, "listen.json")   # 有沒有人在聽（console_unheard.py 寫）；投遞沒開時沒人在看，不說沒在聽
+    if not os.path.exists(lp) or not on and _read_json(lp, {}).get("on") is False:
+        try:
+            write_json(lp, {"on": True, "at": now_ts()})
+        except OSError:
+            pass
     dp = os.path.join(data, "deliver.json")
     d = _read_json(dp, None)
     if isinstance(d, dict) and d.get("on") is on:
@@ -1129,6 +1166,15 @@ def ensure_file(data, on=None):
                 write_json(dp, dict(d, on=on, at=now_ts()))
     except OSError:
         pass
+
+
+def unheard_step(root, project, data, a, ident, why):
+    """12-22 本人的話一分鐘沒人收就直接叫醒那一格（console_unheard.py）。出錯只記一次，不影響投遞。"""
+    try:
+        import console_unheard
+        console_unheard.step(sys.modules[__name__], root, project, data, a, ident, why)
+    except Exception as e:  # noqa: BLE001
+        note(("unheard", project), "%s 一分鐘沒人收的檢查出錯：%s: %s" % (project, type(e).__name__, str(e)[:160]))
 
 
 def _check_deliver(project, data, a, ident, why, wake):
@@ -1418,6 +1464,7 @@ def check(root, project, wake=False):
         ident, why = identity(root, project, a)  # 監看活著時順便核對、記下身分
         try:
             _check_deliver(project, data, a, ident, why, wake)
+            unheard_step(root, project, data, a, ident, why)
         finally:
             if _norm(project) == RECALL_PROJECT:
                 recall_step(project, data, ident, why)

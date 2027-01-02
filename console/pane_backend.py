@@ -152,6 +152,39 @@ def kind():
     return _cfg.pane_backend()
 
 
+def why(e):
+    """讀不到橋樑的原因，給頁面與紀錄用：不帶例外原文（原文會有本機路徑、網址）。檔案與連線類只給類型和系統說明，其他只給類型。"""
+    if isinstance(e, BridgeReplyError):   # 這一類的字是這支自己寫的，沒有路徑
+        return str(e)[:80]
+    r = getattr(e, "reason", None)        # 連線失敗：URLError 裡面包著真正的原因
+    e = r if isinstance(r, OSError) else e
+    s = (e.strerror or "") if isinstance(e, OSError) and isinstance(e.strerror, str) else ""
+    return "%s：%s" % (type(e).__name__, s[:80]) if s else type(e).__name__
+
+
+def on():
+    """這台有沒有橋樑的格（整台 bridge，或 herdr 模式搬了幾格過去）。"""
+    return _cfg.bridge_on()
+
+
+def moved_to(pane):
+    """Herdr 格號搬到橋樑後的角色名；沒搬回 ""。也收 bridge: 開頭的格號（首頁與頁面用的寫法），原樣回。"""
+    pane = str(pane or "")
+    if pane.startswith("bridge:"):
+        return pane if on() else ""
+    return _cfg.moved_panes().get(pane, "")
+
+
+def moved_rows():
+    """herdr 模式下搬到橋樑的格：回 (列, 讀不到的原因)。沒搬任何格回 ([], "")；橋樑連不上不丟例外，Herdr 的格照樣顯示。"""
+    if kind() != "herdr" or not _cfg.moved_panes():
+        return [], ""
+    try:
+        return bridge_rows(), ""
+    except Exception as e:  # noqa: BLE001
+        return [], "橋樑的格讀不到：%s" % why(e)
+
+
 def _url():
     return str(_cfg.get("pane_backend.bridge_url", "http://127.0.0.1:8890")).rstrip("/")
 
@@ -253,6 +286,69 @@ def duty_target(cfg, duty):
     return str((duty or {}).get("bridge_to") or (cfg or {}).get("bridge_to") or (cfg or {}).get("pane") or "")
 
 
+POST_PLATFORMS = {"short": ("YouTube Shorts", "TikTok"), "threads": ("Threads",)}   # 跟 post_gate 的 DUTY、PLATFORM 同一套
+# 範本裡只放數字和時間，不放編號、標題這種能寫成一句話的字：不然本機程式可以用它夾一句指令，照範本直接送進格子（12-28 審查抓到）
+POST_FMT = ("[固定工作] %s 自動發文（%s）：發清單裡代碼 %s 的這一則，只發 %s。底下的指令都在 %s 這個資料夾跑。"
+            "先跑 python post_gate.py which 代碼 拿編號，再跑 python post_gate.py check 編號，拿帳號、主題、配樂、文字檔和圖檔的位置，文字一字不改%s。"
+            "按發佈前一定要跑 python post_gate.py begin 編號，它說「可以按」才按；說不能就停手。"
+            "發完跑 python post_verify.py done 編號 --post-id 平台編號 --url 網址%s。"
+            "發不出去就跑 python post_gate.py fail 編號 --why 原因（已經按過發佈的加 --maybe-posted）。"
+            "已經在做這一則就不用重來，也不用再 mark。")
+NUDGE_FMT = ("[交辦提醒] 你手上有工作太久沒更新，或已經過了期限。先跑 python %s mine --pane %s 看是哪幾件；"
+             "還在做就用同一支程式 update 報進度（期限要改用 --due），做完用 done，卡住用 --state blocked。這一行是系統自動送的，不是本人打的。")
+ASK_FMT = ("[交辦提醒] %s 在中控台按了「問一下進度」。先跑 python %s mine --pane %s 看是哪一件（最後標「在問進度」的），"
+           "用同一支程式 update 報進度；做完用 done。這一行是系統自動送的，不是 %s 打的。")
+NOTICE = "[自動發文通報] 自動發文有新的狀況，內容寫在總監頁的對話裡，請去看。這一行是程式自動送的，不是本人打的。"
+
+
+def post_text(did, slot, code, platform):
+    """橋樑模式送的自動發文字（12-28）。跟 Herdr 模式同樣的步驟；code 是 post_gate.code_of(編號) 的六位數字。"""
+    return POST_FMT % (slot, did, code, platform, HERE, "；YouTube 標題用文字檔的第一行" if platform == "YouTube Shorts" else "",
+                       " --shot 重開網頁的截圖" if platform == "TikTok" else "") + DUTY_BY_SCHEDULE
+
+
+def nudge_text(pane):
+    """橋樑模式的交辦提醒（單件提醒和每日清單共用一句）：不帶標題，是哪幾件由那一格自己查。pane 是原本的 Herdr 格號（工作單上寫的）。"""
+    return NUDGE_FMT % (os.path.join(HERE, "console_task.py"), pane)
+
+
+def ask_text(pane):
+    """橋樑模式的「問一下進度」（12-28）：驗過是本人按的才用這一句，跟登記的範本一樣就直接送。不帶標題，是哪一件由那一格自己查。"""
+    owner = _cfg.owner_name() if hasattr(_cfg, "owner_name") else "本人"
+    return ASK_FMT % (owner, os.path.join(HERE, "console_task.py"), pane, owner)
+
+
+# ---- 請中控台網站代送（12-28 總監派）：Windows 排程另外叫起來的程式拿不到中控台鑰匙（只在網站與橋樑的記憶體，不寫檔），
+# 改成告訴網站「哪一項、哪個時段」或「哪一則」，由網站核對名單、自己組字、用它的鑰匙送。這裡不碰鑰匙，也不能帶要送的字。
+RELAY_WAIT = 150   # 秒：網站剛好在重開（連不上）最多等這麼久再試；連上了就不重試，免得送兩次
+
+
+def site_relay(body, wait=None):
+    """body：{"id","slot"}、{"post"}、{"project","task"}（交辦提醒）或 {"notice"}（發文通報）。回 (成功, 說明, 橋樑格號)。"""
+    port = _cfg.get("web.port", 8001)
+    end = time.monotonic() + (RELAY_WAIT if wait is None else wait)
+    op = urllib.request.build_opener(urllib.request.ProxyHandler({}))   # 只連這台，不走代理
+    while True:
+        req = urllib.request.Request("http://127.0.0.1:%d/__bridge/duty" % int(port), data=json.dumps(body, ensure_ascii=False).encode("utf-8"),
+                                     headers={"Content-Type": "application/json", "X-Console-Duty": "1"}, method="POST")
+        try:
+            with op.open(req, timeout=40) as r:
+                d = json.loads(r.read().decode("utf-8"))
+            return True, "", str(d.get("pane") or "")
+        except urllib.error.HTTPError as e:
+            try:
+                d = json.loads(e.read().decode("utf-8"))
+            except ValueError:
+                d = {}
+            return False, str(d.get("error") or "網站回 %d" % e.code)[:200], str(d.get("pane") or "")
+        except urllib.error.URLError as e:
+            if not isinstance(e.reason, ConnectionRefusedError) or time.monotonic() >= end:
+                return False, "連不上中控台網站（%s）" % why(e), ""
+        except (OSError, ValueError) as e:
+            return False, "網站沒有好好回（%s），不確定有沒有送到" % type(e).__name__, ""
+        time.sleep(min(10, max(0.2, end - time.monotonic())))
+
+
 def watch_text(project, mins, owner):
     """看門提醒的字（watchdog_tick 送的就是這個）；mins=None 表示一直沒訊號。"""
     return ("[中控台看門程式] 你的中控台監看已經 %s 分鐘沒有訊號（專案頁：%s），應該是背景程式停了。請立刻重掛 "
@@ -271,14 +367,39 @@ def system_templates():
     """這台目前該登記的範本：duties.json 每個固定工作的每個時段一筆（送給 duty_target：bridge_to 或 pane），
     看門提醒每個 watch_roles 角色兩筆（分鐘數用 {num}、一直沒訊號用「很多」）。"""
     out = []
+    try:
+        panes = bridge_panes() if on() else []
+    except Exception:  # noqa: BLE001  橋樑沒開：照設定檔寫的名字登記，提醒那幾筆等開了再列
+        panes = []
+    moved = _cfg.moved_panes()
+
+    def to_of(who):   # 設定寫的是原本的格號時換成橋樑的角色名（橋樑比對範本只認格號、名字、角色）
+        p = find_pane(moved.get(who, who), panes)
+        return str(p.get("role") or p.get("name")) if p else who
     df = os.path.join(HERE, "duties.json")
     if os.path.isfile(df):
         cfg = json.load(open(df, encoding="utf-8-sig"))
+        posts = os.path.isfile(os.path.join(HERE, "post_sweep.py"))
         for d in cfg.get("duties", []):
-            to = duty_target(cfg, d)
-            for slot in d.get("slots", []):
+            to = to_of(cfg.get("pane", "") if moved else duty_target(cfg, d))
+            for slot in d.get("slots", []) if not (posts and d["id"] in POST_PLATFORMS) else []:   # 自動發文不用時段那一句
                 out.append({"id": _tid("duty", d["id"], slot.replace(":", "")), "kind": "固定工作", "to": to,
                             "text": duty_text(d["id"], slot, d.get("name", d["id"]))})
+            for plat in POST_PLATFORMS.get(d["id"], ()) if posts else []:   # 每個平台一筆
+                out.append({"id": _tid("post", d["id"], plat), "kind": "固定工作", "to": to, "text": post_text(d["id"], "{time}", "{num}", plat)})
+    if panes:   # 12-28：交辦提醒、問一下進度（上級鏈到得了總監的每一格各一筆）與自動發文的通報（總監那格一筆）
+        import console_task
+        rs = console_task.roles()
+        old = {v: k for k, v in moved.items()}
+        for p in panes:
+            hp = str(p.get("herdr_pane") or old.get(p.get("role")) or "")
+            to = str(p.get("role") or p.get("name") or "")
+            if not hp or not to or p.get("kind") == "shell" or not console_task.pane_ok(hp, rs):
+                continue
+            out.append({"id": _tid("nudge", hp), "kind": "固定工作", "to": to, "text": nudge_text(hp)})
+            out.append({"id": _tid("ask", hp), "kind": "固定工作", "to": to, "text": ask_text(hp)})
+            if hp in console_task.director_panes(rs):
+                out.append({"id": _tid("notice", hp), "kind": "固定工作", "to": to, "text": NOTICE})
     owner = _cfg.owner_name() if hasattr(_cfg, "owner_name") else "本人"
     for role, project in (_cfg.get("pane_backend.watch_roles", {}) or {}).items():
         t = watch_text(project, 0, owner).replace(" 0 分鐘", " {num} 分鐘", 1)
@@ -311,11 +432,20 @@ def bridge_keys(pane, keys, screen_sha, timeout=10):
                  timeout=timeout)
 
 
-def bridge_switch(pane, model, by="中控台", timeout=10):
-    """換模型：橋樑在背景等閒、收掉、用新模型接回原對話。回 (進度, 原因或 None)。"""
+def bridge_switch(pane, model, by="中控台", timeout=10, effort=""):
+    """換模型：橋樑在背景等閒、收掉、用新模型接回原對話。回 (進度, 原因或 None)。
+    effort（12-28）：連強度一起換；角色表要先改好，橋樑只核對、重開時照角色表帶。"""
     pane = str(pane).split(":", 1)[-1]
-    code, data = _call("/api/model", {"X-Console-Key": _console_key()}, {"pane": pane, "model": model, "by": by}, timeout=timeout)
+    body = dict({"pane": pane, "model": model, "by": by}, **({"effort": effort} if effort else {}))
+    code, data = _call("/api/model", {"X-Console-Key": _console_key()}, body, timeout=timeout)
     return (data, None) if code == 200 else (None, data.get("error") or "橋樑回 %d" % code)
+
+
+def bridge_compact(pane, note="", timeout=10):
+    """壓縮一格的對話：橋樑在輸入框打「/compact 固定那一句」。只在那格閒著、停在輸入框時送；note 要是本人確認過的範本，不然橋樑不收。回 (成功, 原因或 None)。"""
+    pane = str(pane).split(":", 1)[-1]
+    code, data = _call("/api/compact", {"X-Console-Key": _console_key()}, {"pane": pane, "note": note}, timeout=timeout)
+    return (True, None) if code == 200 else (False, data.get("error") or "橋樑回 %d" % code)
 
 
 def bridge_switch_job(timeout=5):
@@ -346,9 +476,9 @@ def bridge_card_decide(uid, ok, by="登入", kind="", text_sha="", timeout=10):
 
 
 def find_pane(who, panes=None):
-    """格號、名字或角色 → 橋樑清單裡的那一格（活著的優先）；沒有回 None。"""
+    """格號、名字、角色或原本的 Herdr 格號 → 橋樑清單裡的那一格（活著的優先）；沒有回 None。"""
     who = str(who).split(":", 1)[-1] if str(who).startswith("bridge:") else str(who)
-    cands = [p for p in (panes if panes is not None else bridge_panes()) if who in (p.get("id"), p.get("name"), p.get("role"))]
+    cands = [p for p in (panes if panes is not None else bridge_panes()) if who and who in (p.get("id"), p.get("name"), p.get("role"), p.get("herdr_pane"))]
     live = [p for p in cands if p.get("state") not in ("已斷", "結束")]
     return (live or cands or [None])[0]
 

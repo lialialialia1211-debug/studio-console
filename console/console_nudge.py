@@ -14,6 +14,7 @@
     把結案的歸檔（console_task.sweep）。
   - 12-08（總監派）：任務在等的卡（waiting_item）已回答→改「已回覆，等這格接手」並把回答寫進進度（每張卡一次，不結案）；
     未交辦（todo）沒有負責人、開單滿兩小時的，在總監專案對話寫一行提醒（每件一次）。
+  - 01-02 你交辦的事（console_asks.py）：本人新講的話列成「還沒人接」；滿 10 分鐘沒人接，在該案對話催主企劃一次。
   - 12-08 每日清單：每天 09:00 後第一輪，沒結案又超過 24 小時沒更新的按格整理成一則送進那一格；沒格號、格不外顯、送不到的寫進總監對話。
     今天送過記在 data\\task_digest.json；第一次（沒有這個檔）只記今天不送，從隔天開始。不結案。
 提醒那一行：from=system、kind=nudge、who=系統。不是本人說的話，也不是主企劃的回覆：
@@ -113,9 +114,10 @@ def waiting_marks(tasks, now=None, now_iso=None):
     return out
 
 
-def text_of(project, t, mins):
+def text_of(project, t, mins, direct=False):
+    """direct：這一行就寫在負責那一格自己的那一窗，不用再寫「請轉給它」。"""
     owner = (t.get("owner") or "主企劃").strip()
-    who = "" if owner in ("主企劃", L.lead_name(project)) else "（負責：%s；請轉給它）" % owner
+    who = "" if direct or owner in ("主企劃", L.lead_name(project)) else "（負責：%s；請轉給它）" % owner
     head = "%s 已回覆這件，等這格接手；" % _owner() if t.get("state") == "replied" else ""
     return ("〔系統提醒〕工作 %s「%s」%s%s。%s還在做就用 python console_task.py %s update %s --note \"進度\" 報一下（期限要改用 --due）；"
             "做完用 done；卡住用 --state blocked。%s。這一行是系統自動寫的，不是 %s 說的話。"
@@ -143,9 +145,19 @@ def send_pane(pane, text):
         return False, "這一格屬於不外顯的專案，不送字進去"
     kind = str(C.get("pane_backend.kind") or "herdr") if hasattr(C, "get") else "herdr"
     text = " ".join(str(text).split())
-    if kind == "bridge":
+    moved = ""
+    if kind == "herdr" and hasattr(C, "moved_panes"):   # 12-22 一格一格搬：這一格已經搬到橋樑就送橋樑
         import pane_backend as PB
-        p = PB.find_pane(pane)
+        moved = PB.moved_to(pane)
+    if kind == "bridge" or moved:
+        import pane_backend as PB
+        pane = moved or pane
+        try:
+            p = PB.find_pane(pane)
+        except Exception as e:  # noqa: BLE001
+            if not moved:
+                raise
+            return False, "讀不到橋樑（%s）" % PB.why(e)
         if not p:
             return False, "橋樑裡沒有這一格：%s" % pane
         return PB.bridge_say(p["id"], text, src="交辦提醒")
@@ -171,6 +183,14 @@ def send_pane(pane, text):
         return False, str(e)[:200]
 
 
+def deliver(sender, project, t, pane, text):
+    """提醒送進那一格。收件格在橋樑：請中控台網站代送，只說哪一件工作，字由網站決定（12-28；這支是另外叫起來的程式，拿不到鑰匙）；其餘照舊。"""
+    import pane_backend as PB
+    if sender or not (PB.kind() == "bridge" or PB.moved_to(pane)):
+        return (sender or send_pane)(pane, text)
+    return PB.site_relay({"project": _norm(project), "task": str(t.get("id") or "")}, wait=0)[:2]   # 不等：每分鐘會再跑
+
+
 def to_director(project, data, text, op, ids):
     """在總監專案對話寫一行系統提醒；總監專案找不到就寫在自己的對話。"""
     line = {"id": L.new_id("s"), "at": L.now_ts(), "from": "system", "who": "系統", "kind": "nudge", "text": text,
@@ -183,6 +203,14 @@ def to_director(project, data, text, op, ids):
 
 def _norm(p):
     return str(p or "").replace("\\", "/").strip("/")
+
+
+def _line(text, data):
+    return {"id": L.new_id("s"), "at": L.now_ts(), "from": "system", "who": "系統", "kind": "nudge", "text": text, "data": data}
+
+
+def _win(d, data):
+    return "上窗" if d == data else next((str(p.get("name")) for p, x in L.split_windows(data) if x == d), "下窗")
 
 
 DIRECTOR = "總監"
@@ -204,12 +232,23 @@ def digest(project, data, tasks, dry, sender, now, sent):
             rest.append(t)
             if pane:
                 hide.add(t.get("id"))
+    if L.split_windows(data, on_only=True):   # 12-22 有上下兩窗的專案：寫在自己的兩窗，各給各的，不送格子、不寫到總監頁
+        wins = {}
+        for t in ts:
+            wins.setdefault(L.window_for(data, task=t), []).append(t)
+        for d, lst in wins.items():
+            sent.append("（每日清單→%s）%s" % (_win(d, data), "、".join(t.get("id") for t in lst)))
+            if not dry:
+                L.append_window(data, task=lst[0], rec=_line(T.digest_text(lst, now), {"tasks": [t.get("id") for t in lst], "op": "task_digest"}))
+        if not dry:
+            T.digest_mark(data, day, len(ts))
+        return
     for pane, lst in by.items():
         text = T.digest_text(lst, now)
         sent.append("（每日清單→%s）%s" % (pane, "、".join(t.get("id") for t in lst)))
         if dry:
             continue
-        ok, why = sender(pane, text)
+        ok, why = deliver(sender, project, lst[0], pane, text)
         if not ok:
             sent.append("（%s 送不到：%s，改送總監）" % (pane, why))
             rest += lst
@@ -228,12 +267,17 @@ def digest(project, data, tasks, dry, sender, now, sent):
 def run(project, dry=False, sender=None, now=None):
     """sender：測試用，換掉 send_pane（不能碰真的格子）。now：測試用，每日清單的「現在」。"""
     import console_task as T
-    sender = sender or send_pane
     data = L.data_dir(project)
     path = os.path.join(data, "tasks.json")
-    if not os.path.isfile(path):
-        return []
     sent = []
+    try:   # 01-02 你交辦的事：本人新講的話列成「還沒人接」、滿 10 分鐘沒人接催主企劃一次。這一段壞了不擋下面原本的提醒
+        import console_asks
+        sent += console_asks.run(project, dry, now)
+        sent += console_asks.tell_panes(project, lambda t, pane, text: deliver(sender, project, t, pane, text), dry)
+    except Exception as e:  # noqa: BLE001
+        sys.stderr.write("你交辦的事沒掃成：%s\n" % type(e).__name__)
+    if not os.path.isfile(path):
+        return sent
     with L.DataLock(data, timeout=10):
         try:
             with open(path, encoding="utf-8") as f:
@@ -260,7 +304,11 @@ def run(project, dry=False, sender=None, now=None):
                         "text": T.unowned_line(project, lone, private),
                         "data": {"tasks": [t.get("id") for t in lone], "project": T._norm(project), "op": "task_unowned"}}
                 try:
-                    L.append_line(L.data_dir(T.DIRECTOR), "chat.jsonl", line)
+                    if L.split_windows(data, on_only=True):   # 12-22：有上下兩窗的專案寫在自己的上窗
+                        line["text"] = T.unowned_line(project, lone, False)
+                        L.append_line(data, "chat.jsonl", line)
+                    else:
+                        L.append_line(L.data_dir(T.DIRECTOR), "chat.jsonl", line)
                 except (SystemExit, OSError):
                     L.append_line(data, "chat.jsonl", line)   # 總監專案找不到：寫在自己的對話
                 for t in lone:
@@ -271,7 +319,18 @@ def run(project, dry=False, sender=None, now=None):
             if what.startswith("等你滿"):
                 sent.append("（%s）%s" % (what, t.get("id")))
             changed = True
+        two = bool(L.split_windows(data, on_only=True))
         for t, mins in due(tasks):
+            if two:   # 12-22 有上下兩窗的專案：寫進負責那一格的那一窗（它的監看印得出來），不送格子、不寫到總監頁
+                d = L.window_for(data, task=t)
+                text = text_of(project, t, mins, direct=d != data)
+                sent.append("（→%s）%s" % (_win(d, data), text))
+                if dry:
+                    continue
+                L.append_window(data, task=t, rec=_line(text, {"task": t.get("id"), "owner": t.get("owner") or "主企劃", "mins": mins}))
+                t.update(nudged_for=nudge_key(t), nudged_at=L.now_ts(), nudged_to=_win(d, data))
+                changed = True
+                continue
             pane = t.get("pane") if isinstance(t.get("pane"), str) and T.PANE_RE.match(t.get("pane") or "") else ""
             if pane and T.pane_private(project, pane):
                 # 總監 12-07：本人直接對接的那種專案的格一律不送，退回送總監（不帶標題與原話）
@@ -291,7 +350,7 @@ def run(project, dry=False, sender=None, now=None):
                 sent.append(text)
                 if dry:
                     continue
-                ok, why = sender(pane, text)
+                ok, why = deliver(sender, project, t, pane, text)
                 if not ok:
                     t["nudge_fail"] = int(t.get("nudge_fail") or 0) + 1
                     t["nudge_fail_why"] = str(why or "")[:200]
@@ -331,6 +390,23 @@ def main():
     a = ap.parse_args()
     for s in run(a.project, a.dry_run):
         print(s)
+    if _norm(a.project) == DIRECTOR and not a.dry_run:
+        for s in sticky_late():
+            print("（便利貼還沒寫回，再提醒總監）" + s)
+
+
+def sticky_late():
+    """12-22：便利貼交給總監代看、滿 15 分鐘沒寫回的再提醒一次（mods/sticky/store.py 的 remind_handed）。沒開便利貼模組就不做；出錯不影響別的提醒。"""
+    try:
+        with open(os.path.join(HERE, "mods", "enabled.json"), encoding="utf-8") as f:
+            if "sticky" not in json.load(f):
+                return []
+        sys.path.insert(0, os.path.join(HERE, "mods", "sticky"))
+        import store
+        return store.remind_handed(os.path.join(L.data_dir(DIRECTOR), "mods", "sticky"))
+    except (Exception, SystemExit) as e:  # noqa: BLE001
+        sys.stderr.write("便利貼提醒沒做成：%s\n" % type(e).__name__)
+        return []
 
 
 if __name__ == "__main__":

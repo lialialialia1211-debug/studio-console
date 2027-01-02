@@ -304,6 +304,8 @@ button{cursor:pointer}
 .refs{display:flex;gap:10px;flex-wrap:wrap;margin:6px 0 14px}
 .refimg{background:#090a0d;border:1px solid var(--line);border-radius:8px;padding:0;cursor:zoom-in;overflow:hidden;height:220px;display:flex;align-items:center}
 .refimg img{max-height:220px;max-width:min(480px,100%);display:block}
+.reff{display:flex;flex-direction:column;align-items:flex-start;gap:4px;min-width:140px;max-width:100%}
+.refcap{width:0;min-width:100%;font-size:14px;line-height:1.4;color:var(--text);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .ask.wide{max-width:1300px}
 .ocards{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:14px;margin-bottom:16px}
 .ocard{background:var(--panel);border:2px solid var(--line2);border-radius:var(--radius);overflow:hidden;cursor:pointer;display:flex;flex-direction:column;min-width:0}
@@ -467,6 +469,7 @@ const esc=s=>String(s==null?'':s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;',
 const TYPE={images:'審圖',doc:'文件',ask:'決定題',pick:'選圖',board:'審圖'};
 const PANES=['todo','data','log'];
 let PROJECTS=[],PROJ=null,gen=0,S=fresh('');
+let SPLITS=[];   // 12-22：掛在某專案對話欄下半的第二窗（projects.json 的 split:true），不算一個專案；見 v56_split.js
 function fresh(p){return {p,chatOff:0,feedOff:0,sig:'',v:'',items:[],pinned:null,tab:'todo',loaded:false,lastDay:'',
   docs:[],docUrl:'',bossNodes:[],read:null,assets:null,assetsV:null,docsV:null,hist:null,me:'',auth:'',
   sel:null,mOpen:false,reviewDone:{},dataMode:'docs',logMode:'done',doneSel:null,doneOpen:false,hasNotes:false,hasBoard:false}}
@@ -478,7 +481,8 @@ function cpUrl(u){
   try{const x=new URL(u,location.href);if(x.origin!==location.origin)return u;
     const p=decodeURIComponent(x.pathname);
     if(!(p.startsWith('/__console/')||p.startsWith('/__mods/')||p.includes('/'+CONSOLE+'/data/')))return u;
-    x.searchParams.set('cp',S.p);return x.pathname+x.search+x.hash}catch(e){return u}}
+    const q=SPLITS.find(q=>q.parent===S.p&&p.includes('/'+q.path+'/'));   // 第二窗的資料：它就是這一頁的一部分，帶它自己的路徑
+    x.searchParams.set('cp',q?q.path:S.p);return x.pathname+x.search+x.hash}catch(e){return u}}
 {const f0=window.fetch.bind(window);window.fetch=(u,o)=>f0(cpUrl(u),o);
  if(window.EventSource){const E0=window.EventSource;window.EventSource=function(u,o){return new E0(cpUrl(u),o)};window.EventSource.prototype=E0.prototype}}
 let OWNER='本人';  // 工作單 19：本人的顯示名，開頁時向伺服器讀（console_config.json 的 owner.name）
@@ -553,7 +557,7 @@ function switchProject(path){
   document.querySelectorAll('.proj').forEach(b=>b.classList.toggle('on',b.dataset.p===path));
   $('projSel').value=path;
   $('msgs').textContent='';$('status').hidden=true;
-  for(const id of PANES){const p=$('pane-'+id);p.textContent='';p.dataset.built=''}
+  for(const id of PANES){if(id.startsWith('mod_'))continue;const p=$('pane-'+id);p.textContent='';p.dataset.built=''}   // 模組的內嵌頁留著（v27 的 mdShow 管）
   $('mChatN').textContent='';
   rReset();
   A.all=null;A.cat='';if(!(A.sel||'').startsWith(path+'|'))A.sel=null;
@@ -639,7 +643,7 @@ function stAgo(at){const t=Date.parse(at||'');if(!isFinite(t))return null;const 
   return {m,txt:m<1?'剛剛':m<60?m+' 分鐘前':m<1440?Math.floor(m/60)+' 小時前':Math.floor(m/1440)+' 天前'}}
 function setStatus(st){
   ST_LAST=st||null;
-  const on=!!(st&&st.text);
+  const age=st&&stAgo(st.at),on=!!(st&&st.text)&&!(age&&age.m>3*1440);   // 12-25：超過 3 天的不寫
   $('status').hidden=!on;
   if(on){$('statusText').textContent=st.text;
     const a=stAgo(st.at),old=!!a&&a.m>=120,el_=$('statusAt');
@@ -745,8 +749,10 @@ function thumbOf(it){   // 清單列上的小縮圖：項目有圖就放第一�
   if(Array.isArray(it.option_images)){const u=it.option_images.find(Boolean);if(u)return urlOf(u)}
   return '';
 }
+// 12-25：決定題沒另外給標題時，送卡程式拿題目前 30 字當標題，會切在半句。題目 60 字以內就直接寫整句（題目那行跟標題一樣就不重複），再長的標題補「…」
+function askTitle(i){const t=String(i.title||'').trim(),q=String(i.question||'').trim();return i.type!=='ask'||!t||q.length<=t.length||!q.startsWith(t)?i.title:q.length<=60&&!q.includes('\n')?q:t+'…'}
 function entries(){
-  const out=S.items.filter(isOpen).map(i=>({key:'i:'+i.id,kind:i.type,title:i.title,at:i.created,from:byOf(i)+'送來',item:i,thumb:thumbOf(i)}));
+  const out=S.items.filter(isOpen).map(i=>({key:'i:'+i.id,kind:i.type,title:askTitle(i),at:i.created,from:byOf(i)+'送來',item:i,thumb:thumbOf(i)}));
   return out.sort((a,b)=>String(b.at).localeCompare(String(a.at)));
 }
 function entryBtn(e,on,click,extra){
@@ -769,17 +775,24 @@ function head(it){   // 每個項目頂端固定：專案名、類型、標題�
   const w=el('div'),h=el('div','item-head');
   h.appendChild(el('span','tag proj',(PROJ&&PROJ.name)||S.p));
   h.appendChild(el('span','tag '+it.type,TYPE[it.type]||it.type));
-  h.appendChild(el('h2','',it.title));
+  h.appendChild(el('h2','',askTitle(it)));
   h.appendChild(el('span','when',md(it.created)+' '+hm(it.created)+' '+byOf(it)+'送來'));
   w.appendChild(h);for(const r of ctxRows(it))w.appendChild(r);
   return w;
 }
+// 12-22（總監）：參考圖下面寫出圖名，不用一張一張點開才知道哪張是哪張。檔名那種英文代號不寫；題目或選項有提到的代號（A、C1-1）照寫，不然對不起來
+function refCap(it,l){l=String(l||'').trim();
+  if(!l||!/^[\w.\-]+$/.test(l))return l;
+  const say=[it.title,it.question,it.context,it.note,...(it.options||[])].join('\n');
+  return new RegExp('(^|[^A-Za-z0-9_])'+l.replace(/[.\-]/g,'\\$&')+'(?![A-Za-z0-9_])').test(say)?l:''}
 function refImgs(it){   // 題目上方的參考圖，可點放大
   if(!(Array.isArray(it.images)&&it.images.length))return null;
   const shots=it.images.map((im,i)=>({src:urlOf(im.src),cap:(it.title||'')+'｜參考圖 '+(i+1)+'／'+it.images.length+'　'+(im.label||'')}));
   const g=el('div','refs');
   it.images.forEach((im,i)=>{const b=el('button','refimg');b.title='點一下放大';const img=el('img');img.src=urlOf(im.src);img.alt=im.label||('參考圖 '+(i+1));img.loading='lazy';
-    b.appendChild(img);b.onclick=()=>lbOpen(shots,i);g.appendChild(b)});
+    b.appendChild(img);b.onclick=()=>lbOpen(shots,i);
+    const t=refCap(it,im.label);if(!t){g.appendChild(b);return}
+    const f=el('div','reff'),c=el('div','refcap',t);c.title=t;f.appendChild(b);f.appendChild(c);g.appendChild(f)});
   return g;
 }
 function drawerOpen(it){   // 相關項目：在旁邊開一個唯讀的面板
@@ -804,7 +817,7 @@ function buildImages(host,it,back){
   host.appendChild(head(it));
   if(it.note)host.appendChild(el('p','item-note',it.note));
   const grid=el('div','grid');host.appendChild(grid);
-  const shots=it.images.map((im,i)=>({src:urlOf(im.src),cap:'第 '+(i+1)+' 張／共 '+it.images.length+' 張　'+(im.label||'')}));
+  const shots=it.images.map((im,i)=>({src:urlOf(im.src),cap:'第 '+(i+1)+' 張／共 '+it.images.length+' 張　'+(im.label||''),card:'「'+(it.title||'')+'」第 '+(i+1)+' 張'+(im.label?'（'+im.label+'）':''),cid:it.id}));
   const cards=it.images.map((im,i)=>{
     const c=el('div','card');
     const pic=el('div','pic');const img=el('img');img.src=urlOf(im.src);img.alt=im.label||('第 '+(i+1)+' 張');img.loading='lazy';
@@ -839,7 +852,7 @@ function buildAsk(host,it,back){
   wrap.appendChild(mBack(back));
   wrap.appendChild(head(it));
   const rg=refImgs(it);if(rg)wrap.appendChild(rg);
-  wrap.appendChild(el('div','q',it.question));
+  if(String(it.question||'').trim()!==String(askTitle(it)||'').trim())wrap.appendChild(el('div','q',it.question));   // 12-25：跟標題一模一樣就不重複（手機也一樣）
   if(it.note)wrap.appendChild(el('p','item-note',it.note));
   const note=el('textarea','field');note.placeholder='留言（可不填；會跟選項一起送出）';note.rows=2;note.style.width='100%';note.setAttribute('aria-label','留言');
   const foot=el('div','foot');const st=el('span','state');st.style.flex='1';
@@ -884,7 +897,7 @@ function buildPick(host,it,back){   // 選圖：從幾張圖裡選一張（或�
   host.appendChild(head(it));
   if(it.note)host.appendChild(el('p','item-note',it.note));
   const grid=el('div','grid');host.appendChild(grid);
-  const shots=it.images.map(im=>({src:urlOf(im.src),cap:(it.title||'')+'｜'+im.label}));
+  const shots=it.images.map(im=>({src:urlOf(im.src),cap:(it.title||'')+'｜'+im.label,card:'「'+(it.title||'')+'」'+im.label,cid:it.id}));
   const sel=new Set();
   const st=el('span','state');
   const cards=it.images.map((im,i)=>{

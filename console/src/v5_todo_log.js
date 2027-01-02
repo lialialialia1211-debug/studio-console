@@ -1,5 +1,5 @@
 
-// ======================= v5：待我處理——篩選、排序、未送出、改答案 =======================
+// ======================= v5：待我處理——篩選、排序、未送出 =======================
 const T={type:'',old:false,dirty:{},want:null,doneType:'',doneDay:''};
 const TKIND={review:['images','board'],doc:['doc'],ask:['ask'],pick:['pick']};
 function unsent(e){
@@ -45,7 +45,7 @@ function renderTodo(){
   if(!S.sel){
     badges();
     host.dataset.id='';host.className='tdetail';host.textContent='';
-    host.appendChild(all.length?emptyBox('點左邊的一項開始處理','也可以用鍵盤 ↑ ↓ 切換。'):emptyBox('都處理完了','回過的項目在「紀錄」的已處理裡，可以回去看或改答案。'));
+    host.appendChild(all.length?emptyBox('點左邊的一項開始處理','也可以用鍵盤 ↑ ↓ 切換。'):emptyBox('都處理完了','回過的項目在「紀錄」的已處理裡，可以回去看。'));
     return;
   }
   const cur=es.find(e=>e.key===S.sel);
@@ -75,7 +75,7 @@ document.addEventListener('click',e=>{
   e.stopImmediatePropagation();e.preventDefault();
   confirmBox('還有 '+n+' 張沒表態','沒按「可以」或「不行」的圖會記成「未表態」。要直接送出嗎？','直接送出').then(y=>{if(y){b._ok=true;b.click();b._ok=false}});
 },true);
-// 改答案：已處理的項目重新打開，下一次送出會標〔更正〕，前一次的答案留著
+// 已處理的項目：以前更正過的，前一次的答案照樣列出來（12-25 拿掉「改答案」鈕，伺服器的重新打開照舊）
 function ansText(it,h){
   if(it.type==='images'){const im=h.images||[];return '可以：'+(im.map((x,i)=>x.ok===true?i+1:0).filter(Boolean).join('、')||'（無）')+'　不行：'+(im.map((x,i)=>x.ok===false?i+1:0).filter(Boolean).join('、')||'（無）')+'　整體留言：'+(h.overall||'（無）')}
   if(it.type==='pick')return '選了：'+((h.choice_labels||[]).join('、')||'都不選')+'　整體留言：'+(h.overall||'（無）');
@@ -87,12 +87,9 @@ const viewDone0=viewDone;
 viewDone=function(host,e){
   viewDone0(host,e);
   const w=host.querySelector('.ro');if(!w)return;
-  const again=fn=>{const b=el('button','btn','改答案');b.title='重新打開這一項；再送出時主企劃會收到一則〔更正〕';b.style.marginTop='14px';
-    b.onclick=async()=>{b.classList.add('busy');const r=await fn();b.classList.remove('busy');if(r){toast('已重新打開，回到「待我處理」改完再送出',true);setTab('todo');if(isMobile())setMode('todo')}};w.appendChild(b)};
-  if(e.kind==='board')return;   // 12-17：審圖台不在待我處理，重新打開會沒地方回，只能看
+  if(e.kind==='board')return;
   const it=e.item;
   for(const h of (it.history||[]).slice().reverse()){const d=el('div','hist');d.appendChild(el('b','','更正前的答案（'+md(h.answered_at)+' '+hm(h.answered_at)+'）'));d.appendChild(document.createTextNode(ansText(it,h)));w.appendChild(d)}
-  if(!e.closed)again(()=>{T.want='i:'+it.id;return post('reply',{item:it.id,action:'reopen'})});
 };
 // 已處理的項目：依類型與日期篩選
 const doneEntries0=doneEntries;

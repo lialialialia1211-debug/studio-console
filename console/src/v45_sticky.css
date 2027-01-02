@@ -20,6 +20,9 @@
 .stp .stm:empty{display:none}
 .stp .sthint{color:var(--muted);font-size:13px;line-height:1.5;margin-top:8px}
 @media (max-width:899px){
+  .stp{overflow-y:auto;overscroll-behavior:contain}
+  .stp .sth{position:sticky;top:-10px;margin:-10px 0 8px;padding:6px 0 2px;background:inherit;z-index:1}
+  body.stpon .dock15{z-index:71}
   .stp{left:0;right:0;width:auto;border-radius:14px 14px 0 0;border-bottom:0;padding-bottom:calc(14px + env(safe-area-inset-bottom,0px))}
   html[data-layout=apple] .top #stNote{flex:none;min-height:44px;padding:0 8px}
 }

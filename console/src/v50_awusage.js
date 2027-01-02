@@ -23,7 +23,11 @@ function awUsageBox(){
     tb.appendChild(row('5h',a.five_pct,a.five_resets_at));
     tb.appendChild(row('7d',a.week_pct,a.resets_at));
     grid.appendChild(tb)}
-  sec.appendChild(grid);return sec}
+  sec.appendChild(grid);
+  // 12-25：總覽那一行「帳號用量」拿掉，裡面的「今天各專案」佔比搬到這裡
+  const C=HOME.d&&HOME.d.cost;if(C&&C.ok&&Array.isArray(C.items)&&C.items.length){const nm=k=>{const p=PROJECTS.find(x=>x.path===k);const t=p?(p.name||k):k;return typeof plOf==='function'?plOf(t):t};
+    sec.appendChild(el('div','v50pj','今天各專案（估計）：'+C.items.map(x=>nm(x.project)+' '+x.pct+'%').join('・')))}
+  return sec}
 const awRender50=awRender;
 awRender=function(){awRender50();const r=document.querySelector('.v22aw');if(!r||!AW.d)return;
   const old=r.querySelector('.v50au');if(old)old.remove();

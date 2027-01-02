@@ -1,0 +1,13 @@
+/* v90（只有開源最小版有）：現在就催主企劃、「可以搜尋」那句 */
+.v48poke,.v48grp.g-done>summary>span{display:none!important}
+/* 步驟前面像勾選框的小方框拿掉（這一版沒有打勾） */
+.v48steps .you span::before{content:none!important}
+/* 樣式裡寫死的中文，英文畫面換成英文 */
+html[lang=en] .v48grp>summary::after,html[lang=en] .v48skip>summary::after,html[lang=en] .v48ovr>summary::after{content:"Show"}
+html[lang=en] .v48grp[open]>summary::after,html[lang=en] .v48skip[open]>summary::after,html[lang=en] .v48ovr[open]>summary::after{content:"Hide"}
+html[lang=en] .chat.over::after,html[lang=en] .splbox.over::after{content:"Drop to attach the image"}
+html[lang=en] .fl.loading::before{content:"Loading…"}
+html[lang=en] .dk-lab::before{content:"Writing to: "}
+@media (max-width:899px){html[lang=en] .v10pn .lb::after{content:"  Tap to see sessions"}html[lang=en] .v10pn.exp12 .lb::after{content:"  Hide"}}
+/* 左邊的狀態圓圈像勾選框，沒完成的改成小圓點 */
+.v48ck:not(.done){box-sizing:border-box;width:10px;height:10px;border-width:5px;border-style:solid!important;margin:8px 6px 0;font-size:0;cursor:default}

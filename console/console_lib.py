@@ -53,6 +53,14 @@ def site_projects():
     return [p for p in read_projects() if isinstance(p, dict) and isinstance(p.get("path"), str) and p["path"]]
 
 
+def is_archived(project, root=None):
+    """這一頁收進封存了沒：自己那一筆有 archived，或它的父專案有（12-30：封存後提醒程式不再吵）。"""
+    k = str(project).replace("\\", "/").strip("/")
+    rows = {p["path"]: p for p in read_projects(root) if isinstance(p, dict) and isinstance(p.get("path"), str)}
+    p = rows.get(k) or {}
+    return bool(p.get("archived") or (rows.get(p.get("parent")) or {}).get("archived"))
+
+
 def display_names():
     """{path: 顯示名}。12-05 總監裁決：專案顯示名只有一個來源＝projects.json 的 name（home_config、project.json 的 name 不再拿來顯示）。
     鍵值一律是 path；name 空的就顯示 path。"""
@@ -186,6 +194,105 @@ def collab_of(project):
         if isinstance(p, dict) and p.get("path") == project.replace("\\", "/").strip("/"):
             return "team" if p.get("collab") == "team" else "solo"
     return "solo"
+
+
+# ---- 12-22 對話欄上下兩窗（console_split.py 開的）：誰送的卡，存在誰那一窗的資料夾，本人按完就回到那一窗 ----
+def split_entry(project):
+    """project 是某專案的第二窗（projects.json 的 split 子項）就回那一筆，不是回 None。"""
+    k = str(project).replace("\\", "/").strip("/")
+    return next((p for p in read_projects() if isinstance(p, dict) and "split" in p and p.get("path") == k and isinstance(p.get("parent"), str)), None)
+
+
+def split_windows(data, on_only=False):
+    """這個 data 資料夾的專案有哪些第二窗：[(那一筆, 它的 data 資料夾)]。沒開過的專案是 []。"""
+    home, out = os.path.normcase(os.path.realpath(os.path.dirname(os.path.dirname(data)))), []
+    for p in read_projects():
+        if not isinstance(p, dict) or "split" not in p or not isinstance(p.get("path"), str) or (on_only and p.get("split") is not True):
+            continue
+        try:
+            d = data_dir(p["path"])
+        except SystemExit:
+            continue
+        if os.path.normcase(os.path.realpath(os.path.join(d, "..", "..", ".."))) == home:
+            out.append((p, d))
+    return out
+
+
+def item_data(data, iid):
+    """這張卡存在哪個 data 資料夾：先看專案自己的，再看它的第二窗；都沒有回 None。"""
+    name = os.path.basename(str(iid)) + ".json"
+    return next((d for d in [data] + [d for _, d in split_windows(data)] if os.path.isfile(os.path.join(d, "items", name))), None)
+
+
+def _roles():
+    try:
+        # 跟 console_task.ROLES 同一份（CONSOLE_ROLES 可指定別份，測試用）
+        with open(os.environ.get("CONSOLE_ROLES") or os.path.join(os.path.expanduser("~"), "Tools", "herdr", "restore", "roles.json"), encoding="utf-8-sig") as f:
+            d = json.load(f)
+        return d if isinstance(d, dict) else {}
+    except (OSError, ValueError):
+        return {}
+
+
+def pane_now(pane, roles=None):
+    """格號換過（roles.json 的 movedTo）就回現在的格號：搬過的格，環境變數裡還是舊的。"""
+    roles, seen = _roles() if roles is None else roles, set()
+    while isinstance(roles.get(pane), dict) and roles[pane].get("movedTo") and pane not in seen:
+        seen.add(pane)
+        pane = roles[pane]["movedTo"]
+    return pane
+
+
+def my_window(data):
+    """現在跑這支程式的這一格，是不是這個專案第二窗的那一格：是就回 (那一筆, 它的 data)，不是回 None。
+    只看格號（HERDR_PANE_ID），不看名字：對開窗時登記的 panes；沒登記格號的，對那一窗的監看寫的 alive.json。"""
+    me = os.environ.get("HERDR_PANE_ID", "").strip()
+    if not me:
+        return None
+    roles = _roles()
+    me = pane_now(me, roles)
+    for p, d in split_windows(data, on_only=True):
+        panes = p.get("panes") if isinstance(p.get("panes"), list) and p.get("panes") else None
+        if panes is None:
+            try:
+                with open(os.path.join(d, "alive.json"), encoding="utf-8") as f:
+                    panes = [json.load(f).get("pane")]
+            except (OSError, ValueError, AttributeError):
+                panes = []
+        if me in {pane_now(str(x), roles) for x in panes if x}:
+            return p, d
+    return None
+
+
+def window_for(data, topic="", task=None):
+    """系統自動寫進對話的一行，該寫進哪一窗（回 data 資料夾）；沒開第二窗、或不歸它管的，回原本的 data。
+    topic：按鈕類（gen 產圖、review 審圖、asset 資產庫），看那一窗登記的 takes。
+    task：一件工作，看負責的是哪一格：有格號只看格號；沒格號才看負責人寫的是不是那一格的稱呼。"""
+    for p, d in split_windows(data, on_only=True):
+        if topic:
+            if topic in (p.get("takes") or []):
+                return d
+            continue
+        t = task if isinstance(task, dict) else {}
+        pane, owner = str(t.get("pane") or "").strip(), " ".join(str(t.get("owner") or "").split())
+        if pane:
+            roles = _roles()
+            if pane_now(pane, roles) in {pane_now(str(x), roles) for x in p.get("panes") or []}:
+                return d
+        elif owner and (owner == p.get("name") or (p.get("lead") and str(p["lead"]) in owner)):
+            return d
+    return data
+
+
+def append_window(data, rec, topic="", task=None):
+    """把一行寫進該去的那一窗。呼叫端已拿著 data 的鎖；寫別窗時另外拿那一窗的（順序一律專案自己的先）。回寫進哪個資料夾。"""
+    d = window_for(data, topic, task)
+    if d == data:
+        append_line(data, "chat.jsonl", rec)
+    else:
+        with DataLock(d):
+            append_line(d, "chat.jsonl", rec)
+    return d
 
 
 def reject_local_path(url, what):

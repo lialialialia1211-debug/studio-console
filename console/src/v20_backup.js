@@ -72,8 +72,8 @@ async function bkGhLoad(){   // 總覽與備份分頁開著時每 5 分鐘問一
   const old=JSON.stringify(BKG.d);BKG.d=j&&j.mode==='github'?j:null;if(JSON.stringify(BKG.d)!==old&&hasHome()){try{homeRender()}catch(e){}}}
 setInterval(()=>{if(S.tab==='home'||S.tab==='backup')bkGhLoad()},2000);
 const bkIso=s=>{const t=new Date(s||'');if(!s||!isFinite(t))return '';const p=n=>String(n).padStart(2,'0');return bkDay(t.getFullYear()+'-'+p(t.getMonth()+1)+'-'+p(t.getDate())+' '+p(t.getHours())+':'+p(t.getMinutes()))};
-let bkGhKey='';const bkGhSig=B=>[B.pushed_at,B.packed_at,B.auto,B.auto_ok].join('|');
-const bkGhHow=B=>B.auto?'每天自動推送'+(B.auto_ok===false?'（上次自動跑沒成功）':''):'目前手動';
+let bkGhKey='';const bkGhSig=B=>[B.pushed_at,B.packed_at,B.auto,B.auto_ok,B.pack_ok].join('|');
+const bkGhHow=B=>B.auto?'每天自動推送'+(B.auto_ok===false?'（上次自動跑沒成功）':'')+(B.pack_ok===false?'（每週大檔上次沒傳完）':''):'目前手動';
 function bkGhRender(B){
   const r=bkPane();if(!r)return;clearTimeout(BK.timer);BK.seq++;bkGhKey=bkGhSig(B);
   const line=(k,v)=>{const d=el('div','sum');d.append(k,el('b','',v));return d};

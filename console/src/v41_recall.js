@@ -8,8 +8,8 @@ async function rcLoad(){
   if(S.p!==RC.P){rcPaint();return}
   const p=S.p,base='/'+enc(p)+'/'+enc(CONSOLE)+'/data/';
   const g=async n=>{try{const r=await fetch(base+n+'?t='+Date.now(),{cache:'no-store'});return r.ok?await r.json():null}catch(e){return null}};
-  const [a,r]=await Promise.all([g('alive.json'),g('recall.json')]);
-  if(p!==S.p)return;RC.a=a;RC.r=r;RC.p=p;rcPaint();
+  const [a,r,l]=await Promise.all([g('alive.json'),g('recall.json'),g('listen.json')]);
+  if(p!==S.p)return;RC.a=a;RC.r=r;RC.deaf=!!l&&l.on===false;RC.p=p;rcPaint();
 }
 function rcHm(t){const d=new Date(t);return isNaN(d)?'':d.toLocaleTimeString('zh-TW',{hour12:false,hour:'2-digit',minute:'2-digit'})}
 function rcView(){
@@ -30,11 +30,13 @@ function rcPaint(){
   if(!b){const w=$('v8who');if(!w||!w.parentNode)return;b=el('div','rcbar');b.id='rcBar';w.after(b)}
   b.hidden=false;b.textContent='';
   const v=rcView();
-  b.className='rcbar'+(v.flap?' flap':v.live===false?' dead':v.live?' live':'');
+  const deaf=!!v.live&&!v.flap&&RC.p===S.p&&RC.deaf;   // 12-22：監看活著但沒人在聽
+  b.className='rcbar'+(v.flap?' flap':v.live===false||deaf?' dead':v.live?' live':'');
   b.appendChild(el('i'));
   let t;
   if(v.live==null)t='總監監看：還沒有訊號（這一格還沒掛過監看）';
   else if(v.flap)t='總監監看：一直被系統關掉（記憶體不夠，一掛就被停）・改成每 10 分鐘叫一次'+(v.lastAt?'・上次活著 '+rcHm(v.lastAt):'');
+  else if(deaf)t='總監監看：開著但'+DEAF_TXT;
   else if(v.live)t='總監監看：活著・上次訊號 '+rcHm(v.lastAt);
   else t='總監監看：斷了 '+fmtDur(v.ago*1000)+'・上次活著 '+rcHm(v.lastAt)+(v.watching?'・中控台會自動叫它回來':'');
   // 12-08 本人「按了沒反應」：那一格正在重開時只寫一句白話，不同時寫「已排入」與「叫不回來」

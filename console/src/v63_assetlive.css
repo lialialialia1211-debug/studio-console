@@ -1,0 +1,25 @@
+/* v63（12-25）美術資產最上面的狀況；字級、顏色、線都用原本的變數 */
+.ast63{padding:8px 18px;border-bottom:1px solid var(--line);background:var(--panel);flex:none}
+.ast63 p{margin:0 0 6px}
+.ast63 p.nt{margin:6px 0 0;color:var(--muted);font-size:13px}
+.ast63r{display:flex;flex-wrap:wrap;gap:6px 8px;align-items:center;margin:0 0 8px}
+.ast63n{color:var(--muted);font-size:13px;margin-right:8px}
+.ast63 .chipb.w63{border-color:var(--boss)}
+.ast63 .tw{overflow-x:auto}
+.ast63 table{border-collapse:collapse;width:100%;table-layout:fixed}
+.ast63 th,.ast63 td{border:1px solid var(--line);padding:1px 8px;text-align:left;font-weight:400;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.ast63 th{color:var(--muted);font-size:13px}
+.ast63 thead th{color:var(--text);cursor:pointer;white-space:normal;vertical-align:bottom;line-height:1.35}
+.ast63 thead th:hover{background:var(--panel2)}
+.ast63 thead th.on{background:var(--boss-bg)}
+.ast63 tr>:first-child{width:96px;cursor:default}
+.ast63 td.dim{color:var(--muted)}
+.live63 #amSt,.live63 #amSt+.dd{display:none!important}
+.live63 .acard img{object-fit:contain}
+.live63 .snd63{color:var(--muted);font-size:15px}
+.live63 .m63{margin-right:6px}
+.vw-note63{display:flex;flex-wrap:wrap;gap:4px 20px;align-items:center;padding:8px 12px;background:#11141a;border-bottom:1px solid var(--line);color:#d9dce3;font-size:14px;max-height:32vh;overflow:auto}
+.vw-note63 b{color:var(--muted);font-weight:400;margin-right:6px}
+.vw-note63 .mini{margin-right:8px}
+.vw-pane audio{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);width:min(560px,80vw)}
+@media (max-width:899px){.am.live63{overflow:auto}.live63 .am-main{min-height:70vh}.ast63{padding:8px 12px}}
